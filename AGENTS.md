@@ -1,0 +1,37 @@
+# Repository agent guide
+
+Start with the local mirror of Kaicho engineering governance. Inspect the linked Linear issue, affected implementation, tests, CI, release path, and risk before editing. Follow research → plan → implement and work through a PR into protected `main`.
+
+Run the narrow changed-stack check, then `mise run verify`. Organization gates use the dependency-free `python scripts/nakama_governance.py` CLI so the same commands run on Windows, macOS, and Linux. Never place credentials in prompts, fixtures, logs, commits, or PR text. Run the staged and history secret scans, keep findings redacted, and revoke suspected leaks before history cleanup. Use the repository review skill on the final diff. Before merge, use `$resolve-pr-review-threads` to classify every unresolved finding, fix valid issues, reply with evidence, resolve addressed threads, verify none remain, and post a PR summary. Route approval through `.github/CODEOWNERS`; only the named lead administrator may bypass the review-only ruleset, and only in `pull_request` mode after all other gates pass.
+
+Use the team and project in `.nakama/repository.toml`, following Kaicho
+`governance/organization.md`. New branches use
+`<type>/<TEAM>-123-short-description` for people and agents. Documentation
+belongs to its owning team; DOC is reserved for future repurposing.
+
+For v2.1, use Kaicho delivery profiles: solo work does not require a PR.
+Every delivered commit includes a Linear reference in its body. Record actual
+validation and repair missing links without rewriting published history.
+
+## Genkan
+
+- Genkan (玄関, the entrance of a house) is the NakamaDevs company website:
+  static pages, built with Dart, Jaspr, and shadcn_jaspr. The spec is
+  `docs/specs/site-v1.md`.
+- All words and links are Markdown files in `content/`, with metadata at the
+  top. `docs/content.md` gives the rules. The views in `lib/src/site.dart`
+  hold only the labels of fixed buttons.
+- Do not invent a role, a bio, a photo, or a contact address for a person. A
+  missing part stays missing, and the build lists it as an open item.
+- A text that the owner did not approve has `draft: true` in its metadata.
+  Only the owner's approval removes that line.
+- Never deploy a draft build. Only `mise run site:build:release` makes files
+  for the public domain, and it fails while the content has open items.
+- The pages load no script, no font, and no file from another host. The
+  tests enforce this. Do not add analytics or a form without an owner
+  decision.
+- Run the build and the tests through mise. The Tailwind CLI comes from
+  `mise.toml`, not from Node.
+- Every mise task is thin: one command, or a list of other tasks.
+- The tests use the synthetic site in `test/fixtures/complete`. Do not put
+  real people or real addresses in it.

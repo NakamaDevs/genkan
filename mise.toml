@@ -1,0 +1,70 @@
+min_version = "2026.7.17"
+
+[settings]
+lockfile = true
+# The site builds on Linux x64 (CI) and Apple Silicon (development). The Dart
+# and Tailwind downloads are locked with checksums for these two only.
+lockfile_platforms = ["linux-x64", "macos-arm64"]
+
+[settings.task]
+run_auto_install = false
+
+[tools]
+actionlint = "1.7.12"
+# Dart SDK from Google's official archive, the same pin as NakamaDevs/atode.
+# mise.lock holds the SHA-256 from the .sha256sum file next to each zip.
+"http:dart[url=https://storage.googleapis.com/dart-archive/channels/stable/release/{{version}}/sdk/dartsdk-{{os()}}-{{arch()}}-release.zip,bin_path=dart-sdk/bin]" = "3.14.1"
+gitleaks = "8.30.0"
+prek = "0.4.11"
+python = "3.14.6"
+# The Tailwind CSS standalone CLI makes the stylesheet for the shadcn
+# components. It needs no Node. 4.3.5 was released on 2026-11-06, outside
+# the 7-day supply-chain quarantine.
+"github:tailwindlabs/tailwindcss[bin=tailwindcss,asset_pattern=tailwindcss-{{os()}}-{{arch()}}]" = "4.3.5"
+
+[tasks."security:secrets"]
+run = "python scripts/nakama_governance.py secrets history"
+
+[tasks."security:secrets:staged"]
+run = "python scripts/nakama_governance.py secrets staged"
+
+[tasks."governance:test"]
+run = ["python scripts/nakama_governance.py self-test", "python scripts/nakama_governance.py runner-policy", "python scripts/nakama_governance.py pr-branch", "python scripts/nakama_governance.py pr-title"]
+
+[tasks."dart:get"]
+description = "Resolve the packages from the committed lockfile"
+run = "dart pub get --enforce-lockfile"
+
+[tasks."dart:format"]
+run = "dart format --output=none --set-exit-if-changed lib test tool"
+
+[tasks."dart:analyze"]
+run = "dart analyze --fatal-infos"
+
+[tasks."dart:test"]
+run = "dart test"
+
+[tasks."site:build"]
+description = "Build the draft site into build/site"
+run = "dart run tool/build.dart"
+
+[tasks."site:build:release"]
+description = "Build the release site. It fails while the content has open items"
+run = "dart run tool/build.dart --release"
+
+[tasks."site:serve"]
+description = "Serve build/site on http://127.0.0.1:8788/"
+run = "python -m http.server 8788 --bind 127.0.0.1 --directory build/site"
+
+[tasks."verify:quick"]
+run = ["mise run dart:get", "mise run dart:format", "mise run dart:analyze"]
+
+[tasks.verify]
+description = "Run the organization gates and the site checks"
+run = ["mise run governance:test", "mise run security:secrets", "actionlint", "mise run verify:quick", "mise run dart:test"]
+
+[tasks."git-hooks:install"]
+run = "python scripts/nakama_governance.py install-hooks"
+
+[tasks."tools:lock"]
+run = "mise lock --platform linux-x64,macos-arm64"
