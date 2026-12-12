@@ -18,6 +18,10 @@ validation and repair missing links without rewriting published history.
 - Genkan (玄関, the entrance of a house) is the NakamaDevs company website:
   static pages, built with Dart, Jaspr, and shadcn_jaspr. The spec is
   `docs/specs/site-v1.md`.
+- The repository is public. CI runs on GitHub-hosted runners, not on the
+  NakamaDevs self-hosted fleet. The owner decided this on 2026-12-12. Put
+  no secret, no private address, and no unapproved personal detail in the
+  repository, its issues, or its commit messages.
 - All words and links are Markdown files in `content/`, with metadata at the
   top. `docs/content.md` gives the rules. The views in `lib/src/site.dart`
   hold only the labels of fixed buttons.
