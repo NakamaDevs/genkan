@@ -1,0 +1,125 @@
+# Content guide
+
+All words and links of the site are Markdown files in `content/`. This page
+says what each file does and which metadata it can have.
+
+## The form of a file
+
+A file starts with metadata between two `---` lines. The metadata is YAML:
+one `key: value` on each line. The text below it is Markdown.
+
+```markdown
+---
+title: About us
+description: Who we are and how we work.
+nav: About
+---
+The text of the page, in **Markdown**.
+```
+
+The build stops with the name of the file when a key is unknown, a necessary
+key is missing, or a value has the wrong form. A YAML value that holds `: `
+needs quotation marks.
+
+## What the folders do
+
+| Path | What it makes | Address |
+|---|---|---|
+| `index.md` | The home page | `/` |
+| `404.md` | The page for an address that does not exist | `/404.html` |
+| `_services/`, `_work/`, `_team/` | A part of the home page. `index.md` is its title. Each other file is one card. | `/#services`, `/#work`, `/#team` |
+| `_contact/index.md` | The contact part of the home page | `/#contact` |
+| `about.md` or `about/index.md` | A page of its own | `/about/` |
+| `legal/privacy.md` | A page of its own, in a folder | `/legal/privacy/` |
+
+A folder name that starts with `_` is a part of the home page. The site knows
+only the four parts above. A page path can hold `a` to `z`, `0` to `9`, and
+`-`.
+
+## Metadata for each file
+
+Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).
+
+### `index.md`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The title of the browser tab |
+| `description` | Yes | The text for search engines and link previews |
+| `headline` | Yes | The large heading |
+
+The text below the metadata is the lead under the heading.
+
+### `404.md`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the page |
+
+### `index.md` of `_services/`, `_work/`, and `_team/`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the part |
+| `nav` | Yes | The label of the link in the menu |
+
+### A card
+
+Every card can have `order`, a whole number. The cards show from the lowest
+number to the highest. Cards with the same number show by file name.
+
+| Folder | Key | Necessary | Use |
+|---|---|---|---|
+| `_services/` | `title` | Yes | The name of the service |
+| `_work/` | `title` | Yes | The name of the product |
+| `_work/` | `kind` | Yes | The label on the card, such as `App` |
+| `_work/` | `url` | Yes | The page of the product. It must start with `https://`. |
+| `_team/` | `name` | Yes | The name of the person |
+| `_team/` | `role` | For a release | The role, in a few words |
+| `_team/` | `photo` | For a release | A file below `web/`, such as `team/kei.jpg` |
+| `_team/` | `links` | No | `Label: address` lines. Each address must start with `https://`. |
+
+The text below the metadata is the text of the card. For a person, it is the
+bio, and a release needs it.
+
+### `_contact/index.md`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the part |
+| `nav` | Yes | The label of the button in the menu |
+| `button` | Yes | The label of the large button |
+| `address` | For a release | Where the button goes. It must start with `mailto:` or `https://`. |
+
+### A page of its own
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the page and the title of the browser tab |
+| `description` | No | The text for search engines and link previews |
+| `nav` | No | The label of a link in the menu. Without it, the menu has no link to the page. |
+| `order` | No | The position among the pages in the menu |
+
+## Drafts and open items
+
+`draft: true` says that nobody approved the text of the file. Remove the line
+when the text is approved.
+
+`mise run site:build` makes a draft site. Every page has a draft banner and
+asks search engines not to list it. The command prints each open item:
+
+- each file with `draft: true`;
+- a person with no `role`, no `photo`, or no bio;
+- the contact part with no `address`.
+
+`mise run site:build:release` fails while one open item is left. Only a
+release build goes to the public domain.
+
+## Photos and other files
+
+Files in `web/` go to the site as they are. Put a photo at
+`web/team/<name>.jpg` and name it in the metadata as `photo: team/<name>.jpg`.
+A square photo of 320 by 320 pixels or more fits the card.
+
+Markdown can hold HTML. Do not add a script, an iframe, or a file from another
+host: the site promises that it loads none.

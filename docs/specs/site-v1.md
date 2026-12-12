@@ -1,0 +1,127 @@
+# Site v1 spec: Genkan, the NakamaDevs company website
+
+Status: draft. The site builds and passes its tests on one computer. It is
+not committed, not published, and not deployed. See [Open items](#open-items).
+
+## Goal
+
+A person opens `https://nakamadevs.com/` or `https://www.nakamadevs.com/` and
+sees who NakamaDevs is: what the company does, what it made, and the two
+people, Kei and Hector. The page is one static HTML document. It loads fast,
+needs no JavaScript, and collects no data.
+
+## Owner decisions
+
+The owner gave these on 2026-12-12, in the session that made this
+repository.
+
+| Subject | Decision |
+|---|---|
+| Repository | A new NakamaDevs repository, not a folder in `NakamaDevs/atode`. |
+| Stack | Jaspr and shadcn. |
+| Hosting | Static files on Cloudflare. The `nakamadevs.com` zone is already on Cloudflare. |
+| Sections | A bold hero with services, products and open source, the team (Kei and Hector), and a contact call to action. |
+| People | The owner sends the texts and photos later. Until then the page has placeholders, and nothing goes to the public domain. |
+| Name | A Japanese name. The session chose Genkan (玄関, the entrance of a house). The owner can change it. |
+| Linear | Team `NAK`, project `Genkan`. |
+| Content | Markdown files that the owner and Kei can change. Every page comes from the local folder structure, and the metadata of each file feeds the page. |
+| Style | In the style of the Software Mansion website: an original design, not a copy of its layout, texts, or art. |
+
+## Design
+
+- **Jaspr 0.23.5 on the Dart VM.** `lib/build.dart` renders each page with
+  `renderComponent` and writes HTML files. No `build_runner`, no client
+  bundle, and no script on the page.
+- **shadcn_jaspr 0.4.3** gives the Card, Badge, and Avatar components. The
+  package asks for `jaspr ^0.22.0`. `pubspec.yaml` overrides Jaspr to 0.23.5,
+  the pin of `NakamaDevs/atode`. The components compile and render with it,
+  and SITE-AC9 proves it.
+- **Link buttons.** `ShadButton` makes a `<button>`, which cannot be a link.
+  `LinkButton` in `lib/src/site.dart` puts the shadcn button classes on an
+  `<a>`.
+- **Tailwind CSS 4.3.5, standalone CLI**, pinned in `mise.toml` with
+  checksums in `mise.lock`. It needs no Node. The build names each source:
+  `styles/site.tw.css`, `lib/`, and three files of shadcn_jaspr. So the
+  stylesheet holds only the classes that the site uses (24 KB).
+- **Theme.** `styles/site.tw.css` is the shadcn_jaspr theme file with a
+  brand palette, a system font stack, and dark colors that follow the system
+  setting. The page loads no font and no file from another host.
+- **Content.** All words and links are Markdown files in `content/`. Each
+  file starts with YAML metadata between two `---` lines. The folder decides
+  what a file is: the home page, a part of the home page, or a page of its
+  own. `docs/content.md` gives the rules. The `markdown` 7.3.1 and `yaml`
+  3.1.4 packages read the files.
+- **Metadata.** It gives the page title, the description for search engines,
+  the menu label, the order, the links, the photo, and the draft state. An
+  unknown key or a wrong value stops the build with the file name.
+- **Texts of today.** The product texts come from the public descriptions of
+  the repositories. The headline, the lead, the service texts, and the
+  contact text are a proposal, so those files have `draft: true`.
+- **Release guard.** `SiteContent.openItems` lists each draft file and each
+  missing part. A release build fails while the list has an item. A draft build shows a
+  banner and asks search engines not to index the page.
+
+## Acceptance criteria
+
+Each criterion names its proof. The tests are in `test/`.
+
+| ID | Criterion | Proof |
+|---|---|---|
+| SITE-AC1 | The home page is one HTML document in English with one `h1`. | `render_test.dart` |
+| SITE-AC2 | The page has the sections `top`, `services`, `work`, `team`, and `contact`, and the menu links to the last four. | `render_test.dart` |
+| SITE-AC3 | Every service shows its title and text. | `render_test.dart` |
+| SITE-AC4 | Every product shows its name with a link to a public NakamaDevs repository. | `content_test.dart`, `render_test.dart` |
+| SITE-AC5 | Kei and Hector each have a card. A card shows the photo, or the initials while the photo is missing. | `content_test.dart`, `render_test.dart` |
+| SITE-AC6 | The contact button shows only when the content has a contact address. | `render_test.dart` |
+| SITE-AC7 | A release build fails while the content has open items, names each item with its file, and writes nothing. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart` |
+| SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
+| SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
+| SITE-AC10 | The pages hold no script and no iframe, and load no stylesheet, icon, or image from another host. | `render_test.dart` |
+| SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
+| SITE-AC12 | A build writes `index.html`, `404.html`, `favicon.svg`, and `styles.css`. | `build_test.dart` |
+| SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
+| SITE-AC14 | A missing Tailwind CLI gives a plain error that names the CLI. | `build_test.dart` |
+| SITE-AC15 | `tool/build.dart` exits with 1 for a release with open items, and with 2 for an unknown argument. | `build_test.dart` |
+| SITE-AC16 | The loader reads the folder structure: `index.md` is the home page, each `_` folder is a part with its cards, and the text below the metadata is Markdown. | `content_test.dart` |
+| SITE-AC17 | A wrong file stops the build with an error that names the file: no metadata, bad YAML, an unknown key, a missing key, an address that is not `https://`, a photo that is not in `web/`, a missing file, two files for one page, an unknown `_` folder, and a bad page path. | `content_test.dart` |
+| SITE-AC18 | Each other Markdown file is a page at its path, with its title, description, and text. A file in `web/` with the same address stops the build. | `content_test.dart`, `render_test.dart`, `build_test.dart` |
+| SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then each page that has a `nav`, then the contact part. | `render_test.dart` |
+
+Not covered by a test: how the page looks. One person looked at the draft in
+Chrome at 1360 by 900 pixels, with dark colors only. Nobody checked light
+colors, a phone width, a screen reader, or the color contrast.
+
+## Open items
+
+Decisions for the owner:
+
+1. **Texts.** Approve or replace the six draft files. The build names them.
+2. **People.** In `content/_team/kei.md` and `content/_team/hector.md`: the
+   role, a photo, the links, and a short bio.
+3. **Contact address.** The `address` in `content/_contact/index.md`.
+4. **Main host.** Which of `nakamadevs.com` and `www.nakamadevs.com` is the
+   main address, and which redirects.
+5. **License.** The repository has no `LICENSE` file.
+
+Work that is not done:
+
+- The deploy to Cloudflare. No Cloudflare configuration is in the
+  repository. The DNS and Cloudflare changes are owner steps, and they
+  remove the Namecheap parking records (see `NakamaDevs/atode` issue #33).
+- A release workflow and a changelog.
+- The GitHub settings: the protected `main`, secret scanning, and push
+  protection.
+
+## Risks
+
+- **shadcn_jaspr is a small package.** One maintainer, last release on
+  2026-03-23, 153 downloads in 30 days. It does not support Jaspr 0.23 by
+  its own constraint. The site uses three of its components. If the package
+  stops, copy those three files into `lib/`, as shadcn/ui itself is used.
+- **The Jaspr override** can hide a real conflict in a later Jaspr version.
+  The tests render every page, so a break shows in `mise run verify`.
+- **Markdown can hold HTML.** A person who can change `content/` can put
+  any HTML on a page. SITE-AC10 finds a script or an iframe only on the
+  pages that the tests render. Review each content change.
+- **Jaspr prints a warning** on each render that no client script exists.
+  The site has no client script by design.
