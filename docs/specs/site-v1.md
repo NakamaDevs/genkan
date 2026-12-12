@@ -1,7 +1,7 @@
 # Site v1 spec: Genkan, the NakamaDevs company website
 
-Status: draft. The site builds and passes its tests on one computer. It is
-not committed, not published, and not deployed. See [Open items](#open-items).
+Status: draft. The site builds and passes its tests. The repository is public.
+The site is not deployed. See [Open items](#open-items).
 
 ## Goal
 
@@ -24,6 +24,7 @@ repository.
 | People | The owner sends the texts and photos later. Until then the page has placeholders, and nothing goes to the public domain. |
 | Name | A Japanese name. The session chose Genkan (玄関, the entrance of a house). The owner can change it. |
 | Linear | Team `NAK`, project `Genkan`. |
+| Visibility | Public, with GitHub-hosted runners for CI. The repository must hold no sensitive data. |
 | Content | Markdown files that the owner and Kei can change. Every page comes from the local folder structure, and the metadata of each file feeds the page. |
 | Style | In the style of the Software Mansion website: an original design, not a copy of its layout, texts, or art. |
 
