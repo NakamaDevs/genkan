@@ -37,6 +37,10 @@ void main() {
         'index.html',
         '404.html',
         'favicon.svg',
+        'favicon.ico',
+        'apple-touch-icon.png',
+        'og-image.png',
+        'community.jpg',
         'styles.css',
       ]) {
         expect(

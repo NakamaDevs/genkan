@@ -63,6 +63,15 @@ repository.
   the repositories. The headline, the lead, the service texts, and the
   contact text are a proposal of the agent. The owner made the current
   version public on 2026-12-14.
+- **Logo (NAK-1449).** The owner asked for the ND mark on 2026-12-14. The
+  mark is an SVG drawing in the top bar. It uses `currentColor`, so it
+  follows the light and dark colors. `web/` holds the icons and two images:
+  `og-image.png` for link previews and `community.jpg` for the community
+  part. The circuit art in the two images comes from an image that the
+  owner made with Midjourney in 2023.
+- **Link previews.** Each page has Open Graph metadata. A preview needs a
+  complete image address, so `lib/src/site.dart` holds the origin
+  `https://nakamadevs.com`.
 - **Open items.** `SiteContent.openItems` lists each file with
   `draft: true` and each missing part. The build command prints the list.
   It never stops a build. A release page leaves a missing part out. A
@@ -89,7 +98,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
 | SITE-AC10 | The pages hold no script and no iframe, and load no stylesheet, icon, or image from another host. | `render_test.dart` |
 | SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
-| SITE-AC12 | A build writes `index.html`, `404.html`, `favicon.svg`, and `styles.css`. | `build_test.dart` |
+| SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, and `community.jpg`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
 | SITE-AC14 | A missing Tailwind CLI gives a plain error that names the CLI. | `build_test.dart` |
 | SITE-AC15 | `tool/build.dart` exits with 2 for an unknown argument. | `build_test.dart` |
@@ -98,6 +107,10 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC18 | Each other Markdown file is a page at its path, with its title, description, and text. A file in `web/` with the same address stops the build. | `content_test.dart`, `render_test.dart`, `build_test.dart` |
 | SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then each page that has a `nav`, then the contact part. | `render_test.dart` |
 | SITE-AC20 | The stylesheet and the icon have absolute addresses, so a page at any depth finds them. | `render_test.dart` |
+| SITE-AC21 | The footer shows the `links` of `content/index.md`, in the order of the file. Each address starts with `https://`. | `content_test.dart`, `render_test.dart` |
+| SITE-AC22 | With `content/_community/index.md`, the home page has a `community` part with the image, the title, and the text. The button shows only with an address. A missing address is an open item. Without the file, the page has no such part. | `content_test.dart`, `render_test.dart` |
+| SITE-AC23 | Each page names `favicon.ico`, `apple-touch-icon.png`, and the link preview image `https://nakamadevs.com/og-image.png`. | `render_test.dart` |
+| SITE-AC24 | The top bar shows the ND mark as a drawing in the page, in the color of the text. | `render_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. Nobody checked light

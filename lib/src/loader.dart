@@ -9,6 +9,7 @@
 /// | `404.md` | The page for an address that does not exist. |
 /// | `_services/`, `_work/`, `_team/` | A part of the home page. `index.md` is its title and menu label. Each other file is one card. |
 /// | `_contact/index.md` | The contact part of the home page. |
+/// | `_community/index.md` | The community part of the home page. The file is optional. |
 /// | Each other `.md` file | A page of its own, at the path of the file. |
 library;
 
@@ -88,6 +89,31 @@ class _Doc {
     }
     fail('`$key` must start with https://${mail ? ' or mailto:' : ''}.');
   }
+
+  /// The `links` metadata: `Label: address` lines, in the order of the
+  /// file. Each address must start with `https://`.
+  Map<String, String> get links {
+    final value = meta['links'];
+    if (value == null) return const {};
+    if (value is! YamlMap) fail('`links` must be `Label: address` lines.');
+    return {
+      for (final entry in value.entries)
+        '${entry.key}': switch (entry.value) {
+          final String address when address.startsWith('https://') => address,
+          _ => fail('the link `${entry.key}` must start with https://.'),
+        },
+    };
+  }
+
+  /// The file in [assets] that the metadata [key] names, or null.
+  String? asset(String key, Directory assets) {
+    final value = text(key);
+    if (value != null &&
+        (value.contains('..') || !File('${assets.path}/$value').existsSync())) {
+      fail('the $key `$value` is not a file in web/.');
+    }
+    return value;
+  }
 }
 
 _Doc _read(File file, String source) {
@@ -156,7 +182,7 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
   }
 
   final homeDoc = take('index.md')
-    ..allow({'title', 'description', 'headline', 'draft'});
+    ..allow({'title', 'description', 'headline', 'links', 'draft'});
   note(homeDoc);
   if (homeDoc.body.isEmpty) {
     homeDoc.fail('the lead text below the metadata is missing.');
@@ -166,6 +192,7 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
     description: homeDoc.need('description'),
     headline: homeDoc.need('headline'),
     leadHtml: homeDoc.html,
+    links: homeDoc.links,
   );
 
   Section<T> section<T>(
@@ -200,34 +227,18 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
       html: doc.html,
     ),
   );
-  final team = section('_team', {'name', 'role', 'photo', 'links'}, (doc) {
-    final photo = doc.text('photo');
-    if (photo != null &&
-        (photo.contains('..') || !File('${assets.path}/$photo').existsSync())) {
-      doc.fail('the photo `$photo` is not a file in web/.');
-    }
-    final links = doc.meta['links'];
-    if (links != null && links is! YamlMap) {
-      doc.fail('`links` must be `Label: address` lines.');
-    }
-    return Person(
+  final team = section(
+    '_team',
+    {'name', 'role', 'photo', 'links'},
+    (doc) => Person(
       source: doc.source,
       name: doc.need('name'),
       role: doc.text('role'),
-      photo: photo,
-      links: {
-        if (links is YamlMap)
-          for (final entry in links.entries)
-            '${entry.key}': switch (entry.value) {
-              final String value when value.startsWith('https://') => value,
-              _ => doc.fail(
-                'the link `${entry.key}` must start with https://.',
-              ),
-            },
-      },
+      photo: doc.asset('photo', assets),
+      links: doc.links,
       bioHtml: doc.html,
-    );
-  });
+    ),
+  );
 
   final contactDoc = take('_contact/index.md')
     ..allow({'title', 'nav', 'button', 'address', 'draft'});
@@ -239,6 +250,21 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
     address: contactDoc.address('address', mail: true),
     html: contactDoc.html,
   );
+
+  Community? community;
+  if (docs.remove('_community/index.md') case final doc?) {
+    doc.allow({'title', 'button', 'address', 'image', 'draft'});
+    note(doc);
+    community = Community(
+      title: doc.need('title'),
+      button: doc.need('button'),
+      address: doc.address('address'),
+      image:
+          doc.asset('image', assets) ??
+          doc.fail('the metadata `image` is missing.'),
+      html: doc.html,
+    );
+  }
 
   final notFoundDoc = take('404.md')..allow({'title', 'draft'});
   note(notFoundDoc);
@@ -288,6 +314,7 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
     work: work,
     team: team,
     contact: contact,
+    community: community,
     notFound: notFound,
     pages: pages,
     drafts: drafts..sort(),

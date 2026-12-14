@@ -9,6 +9,7 @@ class Home {
     required this.description,
     required this.headline,
     required this.leadHtml,
+    this.links = const {},
   });
 
   /// The title of the browser tab.
@@ -18,6 +19,10 @@ class Home {
   final String description;
   final String headline;
   final String leadHtml;
+
+  /// The links of the footer, label to `https://` address, in the order of
+  /// the file.
+  final Map<String, String> links;
 }
 
 /// A part of the home page, from a folder whose name starts with `_`. The
@@ -119,6 +124,30 @@ class Contact {
   final String? address;
 }
 
+/// The community part of the home page, from `content/_community/index.md`.
+/// A site without that file has no community part.
+class Community {
+  const Community({
+    required this.title,
+    required this.button,
+    required this.image,
+    required this.html,
+    this.address,
+  });
+
+  final String title;
+
+  /// The label of the button.
+  final String button;
+
+  /// A path below `web/`, such as `community.jpg`.
+  final String image;
+  final String html;
+
+  /// An `https://` address. Null until the owner supplies it.
+  final String? address;
+}
+
 /// A page of its own, from a Markdown file outside the `_` folders.
 /// `content/about.md` and `content/about/index.md` both make `/about/`.
 class ContentPage {
@@ -151,6 +180,7 @@ class SiteContent {
     required this.team,
     required this.contact,
     required this.notFound,
+    this.community,
     this.pages = const [],
     this.drafts = const [],
   });
@@ -160,6 +190,9 @@ class SiteContent {
   final Section<Product> work;
   final Section<Person> team;
   final Contact contact;
+
+  /// Null when the content has no `_community/index.md`.
+  final Community? community;
 
   /// The page for an address that does not exist, from `content/404.md`.
   final ContentPage notFound;
@@ -174,6 +207,8 @@ class SiteContent {
   List<String> get openItems => [
     for (final file in drafts) '$file has `draft: true`.',
     if (contact.address == null) 'content/_contact/index.md has no `address`.',
+    if (community case Community(address: null))
+      'content/_community/index.md has no `address`.',
     for (final person in team.items) ...[
       if (person.role == null) '${person.source} has no `role`.',
       if (person.photo == null) '${person.source} has no `photo`.',

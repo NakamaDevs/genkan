@@ -104,6 +104,94 @@ void main() {
     }
   });
 
+  test('SITE-AC21: the footer shows the links of index.md, in order', () {
+    for (final page in [release, about, notFound]) {
+      final foot = page.substring(page.indexOf('<footer'));
+      final code = foot.indexOf('href="https://code.site.example/studio"');
+      final chat = foot.indexOf('href="https://chat.site.example/join"');
+      expect(code, greaterThan(0));
+      expect(chat, greaterThan(code));
+      expect(foot, contains('>Code</a>'));
+      expect(foot, contains('>Chat</a>'));
+    }
+    final foot = realRelease.substring(realRelease.indexOf('<footer'));
+    final order = [
+      'https://github.com/NakamaDevs',
+      'https://x.com/nakamadevs',
+      'https://discord.com/invite/',
+    ].map((address) => foot.indexOf('href="$address')).toList();
+    expect(order.first, greaterThan(0));
+    expect(order, orderedEquals([...order]..sort()));
+  });
+
+  test(
+    'SITE-AC22: the community part shows its image, text, and button',
+    () async {
+      expect(release, contains('id="community"'));
+      expect(release, contains('Talk with us'));
+      expect(release, contains('<p>We answer in the open.</p>'));
+      expect(release, contains('src="/community.svg"'));
+      expect(release, contains('>Join the chat</a>'));
+
+      final site = copyFixture();
+      addTearDown(() => site.deleteSync(recursive: true));
+      final file = File('${site.path}/content/_community/index.md');
+      file.writeAsStringSync(
+        file.readAsStringSync().replaceFirst(
+          'address: https://chat.site.example/join\n',
+          '',
+        ),
+      );
+      final missing = loadIn(site);
+      final missingDraft = await renderPage(HomePage(missing, draft: true));
+      final missingRelease = await renderPage(HomePage(missing, draft: false));
+      expect(missingDraft, contains('data-test="community-missing"'));
+      expect(missingRelease, contains('id="community"'));
+      expect(missingRelease, isNot(contains('data-test="community-missing"')));
+      expect(missingRelease, isNot(contains('>Join the chat</a>')));
+
+      file.deleteSync();
+      final none = await renderPage(HomePage(loadIn(site), draft: false));
+      expect(none, isNot(contains('id="community"')));
+    },
+  );
+
+  test('SITE-AC23: each page names the icons and the link preview image', () {
+    for (final page in [draft, release, about, notFound]) {
+      expect(page, contains('href="/favicon.ico"'));
+      expect(
+        page,
+        contains('<link href="/apple-touch-icon.png" rel="apple-touch-icon"/>'),
+      );
+      expect(
+        page,
+        contains(
+          '<meta property="og:image" content="https://nakamadevs.com/og-image.png"/>',
+        ),
+      );
+      expect(
+        page,
+        contains('<meta name="twitter:card" content="summary_large_image"/>'),
+      );
+    }
+    expect(
+      release,
+      contains('<meta property="og:title" content="Example Studio"/>'),
+    );
+  });
+
+  test('SITE-AC24: the top bar shows the ND mark as a drawing in the page', () {
+    for (final page in [draft, release, about, notFound]) {
+      final bar = page.substring(
+        page.indexOf('<header'),
+        page.indexOf('</header>'),
+      );
+      expect(bar, contains('<svg'));
+      expect(bar, contains('fill="currentColor"'));
+      expect(bar, isNot(contains('仲')));
+    }
+  });
+
   test('SITE-AC6: the contact button shows only with an address', () async {
     final site = copyFixture();
     addTearDown(() => site.deleteSync(recursive: true));

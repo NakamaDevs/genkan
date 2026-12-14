@@ -49,6 +49,7 @@ content/
   _work/              the products and open source projects
   _team/              the people; one file for each person
   _contact/index.md   the contact part
+  _community/index.md the community part (optional)
   about.md            (example) a page of its own, at /about/
 web/                  files that go to the site as they are: photos, the icon
 ```

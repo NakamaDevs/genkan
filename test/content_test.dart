@@ -47,6 +47,26 @@ void main() {
       expect(content.openItems, isEmpty);
     });
 
+    test(
+      'SITE-AC21: index.md gives the footer links, in the order of the file',
+      () {
+        expect(content.home.links, {
+          'Code': 'https://code.site.example/studio',
+          'Chat': 'https://chat.site.example/join',
+        });
+        expect(content.home.links.keys, ['Code', 'Chat']);
+      },
+    );
+
+    test('SITE-AC22: _community/index.md is the community part', () {
+      final community = content.community!;
+      expect(community.title, 'Talk with us');
+      expect(community.button, 'Join the chat');
+      expect(community.address, 'https://chat.site.example/join');
+      expect(community.image, 'community.svg');
+      expect(community.html, '<p>We answer in the open.</p>');
+    });
+
     test('index.md is the home page, and its text is the lead', () {
       expect(content.home.title, 'Example Studio');
       expect(content.home.headline, 'A headline');
@@ -160,6 +180,41 @@ void main() {
       expectError(
         'content/_team/ada.md: the photo `team/none.jpg` is not a file in web/.',
       );
+    });
+
+    test('a footer link that is not https', () {
+      write(
+        'index.md',
+        '---\ntitle: T\ndescription: D\nheadline: H\nlinks:\n  Chat: http://chat.site.example\n---\nLead.\n',
+      );
+      expectError(
+        'content/index.md: the link `Chat` must start with https://.',
+      );
+    });
+
+    test('a community image that is not in web/', () {
+      write(
+        '_community/index.md',
+        '---\ntitle: Talk\nbutton: Join\nimage: none.jpg\n---\n',
+      );
+      expectError(
+        'content/_community/index.md: the image `none.jpg` is not a file in web/.',
+      );
+    });
+
+    test('SITE-AC22: a community part with no address is an open item', () {
+      write(
+        '_community/index.md',
+        '---\ntitle: Talk\nbutton: Join\nimage: community.svg\n---\n',
+      );
+      expect(loadIn(site).openItems, [
+        'content/_community/index.md has no `address`.',
+      ]);
+    });
+
+    test('SITE-AC22: a site with no community file has no community part', () {
+      File('${site.path}/content/_community/index.md').deleteSync();
+      expect(loadIn(site).community, isNull);
     });
 
     test('a missing file of the structure', () {

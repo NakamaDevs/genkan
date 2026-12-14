@@ -29,11 +29,12 @@ needs quotation marks.
 | `404.md` | The page for an address that does not exist | `/404.html` |
 | `_services/`, `_work/`, `_team/` | A part of the home page. `index.md` is its title. Each other file is one card. | `/#services`, `/#work`, `/#team` |
 | `_contact/index.md` | The contact part of the home page | `/#contact` |
+| `_community/index.md` | The community part of the home page. The file is optional. | `/#community` |
 | `about.md` or `about/index.md` | A page of its own | `/about/` |
 | `legal/privacy.md` | A page of its own, in a folder | `/legal/privacy/` |
 
 A folder name that starts with `_` is a part of the home page. The site knows
-only the four parts above. A page path can hold `a` to `z`, `0` to `9`, and
+only the five parts above. A page path can hold `a` to `z`, `0` to `9`, and
 `-`.
 
 ## Metadata for each file
@@ -47,6 +48,7 @@ Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).
 | `title` | Yes | The title of the browser tab |
 | `description` | Yes | The text for search engines and link previews |
 | `headline` | Yes | The large heading |
+| `links` | No | The links of the footer: `Label: address` lines, shown in this order. Each address must start with `https://`. |
 
 The text below the metadata is the lead under the heading.
 
@@ -91,6 +93,18 @@ bio, and a release needs it.
 | `button` | Yes | The label of the large button |
 | `address` | No | Where the button goes. It must start with `mailto:` or `https://`. |
 
+### `_community/index.md`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the part |
+| `button` | Yes | The label of the button |
+| `image` | Yes | A file below `web/`, such as `community.jpg`. A 16:9 image fits. |
+| `address` | No | Where the button goes. It must start with `https://`. |
+
+The text below the metadata shows under the heading. Remove the file to
+remove the part.
+
 ### A page of its own
 
 | Key | Necessary | Use |
@@ -110,7 +124,8 @@ asks search engines not to list it. The command prints each open item:
 
 - each file with `draft: true`;
 - a person with no `role`, no `photo`, or no bio;
-- the contact part with no `address`.
+- the contact part with no `address`;
+- the community part with no `address`.
 
 `mise run site:build:release` makes the public site. It prints the same
 open items, and it always builds. An open item never stops a build. The
@@ -122,7 +137,9 @@ leaves out each missing part:
 - a person with no `role` or no bio shows the name only;
 - a person with no `photo` shows the initials;
 - the contact part with no `address` shows its title and text, with no
-  button.
+  button;
+- the community part with no `address` shows its image, title, and text,
+  with no button.
 
 ## Photos and other files
 

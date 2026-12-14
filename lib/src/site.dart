@@ -9,6 +9,15 @@ Component _t(String value) => Component.text(value);
 const _wrap = 'mx-auto w-full max-w-6xl px-6';
 const _sectionTitle = 'text-3xl font-extrabold tracking-tight sm:text-4xl';
 
+/// The address of the public site. A link preview needs a complete address
+/// for its image.
+const _origin = 'https://nakamadevs.com';
+
+/// The ND mark: a drawing in the page, so it takes the color of the text
+/// around it and follows the light and dark colors.
+const _mark =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="size-6" aria-hidden="true"><mask id="nd-mark"><rect width="64" height="64" fill="#fff"/><polygon points="43.99,20.27 49.68,20.27 52.93,25.3 49.98,38.7 44.52,43.73 38.83,43.73" fill="#000"/><line x1="1.21" y1="46.74" x2="64.86" y2="30.99" stroke="#000" stroke-width="3.02"/></mask><g fill="currentColor" mask="url(#nd-mark)"><polygon points="11.81,14.24 18.18,14.24 10.37,49.76 4.0,49.76"/><polygon points="11.81,14.24 20.19,14.24 26.78,49.76 18.41,49.76"/><polygon points="28.23,14.24 34.59,14.24 26.78,49.76 20.42,49.76"/><polygon points="38.61,14.24 53.69,14.24 60.0,23.62 56.31,40.38 45.88,49.76 30.8,49.76"/></g></svg>';
+
 /// One HTML document of the site: the head, the menu, [children], and the
 /// footer. No page needs JavaScript.
 ///
@@ -50,17 +59,36 @@ class _Shell extends StatelessComponent {
     head: [
       link(rel: 'stylesheet', href: '/styles.css'),
       link(rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'),
+      link(
+        rel: 'icon',
+        href: '/favicon.ico',
+        attributes: const {'sizes': '32x32'},
+      ),
+      link(rel: 'apple-touch-icon', href: '/apple-touch-icon.png'),
+      // What a chat or a social site shows for a link to the page.
+      meta(attributes: {'property': 'og:title', 'content': title}),
+      if (description case final text?)
+        meta(attributes: {'property': 'og:description', 'content': text}),
+      meta(attributes: const {'property': 'og:type', 'content': 'website'}),
+      meta(
+        attributes: const {
+          'property': 'og:image',
+          'content': '$_origin/og-image.png',
+        },
+      ),
+      meta(name: 'twitter:card', content: 'summary_large_image'),
     ],
     body: div(classes: 'flex min-h-screen flex-col', [
       if (draft) const _DraftBanner(),
       _TopBar(content),
       main_(classes: 'flex-1', children),
-      const _Foot(),
+      _Foot(content.home.links),
     ]),
   );
 }
 
-/// The home page: the hero and the four parts.
+/// The home page: the hero, the four parts, and the community part when
+/// the content has one.
 class HomePage extends StatelessComponent {
   const HomePage(this.content, {required this.draft, super.key});
 
@@ -78,6 +106,8 @@ class HomePage extends StatelessComponent {
       _Services(content.services),
       _Work(content.work),
       _Team(content.team, draft: draft),
+      if (content.community case final community?)
+        _CommunityPart(community, draft: draft),
       _ContactPart(content.contact, draft: draft),
     ],
   );
@@ -222,8 +252,7 @@ class _TopBar extends StatelessComponent {
               classes:
                   'flex size-8 items-center justify-center rounded-md '
                   'bg-primary text-base text-primary-foreground',
-              attributes: const {'aria-hidden': 'true', 'lang': 'ja'},
-              [_t('仲')],
+              const [RawText(_mark)],
             ),
             span([_t('NakamaDevs')]),
           ],
@@ -515,8 +544,57 @@ class _ContactPart extends StatelessComponent {
   );
 }
 
+class _CommunityPart extends StatelessComponent {
+  const _CommunityPart(this.community, {required this.draft});
+
+  final Community community;
+
+  /// True to show a note while the address is missing. A release page
+  /// shows the image, the title, and the text only.
+  final bool draft;
+
+  @override
+  Component build(BuildContext context) =>
+      section(id: 'community', classes: 'scroll-mt-16 border-t', [
+        div(
+          classes:
+              '$_wrap grid gap-10 py-20 lg:grid-cols-[3fr_2fr] lg:items-center',
+          [
+            img(
+              src: '/${community.image}',
+              alt: '',
+              width: 1600,
+              height: 900,
+              loading: MediaLoading.lazy,
+              classes: 'aspect-video w-full rounded-xl border object-cover',
+            ),
+            div([
+              h2(classes: _sectionTitle, [_t(community.title)]),
+              if (community.html.isNotEmpty)
+                div(classes: 'mt-4 text-lg text-muted-foreground', [
+                  RawText(community.html),
+                ]),
+              if (community.address case final address?)
+                p(classes: 'mt-8', [
+                  LinkButton(community.button, href: address, large: true),
+                ])
+              else if (draft)
+                p(
+                  classes: 'mt-8 text-sm text-muted-foreground',
+                  attributes: const {'data-test': 'community-missing'},
+                  [_t('Community address to come')],
+                ),
+            ]),
+          ],
+        ),
+      ]);
+}
+
 class _Foot extends StatelessComponent {
-  const _Foot();
+  const _Foot(this.links);
+
+  /// Label to address, from `content/index.md`.
+  final Map<String, String> links;
 
   @override
   Component build(BuildContext context) => footer([
@@ -525,12 +603,16 @@ class _Foot extends StatelessComponent {
           '$_wrap flex h-20 items-center justify-between text-sm text-muted-foreground',
       [
         p([_t('NakamaDevs')]),
-        a(
-          href: 'https://github.com/NakamaDevs',
-          classes: 'font-medium hover:text-foreground',
-          attributes: const {'rel': 'noopener'},
-          [_t('GitHub')],
-        ),
+        if (links.isNotEmpty)
+          p(classes: 'flex gap-6', [
+            for (final MapEntry(key: label, value: address) in links.entries)
+              a(
+                href: address,
+                classes: 'font-medium hover:text-foreground',
+                attributes: const {'rel': 'noopener'},
+                [_t(label)],
+              ),
+          ]),
       ],
     ),
   ]);
