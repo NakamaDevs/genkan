@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:nakamadevs_site/build.dart';
 import 'package:test/test.dart';
 
@@ -102,9 +104,24 @@ void main() {
     }
   });
 
-  test('SITE-AC6: the contact button shows only with an address', () {
-    expect(draft, contains('data-test="contact-missing"'));
-    expect(draft, isNot(contains('mailto:')));
+  test('SITE-AC6: the contact button shows only with an address', () async {
+    final site = copyFixture();
+    addTearDown(() => site.deleteSync(recursive: true));
+    final file = File('${site.path}/content/_contact/index.md');
+    file.writeAsStringSync(
+      file.readAsStringSync().replaceFirst(
+        'address: mailto:hello@site.example\n',
+        '',
+      ),
+    );
+    final missing = loadIn(site);
+    final missingDraft = await renderPage(HomePage(missing, draft: true));
+    final missingRelease = await renderPage(HomePage(missing, draft: false));
+    expect(missingDraft, contains('data-test="contact-missing"'));
+    expect(missingDraft, isNot(contains('mailto:')));
+    expect(missingRelease, isNot(contains('data-test="contact-missing"')));
+    expect(missingRelease, isNot(contains('mailto:')));
+    expect(realRelease, contains('href="mailto:hello@nakamadevs.com"'));
     expect(release, contains('href="mailto:hello@site.example"'));
     expect(release, contains('Send a message'));
     expect(release, isNot(contains('data-test="contact-missing"')));

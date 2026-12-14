@@ -111,10 +111,9 @@ Decisions for the owner:
    the four belief texts on 2026-12-14. The contact text is a proposal.
 2. **People.** In `content/_team/kei.md` and `content/_team/hector.md`: the
    role, a photo, the links, and a short bio.
-3. **Contact address.** The `address` in `content/_contact/index.md`.
-4. **Main host.** Which of `nakamadevs.com` and `www.nakamadevs.com` is the
+3. **Main host.** Which of `nakamadevs.com` and `www.nakamadevs.com` is the
    main address, and which redirects.
-5. **License.** The repository has no `LICENSE` file.
+4. **License.** The repository has no `LICENSE` file.
 
 Work that is not done:
 
