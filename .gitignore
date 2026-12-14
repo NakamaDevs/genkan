@@ -4,3 +4,6 @@ build/
 
 # Python
 __pycache__/
+
+# A local override of the dependencies (docs/dependencies.md).
+pubspec_overrides.yaml

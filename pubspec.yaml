@@ -10,7 +10,14 @@ dependencies:
   jaspr: 0.23.5
   # 7.4.0 (2026-12-10) is still inside the 7-day supply-chain quarantine.
   markdown: 7.3.1
-  shadcn_jaspr: 0.4.3
+  # The NakamaDevs fork of AurelVU/shadcn_jaspr, pinned to one commit. This
+  # commit is the upstream release 0.4.3. The fork keeps the source under
+  # NakamaDevs control. docs/dependencies.md says how to change the pin and
+  # how to build when GitHub is not available.
+  shadcn_jaspr:
+    git:
+      url: https://github.com/NakamaDevs/shadcn_jaspr.git
+      ref: 255e7536a94f44f17e0197bf76b648e75bcca9dc
   yaml: 3.1.4
 
 dev_dependencies:

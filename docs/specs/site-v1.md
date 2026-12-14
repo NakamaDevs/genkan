@@ -33,7 +33,9 @@ repository.
 - **Jaspr 0.23.5 on the Dart VM.** `lib/build.dart` renders each page with
   `renderComponent` and writes HTML files. No `build_runner`, no client
   bundle, and no script on the page.
-- **shadcn_jaspr 0.4.3** gives the Card, Badge, and Avatar components. The
+- **shadcn_jaspr 0.4.3** gives the Card, Badge, and Avatar components. It
+  comes from the NakamaDevs fork, pinned to one commit (NAK-1444,
+  [dependencies](../dependencies.md)). The
   package asks for `jaspr ^0.22.0`. `pubspec.yaml` overrides Jaspr to 0.23.5,
   the pin of `NakamaDevs/atode`. The components compile and render with it,
   and SITE-AC9 proves it.
@@ -119,6 +121,8 @@ Work that is not done:
   2026-03-23, 153 downloads in 30 days. It does not support Jaspr 0.23 by
   its own constraint. The site uses three of its components. If the package
   stops, copy those three files into `lib/`, as shadcn/ui itself is used.
+  Since NAK-1444 the source comes from the NakamaDevs fork, so the site
+  still builds if the upstream repository goes away.
 - **The Jaspr override** can hide a real conflict in a later Jaspr version.
   The tests render every page, so a break shows in `mise run verify`.
 - **Markdown can hold HTML.** A person who can change `content/` can put

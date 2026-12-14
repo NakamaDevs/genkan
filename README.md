@@ -13,7 +13,7 @@ deployed. See [the spec](docs/specs/site-v1.md) for the open items.
 |---|---|---|
 | Language | Dart | 3.14.1 |
 | Pages | Jaspr, rendered to static HTML on the Dart VM | 0.23.5 |
-| Components | shadcn_jaspr (Card, Badge, Avatar) | 0.4.3 |
+| Components | shadcn_jaspr (Card, Badge, Avatar), from the [NakamaDevs fork](docs/dependencies.md) | 0.4.3 |
 | Content | Markdown with YAML metadata (`markdown`, `yaml`) | 7.3.1, 3.1.4 |
 | Stylesheet | Tailwind CSS standalone CLI | 4.3.5 |
 
