@@ -1,4 +1,4 @@
 ---
-title: What we do
-nav: Services
+title: What we believe
+nav: Beliefs
 ---

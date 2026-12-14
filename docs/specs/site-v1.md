@@ -107,8 +107,8 @@ colors, a phone width, a screen reader, or the color contrast.
 
 Decisions for the owner:
 
-1. **Texts.** The headline, the lead, the four service texts, and the
-   contact text are a proposal. Replace them when you have better ones.
+1. **Texts.** The owner gave the direction for the headline, the lead, and
+   the four belief texts on 2026-12-14. The contact text is a proposal.
 2. **People.** In `content/_team/kei.md` and `content/_team/hector.md`: the
    role, a photo, the links, and a short bio.
 3. **Contact address.** The `address` in `content/_contact/index.md`.

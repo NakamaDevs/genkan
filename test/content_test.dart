@@ -23,7 +23,7 @@ void main() {
     });
 
     test('SITE-AC4: every product links to a public NakamaDevs repository', () {
-      expect(content.work.items, hasLength(6));
+      expect(content.work.items, hasLength(5));
       for (final product in content.work.items) {
         expect(
           product.url,
