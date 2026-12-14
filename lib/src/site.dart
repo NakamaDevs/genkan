@@ -502,6 +502,8 @@ class _Hero extends StatelessComponent {
           alt: '',
           width: 600,
           height: 600,
+          // A screen with two pixels for each point gets the larger file.
+          attributes: const {'srcset': '/hero.webp 1x, /hero-2x.webp 2x'},
           classes: 'hidden w-full lg:block',
         ),
       ],

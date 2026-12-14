@@ -85,7 +85,10 @@ repository.
   `og-image.png` for link previews and `community.jpg` for the community
   part. `hero.webp` is the picture in the hero: three tiles with the two
   people, their cats, and the ND mark. It and the two portraits in
-  `web/team/` are raster pictures in a 1990s mecha anime style. The circuit art in the two images comes from an image that the
+  `web/team/` are raster pictures in a 1990s mecha anime style. `hero-2x.webp`
+  is the same picture at 1200 pixels, for a screen with two pixels for each
+  point. The portraits are 800 pixels wide, because a team tile shows them
+  at up to 550 points. The circuit art in the two images comes from an image that the
   owner made with Midjourney in 2023.
 - **Link previews.** Each page has Open Graph metadata. A preview needs a
   complete image address, so `lib/src/site.dart` holds the origin
