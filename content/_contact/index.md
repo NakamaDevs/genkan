@@ -4,4 +4,4 @@ nav: Contact
 button: Write to us
 address: mailto:hello@nakamadevs.com
 ---
-Tell us what you need. One of us answers.
+Tell us what you need.

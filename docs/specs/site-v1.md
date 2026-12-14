@@ -122,7 +122,7 @@ colors, a phone width, a screen reader, or the color contrast.
 Decisions for the owner:
 
 1. **Texts.** The owner gave the direction for the headline, the lead, and
-   the four belief texts on 2026-12-14. The contact text is a proposal.
+   the four belief texts on 2026-12-14. The owner shortened the contact text.
 2. **People.** In `content/_team/kei.md` and `content/_team/hector.md`: the
    role, a photo, the links, and a short bio.
 3. **Main host.** Which of `nakamadevs.com` and `www.nakamadevs.com` is the
