@@ -75,6 +75,19 @@ url = "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.
 checksum = "sha256:b670699f921bf307c3f2754b56349863ee9b2878661bcd446b50b90296e11311"
 url = "https://storage.googleapis.com/dart-archive/channels/stable/release/3.14.1/sdk/dartsdk-macos-arm64-release.zip"
 
+[[tools.node]]
+version = "24.23.0"
+backend = "core:node"
+specifiers = ["24.23.0"]
+
+[tools.node."platforms.linux-x64"]
+checksum = "sha256:87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.gz"
+
+[tools.node."platforms.macos-arm64"]
+checksum = "sha256:fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"
+url = "https://nodejs.org/dist/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz"
+
 [[tools.prek]]
 version = "0.4.11"
 backend = "aqua:j178/prek"

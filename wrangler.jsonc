@@ -1,0 +1,24 @@
+// Cloudflare Workers configuration: serve build/site as static files. The
+// Worker has no code. docs/deploy.md has the steps.
+//
+// This file has no account ID and no token. The deploy reads them from the
+// environment variables CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "genkan",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/site",
+    // An unknown address gets 404.html with status 404.
+    "not_found_handling": "404-page"
+  },
+  // The site answers on the two public names only. The workers.dev address
+  // and the preview addresses are off.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "nakamadevs.com", "custom_domain": true },
+    { "pattern": "www.nakamadevs.com", "custom_domain": true }
+  ],
+  "send_metrics": false
+}
