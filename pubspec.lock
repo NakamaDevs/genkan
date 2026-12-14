@@ -276,10 +276,11 @@ packages:
   shadcn_jaspr:
     dependency: "direct main"
     description:
-      name: shadcn_jaspr
-      sha256: "3956e8bc9bb76f05efee48725d60d55710ec20239974c15f3e658b2b70ffa33c"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "255e7536a94f44f17e0197bf76b648e75bcca9dc"
+      resolved-ref: "255e7536a94f44f17e0197bf76b648e75bcca9dc"
+      url: "https://github.com/NakamaDevs/shadcn_jaspr.git"
+    source: git
     version: "0.4.3"
   shelf:
     dependency: transitive
