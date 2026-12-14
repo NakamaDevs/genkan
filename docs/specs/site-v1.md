@@ -1,7 +1,8 @@
 # Site v1 spec: Genkan, the NakamaDevs company website
 
-Status: draft. The site builds and passes its tests. The repository is public.
-The site is not deployed. See [Open items](#open-items).
+Status: first public version. The site builds and passes its tests. The
+repository is public. The deploy to `nakamadevs.com` waits for the owner
+steps in [the deploy guide](../deploy.md). See [Open items](#open-items).
 
 ## Goal
 
@@ -21,7 +22,8 @@ repository.
 | Stack | Jaspr and shadcn. |
 | Hosting | Static files on Cloudflare. The `nakamadevs.com` zone is already on Cloudflare. |
 | Sections | A bold hero with services, products and open source, the team (Kei and Hector), and a contact call to action. |
-| People | The owner sends the texts and photos later. Until then the page has placeholders, and nothing goes to the public domain. |
+| People | The owner sends the texts and photos later. Until then a release page leaves the missing parts out. |
+| Public | 2026-12-14: the current version goes public, because Google Play can need the site. A missing part must not stop a release build. |
 | Name | A Japanese name. The session chose Genkan (玄関, the entrance of a house). The owner can change it. |
 | Linear | Team `NAK`, project `Genkan`. |
 | Visibility | Public, with GitHub-hosted runners for CI. The repository must hold no sensitive data. |
@@ -59,10 +61,16 @@ repository.
   unknown key or a wrong value stops the build with the file name.
 - **Texts of today.** The product texts come from the public descriptions of
   the repositories. The headline, the lead, the service texts, and the
-  contact text are a proposal, so those files have `draft: true`.
-- **Release guard.** `SiteContent.openItems` lists each draft file and each
-  missing part. A release build fails while the list has an item. A draft build shows a
-  banner and asks search engines not to index the page.
+  contact text are a proposal of the agent. The owner made the current
+  version public on 2026-12-14.
+- **Open items.** `SiteContent.openItems` lists each file with
+  `draft: true` and each missing part. The build command prints the list.
+  It never stops a build. A release page leaves a missing part out. A
+  draft build shows a note for it, a banner, and asks search engines not
+  to index the page.
+- **Deploy.** A Cloudflare Worker with static assets serves `build/site`
+  on `nakamadevs.com` and `www.nakamadevs.com`. `wrangler` is pinned in
+  `package-lock.json`. See [the deploy guide](../deploy.md).
 
 ## Acceptance criteria
 
@@ -76,7 +84,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC4 | Every product shows its name with a link to a public NakamaDevs repository. | `content_test.dart`, `render_test.dart` |
 | SITE-AC5 | Kei and Hector each have a card. A card shows the photo, or the initials while the photo is missing. | `content_test.dart`, `render_test.dart` |
 | SITE-AC6 | The contact button shows only when the content has a contact address. | `render_test.dart` |
-| SITE-AC7 | A release build fails while the content has open items, names each item with its file, and writes nothing. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart` |
+| SITE-AC7 | A release build with open items builds. Its pages have no draft banner and no note for a missing part: no role, no bio, and no contact button. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart`, `render_test.dart` |
 | SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
 | SITE-AC10 | The pages hold no script and no iframe, and load no stylesheet, icon, or image from another host. | `render_test.dart` |
@@ -84,11 +92,12 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC12 | A build writes `index.html`, `404.html`, `favicon.svg`, and `styles.css`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
 | SITE-AC14 | A missing Tailwind CLI gives a plain error that names the CLI. | `build_test.dart` |
-| SITE-AC15 | `tool/build.dart` exits with 1 for a release with open items, and with 2 for an unknown argument. | `build_test.dart` |
+| SITE-AC15 | `tool/build.dart` exits with 2 for an unknown argument. | `build_test.dart` |
 | SITE-AC16 | The loader reads the folder structure: `index.md` is the home page, each `_` folder is a part with its cards, and the text below the metadata is Markdown. | `content_test.dart` |
 | SITE-AC17 | A wrong file stops the build with an error that names the file: no metadata, bad YAML, an unknown key, a missing key, an address that is not `https://`, a photo that is not in `web/`, a missing file, two files for one page, an unknown `_` folder, and a bad page path. | `content_test.dart` |
 | SITE-AC18 | Each other Markdown file is a page at its path, with its title, description, and text. A file in `web/` with the same address stops the build. | `content_test.dart`, `render_test.dart`, `build_test.dart` |
 | SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then each page that has a `nav`, then the contact part. | `render_test.dart` |
+| SITE-AC20 | The stylesheet and the icon have absolute addresses, so a page at any depth finds them. | `render_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. Nobody checked light
@@ -98,7 +107,8 @@ colors, a phone width, a screen reader, or the color contrast.
 
 Decisions for the owner:
 
-1. **Texts.** Approve or replace the six draft files. The build names them.
+1. **Texts.** The headline, the lead, the four service texts, and the
+   contact text are a proposal. Replace them when you have better ones.
 2. **People.** In `content/_team/kei.md` and `content/_team/hector.md`: the
    role, a photo, the links, and a short bio.
 3. **Contact address.** The `address` in `content/_contact/index.md`.
@@ -108,9 +118,11 @@ Decisions for the owner:
 
 Work that is not done:
 
-- The deploy to Cloudflare. No Cloudflare configuration is in the
-  repository. The DNS and Cloudflare changes are owner steps, and they
-  remove the Namecheap parking records (see `NakamaDevs/atode` issue #33).
+- The first deploy. The repository part is done. The owner steps are in
+  [the deploy guide](../deploy.md): the API token, the two secrets, and
+  the removal of the Namecheap parking records.
+- A privacy policy page. Google Play asks for one for most apps. The text
+  is an owner decision.
 - A release workflow and a changelog.
 - The GitHub settings: the protected `main`, secret scanning, and push
   protection.

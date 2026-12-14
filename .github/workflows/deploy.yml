@@ -1,0 +1,64 @@
+name: Deploy
+
+# Builds the public site and deploys it to Cloudflare. docs/deploy.md has
+# the owner steps. While the two secrets are missing, the job stops after
+# the dry run and deploys nothing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MISE_LOCKED: "1"
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+  WRANGLER_SEND_METRICS: "false"
+
+# One deploy at a time, and a newer one never stops an older one halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare
+    # Genkan is public and uses GitHub-hosted runners (owner decision,
+    # 2026-12-12).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@7e36c90d9ab29c415a2384db3006f3ec8a8cc654 # v4.2.4
+        with:
+          version: 2026.7.17
+          cache: false
+          install_args: actionlint gitleaks python http:dart github:tailwindlabs/tailwindcss node
+      - name: Verify
+        run: mise run verify
+      - name: Build and check the deploy
+        run: mise run deploy:check
+      - name: Look for the Cloudflare secrets
+        id: secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No deploy: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set. See docs/deploy.md."
+          fi
+      - name: Deploy
+        if: steps.secrets.outputs.present == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy
+      - name: Check the public addresses
+        if: steps.secrets.outputs.present == 'true'
+        run: mise run site:live

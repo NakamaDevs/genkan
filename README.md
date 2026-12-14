@@ -4,8 +4,9 @@ Genkan (玄関, the entrance of a house) is the NakamaDevs company website for `
 page has a hero, the services, the products and open source projects, the
 team, and a contact section. Each other Markdown file is a page of its own.
 
-**Status: draft.** Some texts and photos are placeholders. The site is not
-deployed. See [the spec](docs/specs/site-v1.md) for the open items.
+**Status: public site, first version.** Some parts of the content are
+missing, and the page leaves them out. See [the spec](docs/specs/site-v1.md)
+for the open items and [the deploy guide](docs/deploy.md).
 
 ## Stack
 
@@ -27,7 +28,10 @@ Install the tools once with `mise install`. Then:
 |---|---|
 | `mise run site:build` | Builds the draft site into `build/site`. |
 | `mise run site:serve` | Serves `build/site` on `http://127.0.0.1:8788/`. |
-| `mise run site:build:release` | Builds the release site. It fails while the content has open items. |
+| `mise run site:build:release` | Builds the public site: no draft banner, and each missing part left out. |
+| `mise run deploy:check` | Builds the public site and checks the deploy without a login. |
+| `mise run site:deploy` | Deploys to Cloudflare. It needs the two Cloudflare variables. |
+| `mise run site:live` | Checks that the public names serve the site. |
 | `mise run verify:quick` | Resolves the packages, checks the format, and analyzes the code. |
 | `mise run verify` | Runs the organization gates, `verify:quick`, and the tests. |
 

@@ -15,6 +15,9 @@ actionlint = "1.7.12"
 # mise.lock holds the SHA-256 from the .sha256sum file next to each zip.
 "http:dart[url=https://storage.googleapis.com/dart-archive/channels/stable/release/{{version}}/sdk/dartsdk-{{os()}}-{{arch()}}-release.zip,bin_path=dart-sdk/bin]" = "3.14.1"
 gitleaks = "8.30.0"
+# Node runs only the Cloudflare deploy tool (wrangler). The site itself needs
+# no Node. The same pin as NakamaDevs/atode.
+node = "24.23.0"
 prek = "0.4.11"
 python = "3.14.6"
 # The Tailwind CSS standalone CLI makes the stylesheet for the shadcn
@@ -49,12 +52,28 @@ description = "Build the draft site into build/site"
 run = "dart run tool/build.dart"
 
 [tasks."site:build:release"]
-description = "Build the release site. It fails while the content has open items"
+description = "Build the public site: no draft banner, and each missing part left out"
 run = "dart run tool/build.dart --release"
 
 [tasks."site:serve"]
 description = "Serve build/site on http://127.0.0.1:8788/"
 run = "python -m http.server 8788 --bind 127.0.0.1 --directory build/site"
+
+[tasks."deploy:install"]
+description = "Install the Cloudflare deploy tool from package-lock.json"
+run = "npm ci --ignore-scripts --no-audit --no-fund"
+
+[tasks."deploy:check"]
+description = "Build the public site and check the deploy without a login"
+run = ["mise run site:build:release", "mise run deploy:install", "npx --no-install wrangler deploy --dry-run"]
+
+[tasks."site:deploy"]
+description = "Build the public site and deploy it to Cloudflare. It needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID"
+run = ["mise run site:build:release", "mise run deploy:install", "npx --no-install wrangler deploy"]
+
+[tasks."site:live"]
+description = "Check that the public addresses serve the site"
+run = "dart run tool/check_live.dart https://nakamadevs.com/ https://www.nakamadevs.com/"
 
 [tasks."verify:quick"]
 run = ["mise run dart:get", "mise run dart:format", "mise run dart:analyze"]

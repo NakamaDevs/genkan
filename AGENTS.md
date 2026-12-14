@@ -27,10 +27,13 @@ validation and repair missing links without rewriting published history.
   hold only the labels of fixed buttons.
 - Do not invent a role, a bio, a photo, or a contact address for a person. A
   missing part stays missing, and the build lists it as an open item.
-- A text that the owner did not approve has `draft: true` in its metadata.
-  Only the owner's approval removes that line.
-- Never deploy a draft build. Only `mise run site:build:release` makes files
-  for the public domain, and it fails while the content has open items.
+- `draft: true` in the metadata marks a text that is not final. The build
+  prints it as an open item. An open item never stops a build.
+- The site is public (owner decision, 2026-12-14). Each push to `main`
+  deploys it. `docs/deploy.md` gives the steps. A release page leaves out
+  each part that the content does not have.
+- Never put a token, an account ID, or a personal email address in the
+  repository. Cloudflare values are GitHub Actions secrets.
 - The pages load no script, no font, and no file from another host. The
   tests enforce this. Do not add analytics or a form without an owner
   decision.
