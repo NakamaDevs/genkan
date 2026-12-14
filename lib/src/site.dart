@@ -431,64 +431,79 @@ class _Team extends StatelessComponent {
   final bool draft;
 
   @override
-  Component build(BuildContext context) =>
-      section(id: 'team', classes: '$_wrap scroll-mt-16 py-20', [
-        h2(classes: _sectionTitle, [_t(part.title)]),
-        ul(classes: 'mt-10 grid gap-6 md:grid-cols-2', [
-          for (final person in part.items)
-            li(
-              attributes: const {'data-test': 'person'},
-              [
-                ShadCard(className: 'h-full', [
-                  ShadCardContent(className: 'flex items-start gap-5', [
-                    ShadAvatar(className: 'size-20!', [
-                      if (person.photo case final photo?)
-                        ShadAvatarImage(
-                          src: photo,
-                          alt: 'Portrait of ${person.name}',
-                          className: 'object-cover',
-                        )
-                      else
-                        ShadAvatarFallback(className: 'text-2xl! font-bold', [
-                          span(
-                            attributes: const {'aria-hidden': 'true'},
-                            [_t(person.initials)],
-                          ),
-                        ]),
-                    ]),
-                    div([
-                      h3(classes: 'text-xl leading-tight font-bold', [
-                        _t(person.name),
-                      ]),
-                      if (person.role ?? (draft ? 'Role to come' : null)
-                          case final role?)
-                        p(
-                          classes:
-                              'mt-1 text-sm font-medium text-muted-foreground',
-                          [_t(role)],
+  Component build(
+    BuildContext context,
+  ) => section(id: 'team', classes: '$_wrap scroll-mt-16 py-20', [
+    h2(classes: _sectionTitle, [_t(part.title)]),
+    // One large tile for each person. The portrait is the main element,
+    // so a person with no role and no bio still fills the tile.
+    ul(classes: 'mt-10 grid gap-8 sm:grid-cols-2', [
+      for (final person in part.items)
+        li(
+          attributes: const {'data-test': 'person'},
+          [
+            ShadCard(className: 'group h-full gap-0! overflow-hidden py-0!', [
+              ShadAvatar(
+                className:
+                    'aspect-square size-auto! w-full rounded-none! '
+                    'bg-muted',
+                [
+                  if (person.photo case final photo?)
+                    ShadAvatarImage(
+                      src: photo,
+                      alt: 'Portrait of ${person.name}',
+                      className:
+                          'object-cover transition-transform duration-500 '
+                          'group-hover:scale-105 '
+                          'motion-reduce:transition-none '
+                          'motion-reduce:group-hover:scale-100',
+                    )
+                  else
+                    ShadAvatarFallback(
+                      className: 'rounded-none! text-8xl! font-bold',
+                      [
+                        span(
+                          attributes: const {'aria-hidden': 'true'},
+                          [_t(person.initials)],
                         ),
-                      if (person.bioHtml.isNotEmpty)
-                        div(classes: 'prose mt-3', [RawText(person.bioHtml)])
-                      else if (draft)
-                        p(classes: 'mt-3', [_t('A short bio comes here.')]),
-                      if (person.links.isNotEmpty)
-                        p(classes: 'mt-3 flex gap-4 text-sm font-medium', [
-                          for (final MapEntry(key: label, value: address)
-                              in person.links.entries)
-                            a(
-                              href: address,
-                              classes: 'underline underline-offset-4',
-                              attributes: const {'rel': 'noopener'},
-                              [_t(label)],
-                            ),
-                        ]),
-                    ]),
+                      ],
+                    ),
+                ],
+              ),
+              ShadCardContent(className: 'p-6! sm:p-8!', [
+                h3(
+                  classes:
+                      'text-2xl leading-tight font-bold tracking-tight '
+                      'sm:text-3xl',
+                  [_t(person.name)],
+                ),
+                if (person.role ?? (draft ? 'Role to come' : null)
+                    case final role?)
+                  p(
+                    classes: 'mt-2 text-base font-medium text-muted-foreground',
+                    [_t(role)],
+                  ),
+                if (person.bioHtml.isNotEmpty)
+                  div(classes: 'prose mt-4', [RawText(person.bioHtml)])
+                else if (draft)
+                  p(classes: 'mt-4', [_t('A short bio comes here.')]),
+                if (person.links.isNotEmpty)
+                  p(classes: 'mt-5 flex gap-4 text-sm font-medium', [
+                    for (final MapEntry(key: label, value: address)
+                        in person.links.entries)
+                      a(
+                        href: address,
+                        classes: 'underline underline-offset-4',
+                        attributes: const {'rel': 'noopener'},
+                        [_t(label)],
+                      ),
                   ]),
-                ]),
-              ],
-            ),
-        ]),
-      ]);
+              ]),
+            ]),
+          ],
+        ),
+    ]),
+  ]);
 }
 
 class _ContactPart extends StatelessComponent {
