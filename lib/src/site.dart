@@ -14,6 +14,8 @@ const _sectionTitle = 'text-3xl font-extrabold tracking-tight sm:text-4xl';
 ///
 /// With [draft] the page shows a banner and asks search engines not to
 /// index it. A release build has no draft page (see `build.dart`).
+/// The stylesheet and the icon have absolute addresses, so a page at any
+/// depth finds them.
 class _Shell extends StatelessComponent {
   const _Shell(
     this.content, {
@@ -46,8 +48,8 @@ class _Shell extends StatelessComponent {
         'robots': 'noindex',
     },
     head: [
-      link(rel: 'stylesheet', href: 'styles.css'),
-      link(rel: 'icon', type: 'image/svg+xml', href: 'favicon.svg'),
+      link(rel: 'stylesheet', href: '/styles.css'),
+      link(rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'),
     ],
     body: div(classes: 'flex min-h-screen flex-col', [
       if (draft) const _DraftBanner(),
@@ -75,8 +77,8 @@ class HomePage extends StatelessComponent {
       _Hero(content.home),
       _Services(content.services),
       _Work(content.work),
-      _Team(content.team),
-      _ContactPart(content.contact),
+      _Team(content.team, draft: draft),
+      _ContactPart(content.contact, draft: draft),
     ],
   );
 }
@@ -393,75 +395,83 @@ class _Work extends StatelessComponent {
 }
 
 class _Team extends StatelessComponent {
-  const _Team(this.part);
+  const _Team(this.part, {required this.draft});
 
   final Section<Person> part;
 
+  /// True to show a note where a part of a person is missing. A release
+  /// page leaves the missing part out.
+  final bool draft;
+
   @override
-  Component build(BuildContext context) => section(
-    id: 'team',
-    classes: '$_wrap scroll-mt-16 py-20',
-    [
-      h2(classes: _sectionTitle, [_t(part.title)]),
-      ul(classes: 'mt-10 grid gap-6 md:grid-cols-2', [
-        for (final person in part.items)
-          li(
-            attributes: const {'data-test': 'person'},
-            [
-              ShadCard(className: 'h-full', [
-                ShadCardContent(className: 'flex items-start gap-5', [
-                  ShadAvatar(className: 'size-20!', [
-                    if (person.photo case final photo?)
-                      ShadAvatarImage(
-                        src: photo,
-                        alt: 'Portrait of ${person.name}',
-                        className: 'object-cover',
-                      )
-                    else
-                      ShadAvatarFallback(className: 'text-2xl! font-bold', [
-                        span(
-                          attributes: const {'aria-hidden': 'true'},
-                          [_t(person.initials)],
-                        ),
-                      ]),
-                  ]),
-                  div([
-                    h3(classes: 'text-xl leading-tight font-bold', [
-                      _t(person.name),
-                    ]),
-                    p(
-                      classes: 'mt-1 text-sm font-medium text-muted-foreground',
-                      [_t(person.role ?? 'Role to come')],
-                    ),
-                    if (person.bioHtml.isEmpty)
-                      p(classes: 'mt-3', [_t('A short bio comes here.')])
-                    else
-                      div(classes: 'prose mt-3', [RawText(person.bioHtml)]),
-                    if (person.links.isNotEmpty)
-                      p(classes: 'mt-3 flex gap-4 text-sm font-medium', [
-                        for (final MapEntry(key: label, value: address)
-                            in person.links.entries)
-                          a(
-                            href: address,
-                            classes: 'underline underline-offset-4',
-                            attributes: const {'rel': 'noopener'},
-                            [_t(label)],
+  Component build(BuildContext context) =>
+      section(id: 'team', classes: '$_wrap scroll-mt-16 py-20', [
+        h2(classes: _sectionTitle, [_t(part.title)]),
+        ul(classes: 'mt-10 grid gap-6 md:grid-cols-2', [
+          for (final person in part.items)
+            li(
+              attributes: const {'data-test': 'person'},
+              [
+                ShadCard(className: 'h-full', [
+                  ShadCardContent(className: 'flex items-start gap-5', [
+                    ShadAvatar(className: 'size-20!', [
+                      if (person.photo case final photo?)
+                        ShadAvatarImage(
+                          src: photo,
+                          alt: 'Portrait of ${person.name}',
+                          className: 'object-cover',
+                        )
+                      else
+                        ShadAvatarFallback(className: 'text-2xl! font-bold', [
+                          span(
+                            attributes: const {'aria-hidden': 'true'},
+                            [_t(person.initials)],
                           ),
+                        ]),
+                    ]),
+                    div([
+                      h3(classes: 'text-xl leading-tight font-bold', [
+                        _t(person.name),
                       ]),
+                      if (person.role ?? (draft ? 'Role to come' : null)
+                          case final role?)
+                        p(
+                          classes:
+                              'mt-1 text-sm font-medium text-muted-foreground',
+                          [_t(role)],
+                        ),
+                      if (person.bioHtml.isNotEmpty)
+                        div(classes: 'prose mt-3', [RawText(person.bioHtml)])
+                      else if (draft)
+                        p(classes: 'mt-3', [_t('A short bio comes here.')]),
+                      if (person.links.isNotEmpty)
+                        p(classes: 'mt-3 flex gap-4 text-sm font-medium', [
+                          for (final MapEntry(key: label, value: address)
+                              in person.links.entries)
+                            a(
+                              href: address,
+                              classes: 'underline underline-offset-4',
+                              attributes: const {'rel': 'noopener'},
+                              [_t(label)],
+                            ),
+                        ]),
+                    ]),
                   ]),
                 ]),
-              ]),
-            ],
-          ),
-      ]),
-    ],
-  );
+              ],
+            ),
+        ]),
+      ]);
 }
 
 class _ContactPart extends StatelessComponent {
-  const _ContactPart(this.contact);
+  const _ContactPart(this.contact, {required this.draft});
 
   final Contact contact;
+
+  /// True to show a note while the address is missing. A release page
+  /// shows the title and the text only.
+  final bool draft;
 
   @override
   Component build(BuildContext context) => section(
@@ -476,29 +486,30 @@ class _ContactPart extends StatelessComponent {
           div(classes: 'mx-auto mt-4 max-w-xl text-lg opacity-80', [
             RawText(contact.html),
           ]),
-        p(classes: 'mt-10', [
-          if (contact.address case final address?)
-            a(
-              href: address,
-              classes:
-                  'inline-flex h-11 items-center justify-center rounded-md '
-                  'bg-background px-7 text-base font-medium text-foreground '
-                  'transition-all hover:bg-background/90',
-              attributes: const {'data-slot': 'button'},
-              [_t(contact.button)],
-            )
-          else
-            ShadBadge(
-              variant: BadgeVariant.outline,
-              className: 'border-primary-foreground/40! px-4 py-2 text-sm text-primary-foreground!',
-              [
-                span(
-                  attributes: const {'data-test': 'contact-missing'},
-                  [_t('Contact address to come')],
-                ),
-              ],
-            ),
-        ]),
+        if (contact.address != null || draft)
+          p(classes: 'mt-10', [
+            if (contact.address case final address?)
+              a(
+                href: address,
+                classes:
+                    'inline-flex h-11 items-center justify-center rounded-md '
+                    'bg-background px-7 text-base font-medium text-foreground '
+                    'transition-all hover:bg-background/90',
+                attributes: const {'data-slot': 'button'},
+                [_t(contact.button)],
+              )
+            else
+              ShadBadge(
+                variant: BadgeVariant.outline,
+                className: 'border-primary-foreground/40! px-4 py-2 text-sm text-primary-foreground!',
+                [
+                  span(
+                    attributes: const {'data-test': 'contact-missing'},
+                    [_t('Contact address to come')],
+                  ),
+                ],
+              ),
+          ]),
       ]),
     ],
   );

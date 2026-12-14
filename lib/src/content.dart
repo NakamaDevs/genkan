@@ -165,14 +165,14 @@ class SiteContent {
   final ContentPage notFound;
   final List<ContentPage> pages;
 
-  /// The files with `draft: true`: texts that nobody approved.
+  /// The files with `draft: true`: texts that their writer marked as not
+  /// final.
   final List<String> drafts;
 
-  /// What is still missing before the site can go to the public domain.
-  /// A release build fails while this list has an item.
+  /// What the content still lacks. The build command prints this list. It
+  /// does not stop a build: a release page leaves a missing part out.
   List<String> get openItems => [
-    for (final file in drafts)
-      '$file is a draft. Approve the text, then remove `draft: true`.',
+    for (final file in drafts) '$file has `draft: true`.',
     if (contact.address == null) 'content/_contact/index.md has no `address`.',
     for (final person in team.items) ...[
       if (person.role == null) '${person.source} has no `role`.',

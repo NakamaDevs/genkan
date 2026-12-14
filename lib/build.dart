@@ -19,18 +19,6 @@ export 'src/site.dart';
 /// each component that `site.dart` uses.
 const shadcnSources = ['avatar.dart', 'badge.dart', 'card.dart'];
 
-/// A release build was asked for while the content has open items.
-class OpenItemsException implements Exception {
-  OpenItemsException(this.items);
-
-  final List<String> items;
-
-  @override
-  String toString() =>
-      'The site is not ready for release. Open items:\n'
-      '${items.map((item) => '- $item').join('\n')}';
-}
-
 /// A step of the build failed. The message says which and why.
 class BuildException implements Exception {
   BuildException(this.message);
@@ -59,9 +47,10 @@ Future<String> renderPage(Component page) async {
 /// stylesheet needs. [assets] is the folder whose files go to the site as
 /// they are (`web/`). [content] comes from `loadContent`.
 ///
-/// A [release] build throws [OpenItemsException] when [content] has open
-/// items, and writes nothing. A build that is not a release marks every
-/// page as a draft.
+/// A [release] build always builds. Where a part is missing, such as the
+/// photo of a person, the page leaves it out. A build that is not a
+/// release marks every page as a draft and shows a note for each missing
+/// part.
 Future<void> buildSite({
   required Directory root,
   required Directory assets,
@@ -70,9 +59,6 @@ Future<void> buildSite({
   required bool release,
   String tailwind = 'tailwindcss',
 }) async {
-  if (release && content.openItems.isNotEmpty) {
-    throw OpenItemsException(content.openItems);
-  }
   final draft = !release;
   final files = {
     'index.html': await renderPage(HomePage(content, draft: draft)),

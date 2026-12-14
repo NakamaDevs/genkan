@@ -75,8 +75,8 @@ number to the highest. Cards with the same number show by file name.
 | `_work/` | `kind` | Yes | The label on the card, such as `App` |
 | `_work/` | `url` | Yes | The page of the product. It must start with `https://`. |
 | `_team/` | `name` | Yes | The name of the person |
-| `_team/` | `role` | For a release | The role, in a few words |
-| `_team/` | `photo` | For a release | A file below `web/`, such as `team/kei.jpg` |
+| `_team/` | `role` | No | The role, in a few words |
+| `_team/` | `photo` | No | A file below `web/`, such as `team/kei.jpg` |
 | `_team/` | `links` | No | `Label: address` lines. Each address must start with `https://`. |
 
 The text below the metadata is the text of the card. For a person, it is the
@@ -89,7 +89,7 @@ bio, and a release needs it.
 | `title` | Yes | The heading of the part |
 | `nav` | Yes | The label of the button in the menu |
 | `button` | Yes | The label of the large button |
-| `address` | For a release | Where the button goes. It must start with `mailto:` or `https://`. |
+| `address` | No | Where the button goes. It must start with `mailto:` or `https://`. |
 
 ### A page of its own
 
@@ -102,8 +102,8 @@ bio, and a release needs it.
 
 ## Drafts and open items
 
-`draft: true` says that nobody approved the text of the file. Remove the line
-when the text is approved.
+`draft: true` says that the text of the file is not final. Remove the line
+when the text is final.
 
 `mise run site:build` makes a draft site. Every page has a draft banner and
 asks search engines not to list it. The command prints each open item:
@@ -112,8 +112,17 @@ asks search engines not to list it. The command prints each open item:
 - a person with no `role`, no `photo`, or no bio;
 - the contact part with no `address`.
 
-`mise run site:build:release` fails while one open item is left. Only a
-release build goes to the public domain.
+`mise run site:build:release` makes the public site. It prints the same
+open items, and it always builds. An open item never stops a build. The
+owner asked for this on 2026-12-14.
+
+A release page has no draft banner, and search engines can list it. It
+leaves out each missing part:
+
+- a person with no `role` or no bio shows the name only;
+- a person with no `photo` shows the initials;
+- the contact part with no `address` shows its title and text, with no
+  button.
 
 ## Photos and other files
 

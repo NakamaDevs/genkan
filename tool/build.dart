@@ -1,5 +1,6 @@
-// Builds the site from content/ into build/site. `--release` refuses to
-// build while the content has open items (drafts and missing parts).
+// Builds the site from content/ into build/site. `--release` makes the
+// public site: no draft banner, and each missing part left out. The
+// command prints the open items of the content. They never stop a build.
 import 'dart:io';
 
 import 'package:nakamadevs_site/build.dart';
@@ -31,9 +32,6 @@ Future<void> main(List<String> arguments) async {
       stdout.writeln('Open: $item');
     }
   } on ContentException catch (error) {
-    stderr.writeln(error);
-    exit(1);
-  } on OpenItemsException catch (error) {
     stderr.writeln(error);
     exit(1);
   } on BuildException catch (error) {

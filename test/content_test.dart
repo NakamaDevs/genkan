@@ -10,14 +10,8 @@ void main() {
     late SiteContent content;
     setUpAll(() => content = loadReal());
 
-    test('SITE-AC7: the open items name each draft and each missing part', () {
+    test('SITE-AC7: the open items name each missing part', () {
       expect(content.openItems, [
-        'content/_contact/index.md is a draft. Approve the text, then remove `draft: true`.',
-        'content/_services/agent-driven-delivery.md is a draft. Approve the text, then remove `draft: true`.',
-        'content/_services/apps.md is a draft. Approve the text, then remove `draft: true`.',
-        'content/_services/backends.md is a draft. Approve the text, then remove `draft: true`.',
-        'content/_services/infrastructure.md is a draft. Approve the text, then remove `draft: true`.',
-        'content/index.md is a draft. Approve the text, then remove `draft: true`.',
         'content/_contact/index.md has no `address`.',
         'content/_team/kei.md has no `role`.',
         'content/_team/kei.md has no `photo`.',
@@ -202,7 +196,7 @@ void main() {
         '---\ntitle: Privacy\ndraft: true\n---\nText.\n',
       );
       expect(loadIn(site).openItems, [
-        'content/legal/privacy/index.md is a draft. Approve the text, then remove `draft: true`.',
+        'content/legal/privacy/index.md has `draft: true`.',
       ]);
     });
   });
