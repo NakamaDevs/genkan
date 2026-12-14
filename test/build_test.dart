@@ -41,6 +41,7 @@ void main() {
         'apple-touch-icon.png',
         'og-image.png',
         'community.jpg',
+        'hero.svg',
         'styles.css',
       ]) {
         expect(

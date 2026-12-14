@@ -67,7 +67,8 @@ repository.
   mark is an SVG drawing in the top bar. It uses `currentColor`, so it
   follows the light and dark colors. `web/` holds the icons and two images:
   `og-image.png` for link previews and `community.jpg` for the community
-  part. The circuit art in the two images comes from an image that the
+  part. `hero.svg` is the drawing in the hero: three tiles with the two
+  people, their cats, and the ND mark. The circuit art in the two images comes from an image that the
   owner made with Midjourney in 2023.
 - **Link previews.** Each page has Open Graph metadata. A preview needs a
   complete image address, so `lib/src/site.dart` holds the origin
@@ -98,7 +99,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
 | SITE-AC10 | The pages hold no script and no iframe, and load no stylesheet, icon, or image from another host. | `render_test.dart` |
 | SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
-| SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, and `community.jpg`. | `build_test.dart` |
+| SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, `community.jpg`, and `hero.svg`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
 | SITE-AC14 | A missing Tailwind CLI gives a plain error that names the CLI. | `build_test.dart` |
 | SITE-AC15 | `tool/build.dart` exits with 2 for an unknown argument. | `build_test.dart` |

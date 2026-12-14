@@ -321,15 +321,13 @@ class _Hero extends StatelessComponent {
             ),
           ]),
         ]),
-        // Three plain blocks, as a picture of parts that fit together.
-        div(
-          classes: 'hidden grid-cols-2 gap-4 lg:grid',
-          attributes: const {'aria-hidden': 'true'},
-          [
-            div(classes: 'row-span-2 rounded-xl bg-brand-coral', []),
-            div(classes: 'aspect-square rounded-xl bg-brand-yellow', []),
-            div(classes: 'aspect-square rounded-full bg-brand-mint', []),
-          ],
+        // Three tiles: the two people, each with a cat, and the ND mark.
+        img(
+          src: '/hero.svg',
+          alt: '',
+          width: 600,
+          height: 600,
+          classes: 'hidden w-full lg:block',
         ),
       ],
     ),
@@ -556,37 +554,54 @@ class _CommunityPart extends StatelessComponent {
   @override
   Component build(BuildContext context) =>
       section(id: 'community', classes: 'scroll-mt-16 border-t', [
-        div(
-          classes:
-              '$_wrap grid gap-10 py-20 lg:grid-cols-[3fr_2fr] lg:items-center',
-          [
-            img(
-              src: '/${community.image}',
-              alt: '',
-              width: 1600,
-              height: 900,
-              loading: MediaLoading.lazy,
-              classes: 'aspect-video w-full rounded-xl border object-cover',
-            ),
-            div([
-              h2(classes: _sectionTitle, [_t(community.title)]),
-              if (community.html.isNotEmpty)
-                div(classes: 'mt-4 text-lg text-muted-foreground', [
-                  RawText(community.html),
-                ]),
-              if (community.address case final address?)
-                p(classes: 'mt-8', [
-                  LinkButton(community.button, href: address, large: true),
-                ])
-              else if (draft)
-                p(
-                  classes: 'mt-8 text-sm text-muted-foreground',
-                  attributes: const {'data-test': 'community-missing'},
-                  [_t('Community address to come')],
-                ),
-            ]),
-          ],
-        ),
+        div(classes: '$_wrap py-20', [
+          // One black panel in both color modes. The image has a black
+          // background, so it shows no edge inside the panel.
+          div(
+            classes:
+                'grid items-center overflow-hidden rounded-2xl bg-black '
+                'text-white lg:grid-cols-2',
+            [
+              img(
+                src: '/${community.image}',
+                alt: '',
+                width: 1600,
+                height: 900,
+                loading: MediaLoading.lazy,
+                classes: 'aspect-video w-full object-cover',
+              ),
+              div(classes: 'p-8 sm:p-12', [
+                h2(classes: _sectionTitle, [_t(community.title)]),
+                if (community.html.isNotEmpty)
+                  div(classes: 'mt-4 text-lg text-white/70', [
+                    RawText(community.html),
+                  ]),
+                if (community.address case final address?)
+                  p(classes: 'mt-8', [
+                    a(
+                      href: address,
+                      classes:
+                          'inline-flex h-11 items-center justify-center '
+                          'rounded-md bg-brand-mint px-7 text-base '
+                          'font-medium text-ink transition-all '
+                          'hover:bg-brand-mint/90',
+                      attributes: const {
+                        'data-slot': 'button',
+                        'rel': 'noopener',
+                      },
+                      [_t(community.button)],
+                    ),
+                  ])
+                else if (draft)
+                  p(
+                    classes: 'mt-8 text-sm text-white/70',
+                    attributes: const {'data-test': 'community-missing'},
+                    [_t('Community address to come')],
+                  ),
+              ]),
+            ],
+          ),
+        ]),
       ]);
 }
 
