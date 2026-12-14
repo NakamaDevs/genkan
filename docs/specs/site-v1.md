@@ -67,8 +67,9 @@ repository.
   mark is an SVG drawing in the top bar. It uses `currentColor`, so it
   follows the light and dark colors. `web/` holds the icons and two images:
   `og-image.png` for link previews and `community.jpg` for the community
-  part. `hero.svg` is the drawing in the hero: three tiles with the two
-  people, their cats, and the ND mark. The circuit art in the two images comes from an image that the
+  part. `hero.webp` is the picture in the hero: three tiles with the two
+  people, their cats, and the ND mark. It and the two portraits in
+  `web/team/` are raster pictures in a 1990s mecha anime style. The circuit art in the two images comes from an image that the
   owner made with Midjourney in 2023.
 - **Link previews.** Each page has Open Graph metadata. A preview needs a
   complete image address, so `lib/src/site.dart` holds the origin

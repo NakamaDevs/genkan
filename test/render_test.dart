@@ -68,8 +68,8 @@ void main() {
     expect('data-test="person"'.allMatches(draft), hasLength(2));
     expect(draft, contains('Kei'));
     expect(draft, contains('Lecks'));
-    expect(draft, contains('src="team/kei.svg"'));
-    expect(draft, contains('src="team/hector.svg"'));
+    expect(draft, contains('src="team/kei.webp"'));
+    expect(draft, contains('src="team/hector.webp"'));
     expect(draft, contains('alt="Portrait of Kei"'));
   });
 

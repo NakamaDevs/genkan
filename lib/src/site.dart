@@ -323,7 +323,7 @@ class _Hero extends StatelessComponent {
         ]),
         // Three tiles: the two people, each with a cat, and the ND mark.
         img(
-          src: '/hero.svg',
+          src: '/hero.webp',
           alt: '',
           width: 600,
           height: 600,
