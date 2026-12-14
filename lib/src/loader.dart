@@ -11,6 +11,9 @@
 /// | `_contact/index.md` | The contact part of the home page. |
 /// | `_community/index.md` | The community part of the home page. The file is optional. |
 /// | Each other `.md` file | A page of its own, at the path of the file. |
+///
+/// `content/es/` holds the same structure in Spanish. Its pages are below
+/// `/es/`. The folder is optional.
 library;
 
 import 'dart:io';
@@ -149,8 +152,47 @@ int _byOrder(_Doc a, _Doc b) {
 }
 
 /// Reads [content]. [assets] is the `web/` folder: a `photo` must be a file
-/// in it.
+/// in it. Each folder of [translationLocales] in [content] is the same site
+/// in that language.
 SiteContent loadContent(Directory content, {required Directory assets}) {
+  final main = _load(content, assets: assets, locale: defaultLocale);
+  final translations = [
+    for (final locale in translationLocales)
+      if (Directory('${content.path}/$locale') case final folder
+          when folder.existsSync())
+        _load(folder, assets: assets, locale: locale),
+  ];
+  final locales = {
+    for (final site in [main, ...translations])
+      site.locale: {for (final page in site.pages) page.path},
+  };
+  SiteContent complete(SiteContent site, List<SiteContent> others) =>
+      SiteContent(
+        home: site.home,
+        services: site.services,
+        work: site.work,
+        team: site.team,
+        contact: site.contact,
+        community: site.community,
+        notFound: site.notFound,
+        pages: site.pages,
+        drafts: site.drafts,
+        locale: site.locale,
+        translations: others,
+        locales: locales,
+      );
+  return complete(main, [
+    for (final site in translations) complete(site, const []),
+  ]);
+}
+
+/// Reads the files of one language from [content].
+SiteContent _load(
+  Directory content, {
+  required Directory assets,
+  required String locale,
+}) {
+  final prefix = locale == defaultLocale ? 'content/' : 'content/$locale/';
   final docs = <String, _Doc>{};
   if (!content.existsSync()) {
     throw ContentException(
@@ -162,12 +204,17 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
     final relative = entity.path
         .substring(content.path.length + 1)
         .replaceAll(r'\', '/');
-    docs[relative] = _read(entity, 'content/$relative');
+    // A language folder is a site of its own, not pages of this one.
+    if (locale == defaultLocale &&
+        translationLocales.contains(relative.split('/').first)) {
+      continue;
+    }
+    docs[relative] = _read(entity, '$prefix$relative');
   }
 
   _Doc take(String relative) =>
       docs.remove(relative) ??
-      (throw ContentException('content/$relative: the file is missing.'));
+      (throw ContentException('$prefix$relative: the file is missing.'));
 
   List<_Doc> takeItems(String folder) {
     final names = docs.keys
@@ -278,7 +325,7 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
   final pages = <ContentPage>[];
   final sources = <String, String>{};
   for (final doc in docs.values.toList()..sort(_byOrder)) {
-    final relative = doc.source.substring('content/'.length);
+    final relative = doc.source.substring(prefix.length);
     if (relative.split('/').any((part) => part.startsWith('_'))) {
       doc.fail(
         'a folder that starts with `_` is a part of the home page. The site knows no part with this name.',
@@ -318,5 +365,6 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
     notFound: notFound,
     pages: pages,
     drafts: drafts..sort(),
+    locale: locale,
   );
 }

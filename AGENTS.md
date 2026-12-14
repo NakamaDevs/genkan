@@ -34,8 +34,12 @@ validation and repair missing links without rewriting published history.
   each part that the content does not have.
 - Never put a token, an account ID, or a personal email address in the
   repository. Cloudflare values are GitHub Actions secrets.
-- The pages load no script, no font, and no file from another host. The
-  tests enforce this. Do not add analytics or a form without an owner
+- The pages load one script, `web/theme.js`, for the color switch. They load
+  no other script, no font, and no file from another host. The tests
+  enforce this.
+- A text for a visitor has two files: one in `content/` and one in
+  `content/es/`. Change both. A word of the page itself is in `_Words` in
+  `lib/src/site.dart`, for each language. Do not add analytics or a form without an owner
   decision.
 - Run the build and the tests through mise. The Tailwind CLI comes from
   `mise.toml`, not from Node.

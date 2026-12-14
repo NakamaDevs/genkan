@@ -17,7 +17,7 @@ export 'src/site.dart';
 
 /// The shadcn_jaspr files whose classes the stylesheet must hold: one for
 /// each component that `site.dart` uses.
-const shadcnSources = ['avatar.dart', 'badge.dart', 'card.dart'];
+const shadcnSources = ['avatar.dart', 'badge.dart', 'button.dart', 'card.dart'];
 
 /// A step of the build failed. The message says which and why.
 class BuildException implements Exception {
@@ -60,14 +60,24 @@ Future<void> buildSite({
   String tailwind = 'tailwindcss',
 }) async {
   final draft = !release;
-  final files = {
-    'index.html': await renderPage(HomePage(content, draft: draft)),
-    '404.html': await renderPage(NotFoundPage(content, draft: draft)),
-    for (final page in content.pages)
-      '${page.path}/index.html': await renderPage(
-        TextPage(content, page, draft: draft),
-      ),
-  };
+  // Each language has its pages in its own folder: the root, or `es/`.
+  // The host serves the nearest `404.html` above an unknown address, so a
+  // wrong address below `/es/` gets the Spanish page.
+  final files = <String, String>{};
+  for (final site in content.all) {
+    final folder = site.base.isEmpty ? '' : '${site.base.substring(1)}/';
+    files['${folder}index.html'] = await renderPage(
+      HomePage(site, draft: draft),
+    );
+    files['${folder}404.html'] = await renderPage(
+      NotFoundPage(site, draft: draft),
+    );
+    for (final page in site.pages) {
+      files['$folder${page.path}/index.html'] = await renderPage(
+        TextPage(site, page, draft: draft),
+      );
+    }
+  }
   if (out.existsSync()) out.deleteSync(recursive: true);
   out.createSync(recursive: true);
   for (final entity in assets.listSync(recursive: true)) {

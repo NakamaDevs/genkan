@@ -37,6 +37,21 @@ A folder name that starts with `_` is a part of the home page. The site knows
 only the five parts above. A page path can hold `a` to `z`, `0` to `9`, and
 `-`.
 
+## Languages
+
+The files directly in `content/` are the English site, at `/`. The folder
+`content/es/` holds the same structure in Spanish, and makes the pages below
+`/es/`.
+
+- Give each file of `content/` a file with the same name in `content/es/`.
+  The build stops when a necessary file is missing.
+- A value that is not a text, such as `photo`, `url`, `address`, or `order`,
+  must be the same in the two files.
+- A page of its own can exist in one language only. Its language link then
+  goes to the home page of the other language.
+- The words of the page itself, such as "See our work", are not in
+  `content/`. They are in `_Words` in `lib/src/site.dart`.
+
 ## Metadata for each file
 
 Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).

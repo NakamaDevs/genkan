@@ -18,7 +18,9 @@ for the open items and [the deploy guide](docs/deploy.md).
 | Content | Markdown with YAML metadata (`markdown`, `yaml`) | 7.3.1, 3.1.4 |
 | Stylesheet | Tailwind CSS standalone CLI | 4.3.5 |
 
-The page needs no JavaScript and loads nothing from another host.
+The site is in English at `/` and in Spanish at `/es/`. A page works with no
+JavaScript and loads nothing from another host. Its one script, `web/theme.js`,
+serves the button that changes between the light and the dark colors.
 
 ## Commands
 

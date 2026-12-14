@@ -5,14 +5,25 @@
  * - No automatic source scan. tool/build.dart names each source, so the
  *   stylesheet holds only the classes that the site uses.
  * - No tw-animate-css. The site has no component that moves.
- * - Dark colors follow the system setting, because the site has no
- *   JavaScript that could set a `.dark` class.
+ * - Dark colors come from a `.dark` class on the root element, as in
+ *   shadcn/ui. With no class they follow the system setting, so the page
+ *   is correct before `theme.js` runs and with no JavaScript. A `.light`
+ *   class keeps the light colors on a dark system.
  * - A brand palette, an ink primary color, and a system font stack. The
  *   page loads no font and no other file from another host.
  */
 @import "tailwindcss" source(none);
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", "Noto Sans", "Hiragino Sans", sans-serif;
@@ -63,8 +74,33 @@
   --ring: oklch(0.6 0.05 272);
 }
 
+.light {
+  color-scheme: light;
+}
+
+/* The dark colors. The two rules below hold the same values. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.17 0.04 272);
+  --foreground: oklch(0.97 0.004 90);
+  --card: oklch(0.22 0.05 272);
+  --card-foreground: oklch(0.97 0.004 90);
+  --primary: oklch(0.97 0.004 90);
+  --primary-foreground: oklch(0.2 0.06 272);
+  --secondary: oklch(0.29 0.05 272);
+  --secondary-foreground: oklch(0.97 0.004 90);
+  --muted: oklch(0.25 0.04 272);
+  --muted-foreground: oklch(0.76 0.03 272);
+  --accent: oklch(0.32 0.05 272);
+  --accent-foreground: oklch(0.97 0.004 90);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.6 0.05 272);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --background: oklch(0.17 0.04 272);
     --foreground: oklch(0.97 0.004 90);
     --card: oklch(0.22 0.05 272);

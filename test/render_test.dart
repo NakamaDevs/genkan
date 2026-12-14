@@ -254,17 +254,123 @@ void main() {
     }
   });
 
-  test('SITE-AC10: the pages load no script and nothing from another host', () {
+  test('SITE-AC10: the pages load one own script and nothing from another '
+      'host', () {
     for (final page in [draft, release, about, notFound]) {
-      expect(page, isNot(contains('<script')));
+      // The one script is the file of the color switch. No script text is
+      // in the page.
+      expect(
+        RegExp('<script[^>]*>[^<]*').allMatches(page).map((m) => m.group(0)),
+        ['<script src="/theme.js">'],
+      );
       expect(page, isNot(contains('<iframe')));
       // Files that the browser loads by itself: stylesheets, icons, images.
-      final loaded = RegExp(r'<(?:link|img)\b[^>]*?(?:href|src)="([^"]*)"')
-          .allMatches(page);
+      // A link to the page in another language is not a file to load.
+      final loaded = RegExp(
+        r'<(?:link|img|script)\b[^>]*?(?:href|src)="([^"]*)"[^>]*>',
+      ).allMatches(page).where((m) => !m.group(0)!.contains('rel="alternate"'));
       expect(loaded, isNotEmpty);
       for (final match in loaded) {
         expect(match.group(1), isNot(contains('//')), reason: match.group(0));
       }
+    }
+  });
+
+  group('SITE-AC25: the site in Spanish', () {
+    late SiteContent spanish;
+    late String home;
+    setUpAll(() async {
+      spanish = real.translations.single;
+      home = await renderPage(HomePage(spanish, draft: false));
+    });
+
+    test('the Spanish home page has Spanish texts and words', () {
+      expect(spanish.locale, 'es');
+      expect(home, contains('<html lang="es">'));
+      expect(home, contains(spanish.home.headline));
+      expect(home, contains('Ver nuestro trabajo'));
+      expect(home, contains('alt="Retrato de Kei"'));
+      expect(home, isNot(contains('See our work')));
+      expect(spanish.work.items, hasLength(real.work.items.length));
+      expect(spanish.services.items, hasLength(real.services.items.length));
+    });
+
+    test('the links of a Spanish page stay in Spanish', () {
+      for (final id in ['services', 'work', 'team', 'contact']) {
+        expect(home, contains('href="/es/#$id"'), reason: id);
+      }
+      expect(home, isNot(contains('href="/#')));
+    });
+
+    test('each page links to itself in the other language', () {
+      expect(realRelease, contains('data-test="language" hreflang="es"'));
+      expect(
+        RegExp('<a [^>]*data-test="language"[^>]*href="([^"]*)"')
+            .firstMatch(realRelease)!
+            .group(1),
+        '/es/',
+      );
+      expect(
+        RegExp('<a [^>]*data-test="language"[^>]*href="([^"]*)"')
+            .firstMatch(home)!
+            .group(1),
+        '/',
+      );
+      for (final page in [realRelease, home]) {
+        expect(page, contains('hreflang="en" href="https://nakamadevs.com/"'));
+        expect(
+          page,
+          contains('hreflang="es" href="https://nakamadevs.com/es/"'),
+        );
+      }
+    });
+
+    test('content with no language folder has no language link', () {
+      expect(complete.translations, isEmpty);
+      expect(release, isNot(contains('data-test="language"')));
+      expect(release, isNot(contains('rel="alternate"')));
+    });
+
+    test('a page that only one language has links to the other home', () async {
+      final site = copyFixture();
+      addTearDown(() => site.deleteSync(recursive: true));
+      // The Spanish site: every file but the pages of their own.
+      for (final entity in Directory(
+        '${site.path}/content',
+      ).listSync(recursive: true)) {
+        if (entity is! File) continue;
+        final relative = entity.path.substring('${site.path}/content/'.length);
+        if (relative.startsWith('about') || relative.startsWith('legal')) {
+          continue;
+        }
+        File('${site.path}/content/es/$relative')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(entity.readAsStringSync());
+      }
+      final content = loadIn(site);
+      final page = await renderPage(
+        TextPage(content, content.pages.last, draft: false),
+      );
+      expect(
+        RegExp('<a [^>]*data-test="language"[^>]*href="([^"]*)"')
+            .firstMatch(page)!
+            .group(1),
+        '/es/',
+      );
+      expect(page, isNot(contains('rel="alternate"')));
+      final notFoundEs = await renderPage(
+        NotFoundPage(content.translations.single, draft: false),
+      );
+      expect(notFoundEs, contains('href="/es/"'));
+      expect(notFoundEs, contains('Ir a la página de inicio'));
+    });
+  });
+
+  test('SITE-AC26: each page has the color switch', () {
+    for (final page in [draft, release, about, notFound]) {
+      expect('data-theme-toggle'.allMatches(page), hasLength(1));
+      expect(page, contains('data-variant="ghost"'));
+      expect(page, contains('Change between light and dark colors'));
     }
   });
 

@@ -16,6 +16,10 @@ void main() {
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
+        'content/es/_team/kei.md has no `role`.',
+        'content/es/_team/kei.md has no bio text below the metadata.',
+        'content/es/_team/hector.md has no `role`.',
+        'content/es/_team/hector.md has no bio text below the metadata.',
       ]);
     });
 

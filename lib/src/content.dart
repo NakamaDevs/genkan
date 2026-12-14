@@ -172,6 +172,15 @@ class ContentPage {
   final String html;
 }
 
+/// The language of the pages at the root of the site, from the files
+/// directly in `content/`.
+const defaultLocale = 'en';
+
+/// The other languages. `content/es/` holds the Spanish files, and its
+/// pages are below `/es/`.
+const translationLocales = ['es'];
+
+/// The content of the site in one language.
 class SiteContent {
   const SiteContent({
     required this.home,
@@ -183,6 +192,9 @@ class SiteContent {
     this.community,
     this.pages = const [],
     this.drafts = const [],
+    this.locale = defaultLocale,
+    this.translations = const [],
+    this.locales = const {},
   });
 
   final Home home;
@@ -194,7 +206,7 @@ class SiteContent {
   /// Null when the content has no `_community/index.md`.
   final Community? community;
 
-  /// The page for an address that does not exist, from `content/404.md`.
+  /// The page for an address that does not exist, from `404.md`.
   final ContentPage notFound;
   final List<ContentPage> pages;
 
@@ -202,18 +214,41 @@ class SiteContent {
   /// final.
   final List<String> drafts;
 
-  /// What the content still lacks. The build command prints this list. It
-  /// does not stop a build: a release page leaves a missing part out.
+  /// The language of these texts, such as `en` or `es`.
+  final String locale;
+
+  /// The same site in each other language. Only the content of the
+  /// [defaultLocale] has translations.
+  final List<SiteContent> translations;
+
+  /// Each language of the site, this one included, with the paths of its
+  /// pages. A page uses it to link to itself in another language.
+  final Map<String, Set<String>> locales;
+
+  /// The start of each address of this language: empty for the
+  /// [defaultLocale], `/es` for Spanish.
+  String get base => locale == defaultLocale ? '' : '/$locale';
+
+  /// The folder of these files, for a message.
+  String get folder => locale == defaultLocale ? 'content' : 'content/$locale';
+
+  /// The content in each language, the [defaultLocale] first.
+  List<SiteContent> get all => [this, ...translations];
+
+  /// What the content still lacks, in each language. The build command
+  /// prints this list. It does not stop a build: a release page leaves a
+  /// missing part out.
   List<String> get openItems => [
     for (final file in drafts) '$file has `draft: true`.',
-    if (contact.address == null) 'content/_contact/index.md has no `address`.',
+    if (contact.address == null) '$folder/_contact/index.md has no `address`.',
     if (community case Community(address: null))
-      'content/_community/index.md has no `address`.',
+      '$folder/_community/index.md has no `address`.',
     for (final person in team.items) ...[
       if (person.role == null) '${person.source} has no `role`.',
       if (person.photo == null) '${person.source} has no `photo`.',
       if (person.bioHtml.isEmpty)
         '${person.source} has no bio text below the metadata.',
     ],
+    for (final translation in translations) ...translation.openItems,
   ];
 }

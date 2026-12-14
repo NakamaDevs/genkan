@@ -42,6 +42,9 @@ void main() {
         'og-image.png',
         'community.jpg',
         'hero.webp',
+        'theme.js',
+        'es/index.html',
+        'es/404.html',
         'styles.css',
       ]) {
         expect(
