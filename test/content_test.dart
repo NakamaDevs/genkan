@@ -13,10 +13,8 @@ void main() {
     test('SITE-AC7: the open items name each missing part', () {
       expect(content.openItems, [
         'content/_team/kei.md has no `role`.',
-        'content/_team/kei.md has no `photo`.',
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
-        'content/_team/hector.md has no `photo`.',
         'content/_team/hector.md has no bio text below the metadata.',
       ]);
     });

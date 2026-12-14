@@ -64,13 +64,29 @@ void main() {
     }
   });
 
-  test('SITE-AC5: each person has a card, with initials while the photo is missing', () {
+  test('SITE-AC5: each person has a card with a photo', () {
     expect('data-test="person"'.allMatches(draft), hasLength(2));
     expect(draft, contains('Kei'));
     expect(draft, contains('Lecks'));
-    expect(draft, contains('data-slot="avatar-fallback"'));
-    expect(draft, isNot(contains('data-slot="avatar-image"')));
+    expect(draft, contains('src="team/kei.svg"'));
+    expect(draft, contains('src="team/hector.svg"'));
+    expect(draft, contains('alt="Portrait of Kei"'));
   });
+
+  test(
+    'SITE-AC5: a card shows the initials while the photo is missing',
+    () async {
+      final site = copyFixture();
+      addTearDown(() => site.deleteSync(recursive: true));
+      final file = File('${site.path}/content/_team/ada.md');
+      file.writeAsStringSync(
+        file.readAsStringSync().replaceFirst('photo: team/ada.svg\n', ''),
+      );
+      final page = await renderPage(HomePage(loadIn(site), draft: false));
+      expect(page, contains('data-slot="avatar-fallback"'));
+      expect(page, isNot(contains('data-slot="avatar-image"')));
+    },
+  );
 
   test('SITE-AC5: a person with a photo, a bio, and links shows them', () {
     expect(release, contains('src="team/ada.svg"'));
