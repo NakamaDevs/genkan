@@ -8,6 +8,7 @@ void main() {
   late SiteContent complete;
   late String draft;
   late String release;
+  late String realRelease;
   late String about;
   late String notFound;
 
@@ -16,6 +17,7 @@ void main() {
     complete = loadFixture();
     draft = await renderPage(HomePage(real, draft: true));
     release = await renderPage(HomePage(complete, draft: false));
+    realRelease = await renderPage(HomePage(real, draft: false));
     about = await renderPage(
       TextPage(complete, complete.pages.last, draft: false),
     );
@@ -74,6 +76,30 @@ void main() {
     expect(release, contains('href="https://github.com/ada-example"'));
     expect(release, contains('Engineer'));
     expect(release, contains('<p>Writes tests.</p>'));
+  });
+
+  test('SITE-AC7: a release page leaves each missing part out', () {
+    expect(real.openItems, isNotEmpty);
+    expect('data-test="person"'.allMatches(realRelease), hasLength(2));
+    expect(realRelease, contains('Hector De Diego'));
+    for (final note in [
+      'Role to come',
+      'A short bio comes here.',
+      'Contact address to come',
+      'data-test="contact-missing"',
+      'data-test="draft"',
+    ]) {
+      expect(realRelease, isNot(contains(note)), reason: note);
+    }
+    expect(draft, contains('Role to come'));
+    expect(draft, contains('A short bio comes here.'));
+  });
+
+  test('SITE-AC20: the stylesheet and the icon have absolute addresses', () {
+    for (final page in [draft, release, about, notFound]) {
+      expect(page, contains('href="/styles.css"'));
+      expect(page, contains('href="/favicon.svg"'));
+    }
   });
 
   test('SITE-AC6: the contact button shows only with an address', () {

@@ -65,22 +65,15 @@ void main() {
   });
 
   test(
-    'SITE-AC7: a release build with open items writes nothing and names them',
+    'SITE-AC7: a release build with open items builds, with no draft banner',
     () async {
-      await expectLater(
-        build(loadReal(), release: true),
-        throwsA(
-          isA<OpenItemsException>().having(
-            (error) => error.toString(),
-            'message',
-            allOf(
-              contains('not ready for release'),
-              contains('- content/_team/kei.md has no `photo`.'),
-            ),
-          ),
-        ),
-      );
-      expect(out().existsSync(), isFalse);
+      final content = loadReal();
+      expect(content.openItems, isNotEmpty);
+      await build(content, release: true);
+      final home = read('index.html');
+      expect(home, isNot(contains('data-test="draft"')));
+      expect(home, isNot(contains('name="robots"')));
+      expect(read('404.html'), isNot(contains('data-test="draft"')));
     },
   );
 
@@ -140,22 +133,6 @@ void main() {
       ),
     );
   });
-
-  test(
-    'SITE-AC15: the build command refuses a release with open items',
-    () async {
-      final result = await Process.run(Platform.resolvedExecutable, [
-        'run',
-        'tool/build.dart',
-        '--release',
-      ]);
-      expect(result.exitCode, 1);
-      expect(
-        result.stderr,
-        contains('content/_contact/index.md has no `address`.'),
-      );
-    },
-  );
 
   test('SITE-AC15: the build command refuses an unknown argument', () async {
     final result = await Process.run(Platform.resolvedExecutable, [
