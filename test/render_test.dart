@@ -64,6 +64,20 @@ void main() {
     }
   });
 
+  test('the Atode card opens the local page in both languages', () async {
+    final spanish = real.translations.single;
+    final spanishHome = await renderPage(HomePage(spanish, draft: false));
+    for (final (html, route) in [
+      (realRelease, '/atode/'),
+      (spanishHome, '/es/atode/'),
+    ]) {
+      final menu = html.split('<nav')[1].split('</nav>').first;
+      final work = html.split('id="work"').last.split('</section>').first;
+      expect(work, contains('href="$route"'));
+      expect(menu, isNot(contains('href="$route"')));
+    }
+  });
+
   test('SITE-AC5: each person has a card with a photo', () {
     expect('data-test="person"'.allMatches(draft), hasLength(2));
     expect(draft, contains('Kei'));
