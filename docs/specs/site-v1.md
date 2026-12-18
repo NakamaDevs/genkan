@@ -157,8 +157,14 @@ Work that is not done:
 - The first deploy. The repository part is done. The owner steps are in
   [the deploy guide](../deploy.md): the API token, the two secrets, and
   the removal of the Namecheap parking records.
-- A privacy policy page. Google Play asks for one for most apps. The text
-  is an owner decision.
+- The final privacy page (NAK-1456). `content/privacy.md` and
+  `content/es/privacy.md` are drafts at `/privacy/` and `/es/privacy/`,
+  linked from the footer. They cover the site only and link to the Atode
+  policy. The text is an owner decision. A release build shows a draft
+  page with no banner, so do not push it before the owners approve the
+  text and remove `draft: true` and the draft sentence.
+  `test/privacy_test.dart` keeps the page equal to the contact address,
+  to the stored value of `web/theme.js`, and to the Atode policy address.
 - A release workflow and a changelog.
 - The GitHub settings: the protected `main`, secret scanning, and push
   protection.
