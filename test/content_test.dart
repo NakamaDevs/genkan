@@ -12,10 +12,13 @@ void main() {
 
     test('SITE-AC7: the open items name each missing part', () {
       expect(content.openItems, [
+        // The owners approve the privacy text (NAK-1456).
+        'content/privacy.md has `draft: true`.',
         'content/_team/kei.md has no `role`.',
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
+        'content/es/privacy.md has `draft: true`.',
         'content/es/_team/kei.md has no `role`.',
         'content/es/_team/kei.md has no bio text below the metadata.',
         'content/es/_team/hector.md has no `role`.',
