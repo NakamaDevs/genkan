@@ -12,10 +12,16 @@ void main() {
 
     test('SITE-AC7: the open items name each missing part', () {
       expect(content.openItems, [
+        'content/atode/index.md has `draft: true`.',
+        'content/atode/instalar.md has `draft: true`.',
+        'content/atode/primeros-pasos.md has `draft: true`.',
         'content/_team/kei.md has no `role`.',
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
+        'content/es/atode/index.md has `draft: true`.',
+        'content/es/atode/instalar.md has `draft: true`.',
+        'content/es/atode/primeros-pasos.md has `draft: true`.',
         'content/es/_team/kei.md has no `role`.',
         'content/es/_team/kei.md has no bio text below the metadata.',
         'content/es/_team/hector.md has no `role`.',
@@ -23,12 +29,14 @@ void main() {
       ]);
     });
 
-    test('SITE-AC4: every product links to a public NakamaDevs repository', () {
+    test('SITE-AC4: products link to their page or repository', () {
       expect(content.work.items, hasLength(4));
       for (final product in content.work.items) {
         expect(
           product.url,
-          startsWith('https://github.com/NakamaDevs/'),
+          product.title == 'Atode'
+              ? '/atode/'
+              : startsWith('https://github.com/NakamaDevs/'),
           reason: product.title,
         );
         expect(product.html, isNotEmpty, reason: product.title);
@@ -172,6 +180,16 @@ void main() {
         '---\ntitle: Thing\nkind: App\nurl: javascript:alert(1)\n---\n',
       );
       expectError('content/_work/thing.md: `url` must start with https://.');
+    });
+
+    test('a product links to a page that does not exist', () {
+      write(
+        '_work/thing.md',
+        '---\ntitle: Thing\nkind: App\nurl: /missing/\n---\n',
+      );
+      expectError(
+        'content/_work/thing.md: `url` `/missing/` does not match a page in this language.',
+      );
     });
 
     test('a photo that is not in web/', () {

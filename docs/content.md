@@ -90,7 +90,7 @@ number to the highest. Cards with the same number show by file name.
 | `_services/` | `title` | Yes | The name of the service |
 | `_work/` | `title` | Yes | The name of the product |
 | `_work/` | `kind` | Yes | The label on the card, such as `App` |
-| `_work/` | `url` | Yes | The page of the product. It must start with `https://`. |
+| `_work/` | `url` | Yes | The product link. Use an `https://` address or the path of a page in the same language, such as `/atode/`. The site adds `/es` for Spanish. |
 | `_team/` | `name` | Yes | The name of the person |
 | `_team/` | `role` | No | The role, in a few words |
 | `_team/` | `photo` | No | A file below `web/`, such as `team/kei.jpg` |

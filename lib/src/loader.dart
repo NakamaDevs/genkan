@@ -264,13 +264,21 @@ SiteContent _load(
   final services = section('_services', {
     'title',
   }, (doc) => Service(title: doc.need('title'), html: doc.html));
+  final localProductUrls = <(_Doc, String)>[];
+  String productUrl(_Doc doc) {
+    final url = doc.need('url');
+    if (!url.startsWith('/')) return doc.address('url')!;
+    localProductUrls.add((doc, url));
+    return locale == defaultLocale ? url : '/$locale$url';
+  }
+
   final work = section(
     '_work',
     {'title', 'kind', 'url'},
     (doc) => Product(
       title: doc.need('title'),
       kind: doc.need('kind'),
-      url: doc.address('url') ?? doc.fail('the metadata `url` is missing.'),
+      url: productUrl(doc),
       html: doc.html,
     ),
   );
@@ -353,6 +361,13 @@ SiteContent _load(
         html: doc.html,
       ),
     );
+  }
+
+  final pageUrls = {for (final page in pages) '/${page.path}/'};
+  for (final (doc, url) in localProductUrls) {
+    if (!pageUrls.contains(url)) {
+      doc.fail('`url` `$url` does not match a page in this language.');
+    }
   }
 
   return SiteContent(

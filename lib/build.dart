@@ -100,7 +100,7 @@ Future<void> buildSite({
   await _buildStylesheet(root: root, out: out, tailwind: tailwind);
 }
 
-/// Runs the Tailwind CLI over `styles/site.tw.css`, the site's own `lib/`,
+/// Runs the Tailwind CLI over the site theme, templates, rendered pages,
 /// and the [shadcnSources] of the shadcn_jaspr package.
 Future<void> _buildStylesheet({
   required Directory root,
@@ -122,6 +122,7 @@ Future<void> _buildStylesheet({
     [
       '@import "${root.absolute.path}/styles/site.tw.css";',
       '@source "${root.absolute.path}/lib";',
+      '@source "${out.absolute.path}/**/*.html";',
       for (final source in shadcnSources)
         '@source "${package.resolve(source).toFilePath()}";',
       '',
