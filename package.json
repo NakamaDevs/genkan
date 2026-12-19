@@ -3,6 +3,6 @@
   "private": true,
   "description": "The Cloudflare deploy tool of Genkan. The site itself needs no Node.",
   "devDependencies": {
-    "wrangler": "4.171.0"
+    "wrangler": "4.173.1"
   }
 }
