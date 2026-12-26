@@ -31,6 +31,41 @@ repository.
 | Content | Markdown files that the owner and Kei can change. Every page comes from the local folder structure, and the metadata of each file feeds the page. |
 | Style | In the style of the Software Mansion website: an original design, not a copy of its layout, texts, or art. |
 
+## Structure (NAK-1478)
+
+The owner asked on 2026-12-26 for a company site with a short home page,
+product sites below a path of the same host, and one shared footer. The
+model is the structure of `superlogical.com`. The words and the design are
+our own.
+
+| Address | Page | Source in `content/` |
+|---|---|---|
+| `/` | The home page: the statement, the product announcement, the beliefs, the projects, a link to the team, and the contact part | `index.md` and the `_` folders |
+| `/vision/` | The plan, the team at `#team`, and the community part | `vision.md`, `_team/`, `_community/` |
+| `/projects/<slug>/` | The page of a product | `projects/<slug>.md`, or the folder `projects/<slug>/` |
+| `/updates/` | The list of the articles, the newest first | `updates/index.md` |
+| `/updates/<slug>/` | One article | `updates/<date>-<slug>.md` |
+| `/privacy/` | The privacy page of the site | `privacy.md` |
+| `/terms/` | The terms of the site | `terms.md` |
+
+Each address has a Spanish page below `/es/`.
+
+- **Products.** The name of a file in `_work/` is the slug of the product.
+  A card links to `/projects/<slug>/` when that page exists. If not, it
+  links to the repository. The privacy page and the terms of a product go
+  below the path of the product. NAK-1479 replaces the short page of Atode
+  with a product site.
+- **Team.** The large tiles are on `/vision/#team`. The home page shows a
+  small part with the names and a link. That part keeps the address
+  `/#team`, so an old link still works.
+- **Contact.** The home page keeps the contact part, because the owner
+  asked for it on 2026-12-12.
+- **Footer.** Each page has the links of `index.md`: Updates, Privacy,
+  Terms, GitHub, X, and Discord. A link to a page of the site is a path,
+  such as `/privacy/`. The build stops when the page does not exist.
+- **Updates.** The author of an article is a name that the file gives. The
+  first article names the company, because no person wrote it.
+
 ## Design
 
 - **Jaspr 0.23.5 on the Dart VM.** `lib/build.dart` renders each page with
@@ -109,10 +144,10 @@ Each criterion names its proof. The tests are in `test/`.
 | ID | Criterion | Proof |
 |---|---|---|
 | SITE-AC1 | The home page is one HTML document with one `h1`. The page at `/` is in English. | `render_test.dart` |
-| SITE-AC2 | The page has the sections `top`, `services`, `work`, `team`, and `contact`, and the menu links to the last four. | `render_test.dart` |
+| SITE-AC2 | The home page has the sections `top`, `announcement`, `services`, `work`, `team`, and `contact`, in this order. The menu links to `/#services`, `/#work`, `/vision/#team`, and `/#contact`. | `render_test.dart` |
 | SITE-AC3 | Every service shows its title and text. | `render_test.dart` |
-| SITE-AC4 | Every product shows its name with a link to a public NakamaDevs repository. | `content_test.dart`, `render_test.dart` |
-| SITE-AC5 | Kei and Hector each have a card. A card shows the photo, or the initials while the photo is missing. | `content_test.dart`, `render_test.dart` |
+| SITE-AC4 | Every product shows its name with a link to its own page, or to a public NakamaDevs repository when it has no page. | `content_test.dart`, `render_test.dart` |
+| SITE-AC5 | Kei and Hector each have a card on the vision page. A card shows the photo, or the initials while the photo is missing. | `content_test.dart`, `render_test.dart` |
 | SITE-AC6 | The contact button shows only when the content has a contact address. | `render_test.dart` |
 | SITE-AC7 | A release build with open items builds. Its pages have no draft banner and no note for a missing part: no role, no bio, and no contact button. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart`, `render_test.dart` |
 | SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
@@ -126,19 +161,30 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC16 | The loader reads the folder structure: `index.md` is the home page, each `_` folder is a part with its cards, and the text below the metadata is Markdown. | `content_test.dart` |
 | SITE-AC17 | A wrong file stops the build with an error that names the file: no metadata, bad YAML, an unknown key, a missing key, an address that is not `https://`, a photo that is not in `web/`, a missing file, two files for one page, an unknown `_` folder, and a bad page path. | `content_test.dart` |
 | SITE-AC18 | Each other Markdown file is a page at its path, with its title, description, and text. A file in `web/` with the same address stops the build. | `content_test.dart`, `render_test.dart`, `build_test.dart` |
-| SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then each page that has a `nav`, then the contact part. | `render_test.dart` |
+| SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then the `nav` of the updates and of each page that has one, then the contact part. | `render_test.dart` |
 | SITE-AC20 | The stylesheet and the icon have absolute addresses, so a page at any depth finds them. | `render_test.dart` |
-| SITE-AC21 | The footer shows the `links` of `content/index.md`, in the order of the file. Each address starts with `https://`. | `content_test.dart`, `render_test.dart` |
-| SITE-AC22 | With `content/_community/index.md`, the home page has a `community` part with the image, the title, and the text. The button shows only with an address. A missing address is an open item. Without the file, the page has no such part. | `content_test.dart`, `render_test.dart` |
+| SITE-AC21 | The footer of every page shows the `links` of `content/index.md`, in the order of the file. Each address starts with `https://`, or is the path of a page in the same language. A path without a page stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC22 | With `content/_community/index.md`, the vision page has a `community` part with the image, the title, and the text. The button shows only with an address. A missing address is an open item. Without the file, the page has no such part. | `content_test.dart`, `render_test.dart` |
 | SITE-AC23 | Each page names `favicon.ico`, `apple-touch-icon.png`, and the link preview image `https://nakamadevs.com/og-image.png`. | `render_test.dart` |
 | SITE-AC24 | The top bar shows the ND mark as a drawing in the page, in the color of the text. | `render_test.dart` |
 | SITE-AC25 | With `content/es/`, the build writes the same site in Spanish below `/es/`. The texts, the words of the page, and the links of a Spanish page are Spanish. Each page links to itself in the other language, or to the home page of that language. Content with no language folder has no language link. | `render_test.dart`, `build_test.dart` |
 | SITE-AC26 | Each page has one color switch: a shadcn ghost button in the top bar. | `render_test.dart` |
+| SITE-AC27 | A file in `_work/` with a page at `projects/<slug>` links to `/projects/<slug>/`, in the same language and the same tab. A page below `projects/` for an unknown product stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC28 | With `content/_announcement/index.md`, the home page announces one product, and the first button of the hero goes to that product. Without the file, that button goes to `/#work`. An unknown product stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC29 | `/vision/` shows the text of `vision.md` and the section `team`. The home page links to `/vision/` and to `/vision/#team`. | `render_test.dart`, `build_test.dart` |
+| SITE-AC30 | `/updates/` lists each article with its date, title, author, and description, the newest first. | `content_test.dart`, `render_test.dart` |
+| SITE-AC31 | An article shows its title, date, author, and text. It links to the previous article, when there is one, and to the list. The date is in the language of the page. | `render_test.dart` |
+| SITE-AC32 | A wrong article stops the build with an error that names the file: a bad file name, a date that does not exist, a `date` that differs from the file name, a missing `author`, and two articles with one slug. | `content_test.dart` |
+| SITE-AC33 | In the built site, each link to the site itself goes to a file, and each `#` part of such a link exists on that page. | `build_test.dart` |
+| SITE-AC34 | Each page of the real site exists in English and in Spanish. | `content_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. For NAK-1451 one person
 looked at the Spanish page at 812 pixels wide, in light and dark colors.
-Nobody checked a phone width, a screen reader, or the color contrast.
+For NAK-1478 an agent looked at screenshots at 500 to 1360 pixels wide.
+Nobody checked a smaller phone width, a screen reader, or the color contrast.
+Below 768 pixels the menu shows only the language, color, and contact
+buttons.
 
 ## Open items
 
@@ -151,6 +197,13 @@ Decisions for the owner:
 3. **Main host.** Which of `nakamadevs.com` and `www.nakamadevs.com` is the
    main address, and which redirects.
 4. **License.** The repository has no `LICENSE` file.
+5. **Vision.** The text of `vision.md` is a draft of the agent.
+6. **Terms.** `terms.md` is a draft of the agent, not legal advice. It has
+   no legal name, no address, no applicable law, and no rule for the use of
+   the texts and pictures. The owner supplies them.
+7. **First article.** The text and the author name of the first article.
+8. **Press kit.** The footer has no press kit link, because no press kit
+   exists.
 
 Work that is not done:
 

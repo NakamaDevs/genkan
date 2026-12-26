@@ -72,6 +72,19 @@ Future<void> buildSite({
     files['${folder}404.html'] = await renderPage(
       NotFoundPage(site, draft: draft),
     );
+    files['${folder}vision/index.html'] = await renderPage(
+      VisionPage(site, draft: draft),
+    );
+    if (site.updates case final updates?) {
+      files['${folder}updates/index.html'] = await renderPage(
+        UpdatesPage(site, draft: draft),
+      );
+      for (final update in updates.items) {
+        files['$folder${update.path}/index.html'] = await renderPage(
+          UpdatePage(site, update, draft: draft),
+        );
+      }
+    }
     for (final page in site.pages) {
       files['$folder${page.path}/index.html'] = await renderPage(
         TextPage(site, page, draft: draft),

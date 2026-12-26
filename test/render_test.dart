@@ -12,6 +12,11 @@ void main() {
   late String release;
   late String realRelease;
   late String about;
+  late String vision;
+  late String visionDraft;
+  late String visionReal;
+  late String updates;
+  late String article;
   late String notFound;
 
   setUpAll(() async {
@@ -24,6 +29,13 @@ void main() {
       TextPage(complete, complete.pages.last, draft: false),
     );
     notFound = await renderPage(NotFoundPage(complete, draft: false));
+    vision = await renderPage(VisionPage(complete, draft: false));
+    visionDraft = await renderPage(VisionPage(real, draft: true));
+    visionReal = await renderPage(VisionPage(real, draft: false));
+    updates = await renderPage(UpdatesPage(complete, draft: false));
+    article = await renderPage(
+      UpdatePage(complete, complete.updates!.items.first, draft: false),
+    );
   });
 
   test('SITE-AC1: the home page is one HTML document with one h1', () {
@@ -34,12 +46,19 @@ void main() {
     expect(draft, contains('<title>${real.home.title}</title>'));
   });
 
-  test('SITE-AC2: the page has the five parts, and the menu links to four', () {
-    for (final id in ['top', 'services', 'work', 'team', 'contact']) {
-      expect(draft, contains('id="$id"'), reason: id);
-    }
-    for (final id in ['services', 'work', 'team', 'contact']) {
-      expect(draft, contains('href="/#$id"'), reason: id);
+  test('SITE-AC2: the page has the six parts in order, and the menu', () {
+    expect(
+      RegExp('<section[^>]* ?id="([^"]*)"').allMatches(draft).map((m) => m[1]),
+      ['top', 'announcement', 'services', 'work', 'team', 'contact'],
+    );
+    final menu = _between(draft, '<header', '</header>');
+    for (final address in [
+      '/#services',
+      '/#work',
+      '/vision/#team',
+      '/#contact',
+    ]) {
+      expect(menu, contains('href="$address"'), reason: address);
     }
   });
 
@@ -59,18 +78,18 @@ void main() {
 
   test('SITE-AC4: every product shows its name with a link to its page', () {
     for (final product in real.work.items) {
-      expect(draft, contains('href="${product.url}"'));
+      expect(draft, contains('href="${real.addressOf(product)}"'));
       expect(draft, contains(product.title));
     }
   });
 
   test('SITE-AC5: each person has a card with a photo', () {
-    expect('data-test="person"'.allMatches(draft), hasLength(2));
-    expect(draft, contains('Kei'));
-    expect(draft, contains('Lecks'));
-    expect(draft, contains('src="team/kei.webp"'));
-    expect(draft, contains('src="team/hector.webp"'));
-    expect(draft, contains('alt="Portrait of Kei"'));
+    expect('data-test="person"'.allMatches(visionDraft), hasLength(2));
+    expect(visionDraft, contains('Kei'));
+    expect(visionDraft, contains('Lecks'));
+    expect(visionDraft, contains('src="team/kei.webp"'));
+    expect(visionDraft, contains('src="team/hector.webp"'));
+    expect(visionDraft, contains('alt="Portrait of Kei"'));
   });
 
   test(
@@ -82,24 +101,24 @@ void main() {
       file.writeAsStringSync(
         file.readAsStringSync().replaceFirst('photo: team/ada.svg\n', ''),
       );
-      final page = await renderPage(HomePage(loadIn(site), draft: false));
+      final page = await renderPage(VisionPage(loadIn(site), draft: false));
       expect(page, contains('data-slot="avatar-fallback"'));
       expect(page, isNot(contains('data-slot="avatar-image"')));
     },
   );
 
   test('SITE-AC5: a person with a photo, a bio, and links shows them', () {
-    expect(release, contains('src="team/ada.svg"'));
-    expect(release, contains('alt="Portrait of Ada Example"'));
-    expect(release, contains('href="https://github.com/ada-example"'));
-    expect(release, contains('Engineer'));
-    expect(release, contains('<p>Writes tests.</p>'));
+    expect(vision, contains('src="team/ada.svg"'));
+    expect(vision, contains('alt="Portrait of Ada Example"'));
+    expect(vision, contains('href="https://github.com/ada-example"'));
+    expect(vision, contains('Engineer'));
+    expect(vision, contains('<p>Writes tests.</p>'));
   });
 
   test('SITE-AC7: a release page leaves each missing part out', () {
     expect(real.openItems, isNotEmpty);
-    expect('data-test="person"'.allMatches(realRelease), hasLength(2));
-    expect(realRelease, contains('Lecks'));
+    expect('data-test="person"'.allMatches(visionReal), hasLength(2));
+    expect(visionReal, contains('Lecks'));
     for (final note in [
       'Role to come',
       'A short bio comes here.',
@@ -108,20 +127,29 @@ void main() {
       'data-test="draft"',
     ]) {
       expect(realRelease, isNot(contains(note)), reason: note);
+      expect(visionReal, isNot(contains(note)), reason: note);
     }
-    expect(draft, contains('Role to come'));
-    expect(draft, contains('A short bio comes here.'));
+    expect(visionDraft, contains('Role to come'));
+    expect(visionDraft, contains('A short bio comes here.'));
   });
 
   test('SITE-AC20: the stylesheet and the icon have absolute addresses', () {
-    for (final page in [draft, release, about, notFound]) {
+    for (final page in [
+      draft,
+      release,
+      about,
+      notFound,
+      vision,
+      updates,
+      article,
+    ]) {
       expect(page, contains('href="/styles.css"'));
       expect(page, contains('href="/favicon.svg"'));
     }
   });
 
   test('SITE-AC21: the footer shows the links of index.md, in order', () {
-    for (final page in [release, about, notFound]) {
+    for (final page in [release, about, notFound, vision, updates, article]) {
       final foot = page.substring(page.indexOf('<footer'));
       final code = foot.indexOf('href="https://code.site.example/studio"');
       final chat = foot.indexOf('href="https://chat.site.example/join"');
@@ -143,11 +171,11 @@ void main() {
   test(
     'SITE-AC22: the community part shows its image, text, and button',
     () async {
-      expect(release, contains('id="community"'));
-      expect(release, contains('Talk with us'));
-      expect(release, contains('<p>We answer in the open.</p>'));
-      expect(release, contains('src="/community.svg"'));
-      expect(release, contains('>Join the chat</a>'));
+      expect(vision, contains('id="community"'));
+      expect(vision, contains('Talk with us'));
+      expect(vision, contains('<p>We answer in the open.</p>'));
+      expect(vision, contains('src="/community.svg"'));
+      expect(vision, contains('>Join the chat</a>'));
 
       final site = copyFixture();
       addTearDown(() => site.deleteSync(recursive: true));
@@ -159,21 +187,31 @@ void main() {
         ),
       );
       final missing = loadIn(site);
-      final missingDraft = await renderPage(HomePage(missing, draft: true));
-      final missingRelease = await renderPage(HomePage(missing, draft: false));
+      final missingDraft = await renderPage(VisionPage(missing, draft: true));
+      final missingRelease = await renderPage(
+        VisionPage(missing, draft: false),
+      );
       expect(missingDraft, contains('data-test="community-missing"'));
       expect(missingRelease, contains('id="community"'));
       expect(missingRelease, isNot(contains('data-test="community-missing"')));
       expect(missingRelease, isNot(contains('>Join the chat</a>')));
 
       file.deleteSync();
-      final none = await renderPage(HomePage(loadIn(site), draft: false));
+      final none = await renderPage(VisionPage(loadIn(site), draft: false));
       expect(none, isNot(contains('id="community"')));
     },
   );
 
   test('SITE-AC23: each page names the icons and the link preview image', () {
-    for (final page in [draft, release, about, notFound]) {
+    for (final page in [
+      draft,
+      release,
+      about,
+      notFound,
+      vision,
+      updates,
+      article,
+    ]) {
       expect(page, contains('href="/favicon.ico"'));
       expect(
         page,
@@ -197,7 +235,15 @@ void main() {
   });
 
   test('SITE-AC24: the top bar shows the ND mark as a drawing in the page', () {
-    for (final page in [draft, release, about, notFound]) {
+    for (final page in [
+      draft,
+      release,
+      about,
+      notFound,
+      vision,
+      updates,
+      article,
+    ]) {
       final bar = page.substring(
         page.indexOf('<header'),
         page.indexOf('</header>'),
@@ -250,13 +296,21 @@ void main() {
       'avatar',
       'button',
     ]) {
-      expect(draft, contains('data-slot="$slot"'), reason: slot);
+      expect('$draft$visionDraft', contains('data-slot="$slot"'), reason: slot);
     }
   });
 
   test('SITE-AC10: the pages load one own script and nothing from another '
       'host', () {
-    for (final page in [draft, release, about, notFound]) {
+    for (final page in [
+      draft,
+      release,
+      about,
+      notFound,
+      vision,
+      updates,
+      article,
+    ]) {
       // The one script is the file of the color switch. No script text is
       // in the page.
       expect(
@@ -288,18 +342,31 @@ void main() {
       expect(spanish.locale, 'es');
       expect(home, contains('<html lang="es">'));
       expect(home, contains(spanish.home.headline));
-      expect(home, contains('Ver nuestro trabajo'));
-      expect(home, contains('alt="Retrato de Kei"'));
-      expect(home, isNot(contains('See our work')));
+      expect(home, contains('Lee nuestra visión'));
+      expect(home, isNot(contains('Read our vision')));
       expect(spanish.work.items, hasLength(real.work.items.length));
       expect(spanish.services.items, hasLength(real.services.items.length));
     });
 
     test('the links of a Spanish page stay in Spanish', () {
-      for (final id in ['services', 'work', 'team', 'contact']) {
-        expect(home, contains('href="/es/#$id"'), reason: id);
+      for (final address in [
+        '#services',
+        '#work',
+        'vision/#team',
+        '#contact',
+      ]) {
+        expect(home, contains('href="/es/$address"'), reason: address);
       }
-      expect(home, isNot(contains('href="/#')));
+      // Each link to the site itself, but the switch to English.
+      final own = RegExp('<a [^>]*>')
+          .allMatches(home)
+          .map((m) => m[0]!)
+          .where((tag) => tag.contains('href="/'))
+          .where((tag) => !tag.contains('data-test="language"'));
+      expect(own, isNotEmpty);
+      for (final tag in own) {
+        expect(tag, contains('href="/es/'));
+      }
     });
 
     test('each page links to itself in the other language', () {
@@ -367,7 +434,15 @@ void main() {
   });
 
   test('SITE-AC26: each page has the color switch', () {
-    for (final page in [draft, release, about, notFound]) {
+    for (final page in [
+      draft,
+      release,
+      about,
+      notFound,
+      vision,
+      updates,
+      article,
+    ]) {
       expect('data-theme-toggle'.allMatches(page), hasLength(1));
       expect(page, contains('data-variant="ghost"'));
       expect(page, contains('Change between light and dark colors'));
@@ -398,10 +473,12 @@ void main() {
   );
 
   test('SITE-AC19: the menu comes from the metadata', () {
-    for (final page in [release, about, notFound]) {
+    for (final page in [release, about, notFound, vision, updates, article]) {
       // The `nav` of each part, of each page that has one, and of the contact part.
       expect(page, contains('>Services</a>'));
       expect(page, contains('>People</a>'));
+      expect(page, contains('href="/updates/"'));
+      expect(page, contains('>News</a>'));
       expect(page, contains('href="/about/"'));
       expect(page, contains('>About</a>'));
       expect(page, contains('>Talk</a>'));
@@ -409,4 +486,102 @@ void main() {
       expect(page, isNot(contains('href="/legal/privacy/"')));
     }
   });
+
+  test('SITE-AC21: a footer link to a page of the site is a path', () async {
+    final site = copyFixture();
+    addTearDown(() => site.deleteSync(recursive: true));
+    final file = File('${site.path}/content/index.md');
+    file.writeAsStringSync(
+      file.readAsStringSync().replaceFirst(
+        'links:\n',
+        'links:\n  Rules: /legal/privacy/\n',
+      ),
+    );
+    final page = await renderPage(HomePage(loadIn(site), draft: false));
+    final foot = _between(page, '<footer', '</footer>');
+    expect(foot, matches(RegExp('<a [^>]*href="/legal/privacy/"[^>]*>Rules')));
+  });
+
+  test('SITE-AC27: a product with a page links to it, the others to their '
+      'repository', () {
+    final work = _between(release, 'id="work"', '</section>');
+    expect(work, contains('href="/projects/thing/"'));
+    expect(work, isNot(contains('https://github.com/NakamaDevs/thing')));
+    expect(work, contains('href="https://github.com/NakamaDevs/other"'));
+  });
+
+  test('SITE-AC28: the home page announces one product', () async {
+    final part = _between(release, 'id="announcement"', '</section>');
+    expect(part, contains('New'));
+    expect(part, contains('Thing is here'));
+    expect(part, contains('<p>It does things.</p>'));
+    expect(part, contains('href="/projects/thing/"'));
+    final hero = _between(release, 'id="top"', '</section>');
+    expect(hero, contains('href="/projects/thing/"'));
+    expect(hero, contains('>Meet Thing</a>'));
+
+    final site = copyFixture();
+    addTearDown(() => site.deleteSync(recursive: true));
+    File('${site.path}/content/_announcement/index.md').deleteSync();
+    final none = await renderPage(HomePage(loadIn(site), draft: false));
+    expect(none, isNot(contains('id="announcement"')));
+    expect(_between(none, 'id="top"', '</section>'), contains('href="/#work"'));
+  });
+
+  test('SITE-AC29: the vision page shows the plan and the team', () {
+    expect(vision, contains('<title>Our plan | NakamaDevs</title>'));
+    expect('<h1'.allMatches(vision), hasLength(1));
+    expect(vision, contains('<p>We go <strong>far</strong>.</p>'));
+    expect(vision, contains('id="team"'));
+    expect(
+      _between(release, 'id="top"', '</section>'),
+      contains('href="/vision/"'),
+    );
+    final team = _between(release, 'id="team"', '</section>');
+    expect(team, contains('href="/vision/#team"'));
+    expect(team, contains('Ada Example'));
+  });
+
+  test('SITE-AC30: the updates page lists the articles, the newest first', () {
+    expect('<h1'.allMatches(updates), hasLength(1));
+    expect(updates, contains('News title'));
+    final second = updates.indexOf('href="/updates/second-news/"');
+    final first = updates.indexOf('href="/updates/first-news/"');
+    expect(second, greaterThan(0));
+    expect(first, greaterThan(second));
+    expect(updates, contains('The first article.'));
+    expect(updates, contains('Ada Example'));
+    expect(updates, matches(RegExp('<time [^>]*datetime="2026-01-05"')));
+  });
+
+  test('SITE-AC31: an article shows its date, author, and text, and links to '
+      'the previous one', () async {
+    expect(article, contains('<title>Second news | NakamaDevs</title>'));
+    expect('<h1'.allMatches(article), hasLength(1));
+    expect(article, contains('March 10, 2026'));
+    expect(article, contains('Ada Example'));
+    expect(article, contains('<p>The second text.</p>'));
+    final body = _between(article, '<main', '</main>');
+    expect(body, contains('Previous article'));
+    expect(body, contains('href="/updates/first-news/"'));
+    expect(body, contains('href="/updates/"'));
+
+    final oldest = await renderPage(
+      UpdatePage(complete, complete.updates!.items.last, draft: false),
+    );
+    expect(oldest, isNot(contains('Previous article')));
+
+    final spanish = real.translations.single;
+    final page = await renderPage(
+      UpdatePage(spanish, spanish.updates!.items.last, draft: false),
+    );
+    expect(page, contains('26 de diciembre de 2026'));
+  });
+}
+
+/// The part of [page] from [start] to the next [end].
+String _between(String page, String start, String end) {
+  final from = page.indexOf(start);
+  expect(from, isNonNegative, reason: start);
+  return page.substring(from, page.indexOf(end, from));
 }
