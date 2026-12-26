@@ -133,7 +133,9 @@ Map<String, Component> productPages(
   return {
     site.path: shell(site.path, site.home.title, site.home.description, [
       _ProductHero(content, site, demo: demo),
-      _Statement(site.statement),
+      div(classes: '$_mosaic mt-1.5', [
+        _Statement(site.statement, mark: site.mark),
+      ]),
       _Features(site, words, draft: draft),
     ]),
     site.download.path: text(site.download, [_Platforms(site, words)]),
@@ -188,17 +190,17 @@ class _ProductBar extends StatelessComponent {
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
     return nav(
-      classes: 'overflow-x-auto border-b',
+      classes: 'overflow-x-auto',
       attributes: {'aria-label': words.menu, 'data-test': 'product-menu'},
       [
         div(
           classes:
-              '$_wrap flex h-14 min-w-max items-center gap-5 text-sm '
+              'flex h-14 min-w-max px-6 sm:px-10 items-center gap-5 text-sm '
               'font-medium whitespace-nowrap sm:gap-8',
           [
             a(
               href: '${content.base}/${site.path}/',
-              classes: 'mr-auto flex items-center gap-2 text-base font-bold',
+              classes: 'mr-auto flex items-center gap-2 text-base font-medium',
               // Each page of the product is below this one, so only the
               // page itself has the mark.
               attributes: {if (path == site.path) 'aria-current': 'page'},
@@ -244,8 +246,8 @@ class _ProductClosing extends StatelessComponent {
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
     final base = content.base;
-    return section(classes: 'border-t bg-muted/50', [
-      div(classes: '$_wrap py-28 text-center sm:py-40', [
+    return section(classes: _mosaic, [
+      div(classes: '$_panel bg-muted px-6 py-20 text-center sm:py-28', [
         h2(classes: _sectionTitle, [_t(site.closing)]),
         p(classes: 'mt-8 flex flex-wrap justify-center gap-3', [
           LinkButton(
@@ -292,6 +294,8 @@ class _ProductClosing extends StatelessComponent {
   }
 }
 
+/// The first screen of a product: the words, the UI on a computer, and the
+/// UI on a phone, each in its own column.
 class _ProductHero extends StatelessComponent {
   const _ProductHero(this.content, this.site, {required this.demo});
 
@@ -302,48 +306,61 @@ class _ProductHero extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
-    return _Stage(classes: 'pt-20 pb-10 sm:pt-32', [
-      div(classes: '$_wrap rise text-center', [
-        h1(
-          classes:
-              'mx-auto max-w-5xl text-6xl leading-[.98] font-extrabold '
-              'tracking-[-0.035em] [word-spacing:0.06em] text-balance sm:text-8xl',
-          [_t(site.headline)],
-        ),
-        div(classes: 'mx-auto mt-8 max-w-2xl text-lg sm:text-xl', [
-          RawText(site.home.html),
-        ]),
-        p(classes: 'mt-10 flex flex-wrap justify-center gap-3', [
-          LinkButton(
-            words.download,
-            href: '${content.base}/${site.download.path}/',
-            large: true,
+    return div(
+      classes:
+          '$_mosaic lg:min-h-[min(calc(100svh-8rem),52rem)] '
+          'lg:grid-cols-[5fr_8fr_4fr]',
+      [
+        div(classes: 'rise flex flex-col justify-end p-6 sm:p-8', [
+          img(src: '/${site.product.icon}', alt: '', classes: 'size-16'),
+          h1(
+            classes:
+                'mt-6 text-3xl leading-[1.08] font-medium '
+                'tracking-[-0.03em] sm:text-4xl',
+            [_TwoTone(site.headline, lines: true)],
           ),
-          LinkButton(
-            demo ? words.tryDemo : words.readDocs,
-            href: '${content.base}/${demo ? site.demo.path : site.docs.path}/',
-            outline: true,
-            large: true,
-          ),
+          div(classes: 'mt-4 text-lg leading-snug text-muted-foreground', [
+            RawText(site.home.html),
+          ]),
+          p(classes: 'mt-6 flex flex-wrap gap-2', [
+            LinkButton(
+              words.download,
+              href: '${content.base}/${site.download.path}/',
+            ),
+            LinkButton(
+              demo ? words.tryDemo : words.readDocs,
+              href:
+                  '${content.base}/${demo ? site.demo.path : site.docs.path}/',
+              outline: true,
+            ),
+          ]),
+          p(classes: 'mt-6 text-sm text-muted-foreground', [_t(site.caption)]),
         ]),
-      ]),
-      div(classes: 'rise rise-late mx-auto mt-16 max-w-6xl px-6 sm:mt-24', [
-        _Devices(site),
-        // The hills change their colors with the size of the page, so the
-        // text has its own ground.
-        p(
-          classes:
-              'mx-auto mt-10 w-fit rounded-2xl bg-background/85 px-5 py-2 '
-              'text-center text-sm font-medium',
-          [_t(site.caption)],
+        // The window is wider than its panel, so its text is large enough
+        // to read.
+        _Stage(
+          classes: 'rise rise-late flex items-center rounded-xl py-12 pl-8',
+          [
+            div(classes: 'w-[56rem] shrink-0', [
+              _Window(_Screen(site.picture)),
+            ]),
+          ],
         ),
-      ]),
-    ]);
+        _Stage(
+          classes:
+              'rise rise-late flex items-center justify-center rounded-xl '
+              'px-8 py-12',
+          [
+            div(classes: 'w-full max-w-64', [_Phone(site.phone)]),
+          ],
+        ),
+      ],
+    );
   }
 }
 
-/// The features: each one has the full width of the page, half text and half
-/// picture or code. The picture changes its side from one to the next.
+/// The features, as panels in rows of six columns. The first one has a full
+/// row, a feature with code has two columns, and another picture has three.
 class _Features extends StatelessComponent {
   const _Features(this.site, this.words, {required this.draft});
 
@@ -354,64 +371,83 @@ class _Features extends StatelessComponent {
   final bool draft;
 
   @override
-  Component build(BuildContext context) => Component.fragment([
-    for (final (index, feature) in site.features.indexed)
-      section(classes: 'grid lg:min-h-[44rem] lg:grid-cols-2', [
-        div(
-          classes:
-              'flex items-center px-6 py-20 sm:px-12 lg:px-16 lg:py-28 '
-              'xl:px-24',
-          [
-            div(classes: 'max-w-xl', [
-              h2(classes: _sectionTitle, [_t(feature.title)]),
-              div(classes: 'prose mt-6 text-xl text-muted-foreground', [
-                RawText(feature.html),
+  Component build(BuildContext context) =>
+      div(classes: '$_mosaic my-1.5 lg:grid-cols-6', [
+        for (final (index, feature) in site.features.indexed)
+          if (index == 0)
+            _wide(feature)
+          else if (feature.picture case final picture?)
+            _panelOf(
+              feature,
+              columns: 3,
+              media: div(classes: 'pt-10 pl-6 sm:pt-14 sm:pl-10', [
+                div(classes: 'w-[44rem]', [
+                  _Window(_Screen(picture, ratio: 'aspect-[1200/580]')),
+                ]),
               ]),
-              if (feature.wanted case final wanted? when draft)
-                p(
-                  classes:
-                      'mt-6 rounded-lg border border-dashed px-4 py-3 text-sm',
-                  attributes: const {'data-test': 'picture-missing'},
-                  [_t('${words.pictureToCome} $wanted')],
-                ),
-            ]),
-          ],
-        ),
-        _media(feature, left: index.isOdd),
-      ]),
-  ]);
+            )
+          else
+            _panelOf(
+              feature,
+              columns: 2,
+              media: div(classes: 'flex items-end px-6 pt-10 lg:h-48', [
+                _codeOf(feature),
+              ]),
+            ),
+      ]);
 
-  Component _media(Feature feature, {required bool left}) {
-    final side = left ? 'lg:order-first' : '';
-    if (feature.picture case final picture?) {
-      // On a wide page the window goes past the right edge of its half, so
-      // its text is large enough to read and its left side stays in view.
-      return _Stage(
-        classes: 'flex items-center px-6 py-16 sm:p-14 lg:pr-0 $side',
-        [
-          div(classes: 'w-full shrink-0 lg:w-[56rem]', [
-            _Window(_Screen(picture)),
-          ]),
-        ],
-      );
-    }
-    return div(
-      classes: 'night flex min-w-0 items-center px-6 py-20 sm:p-14 $side',
+  /// The picture in one panel, and the words in the next one.
+  Component _wide(Feature feature) => section(
+    classes: 'grid gap-1.5 lg:col-span-6 lg:min-h-[44rem] lg:grid-cols-2',
+    attributes: const {'data-columns': '6'},
+    [
+      _Stage(classes: 'flex items-center rounded-xl py-12 pl-6 sm:pl-10', [
+        if (feature.picture case final picture?)
+          div(classes: 'w-[56rem] shrink-0', [_Window(_Screen(picture))])
+        else
+          div(classes: 'w-full pr-6 sm:pr-10', [_codeOf(feature)]),
+      ]),
+      div(classes: '$_panel flex items-center bg-muted p-6 py-16 sm:p-10', [
+        div(classes: 'max-w-lg', _words(feature)),
+      ]),
+    ],
+  );
+
+  Component _panelOf(
+    Feature feature, {
+    required int columns,
+    required Component media,
+  }) => section(
+    classes:
+        '$_panel flex min-w-0 flex-col bg-muted '
+        '${columns == 3 ? 'lg:col-span-3' : 'lg:col-span-2'}',
+    attributes: {'data-columns': '$columns'},
+    [media, div(classes: 'p-6 pt-10 sm:p-10', _words(feature))],
+  );
+
+  Component _codeOf(Feature feature) => _Window(
+    night: true,
+    pre(
+      classes:
+          'overflow-x-auto px-5 pt-2 pb-6 font-mono text-[.8125rem] leading-7',
       [
-        _Window(
-          night: true,
-          pre(
-            classes:
-                'overflow-x-auto px-5 pt-3 pb-8 font-mono text-sm leading-8 '
-                'sm:px-7 sm:text-base',
-            [
-              code([_t(feature.code ?? '')]),
-            ],
-          ),
-        ),
+        code([_t(feature.code ?? '')]),
       ],
-    );
-  }
+    ),
+  );
+
+  List<Component> _words(Feature feature) => [
+    h2(classes: 'text-lg leading-snug font-medium sm:text-[1.3rem]', [
+      _t(feature.title),
+    ]),
+    div(classes: 'prose $_sideText', [RawText(feature.html)]),
+    if (feature.wanted case final wanted? when draft)
+      p(
+        classes: 'mt-6 rounded-lg border border-dashed px-4 py-3 text-sm',
+        attributes: const {'data-test': 'picture-missing'},
+        [_t('${words.pictureToCome} $wanted')],
+      ),
+  ];
 }
 
 class _Platforms extends StatelessComponent {
@@ -426,7 +462,7 @@ class _Platforms extends StatelessComponent {
         for (final platform in site.platforms)
           li(id: platform.slug, classes: 'scroll-mt-20 py-8', [
             div(classes: 'flex flex-wrap items-center gap-3', [
-              h2(classes: 'text-2xl font-bold tracking-tight', [
+              h2(classes: 'text-xl font-medium tracking-[-0.01em]', [
                 _t(platform.title),
               ]),
               ShadBadge(
@@ -477,7 +513,7 @@ class _GuideIndex extends StatelessComponent {
       div(classes: 'mt-12 grid gap-10 sm:grid-cols-2', [
         for (final MapEntry(key: group, value: guides) in _groups(site).entries)
           section([
-            h2(classes: 'text-xl font-bold', [_t(group)]),
+            h2(classes: 'text-lg font-medium', [_t(group)]),
             ul(classes: 'mt-4 grid gap-4', [
               for (final guide in guides)
                 li([
@@ -514,7 +550,7 @@ class _GuideText extends StatelessComponent {
       [
         for (final MapEntry(key: group, value: guides) in _groups(site).entries)
           div(classes: 'mb-6', [
-            p(classes: 'font-bold', [_t(group)]),
+            p(classes: 'font-medium', [_t(group)]),
             ul(classes: 'mt-2 grid gap-2', [
               for (final other in guides)
                 li([
@@ -584,7 +620,7 @@ class _Changelog extends StatelessComponent {
                 classes: 'scroll-mt-20 py-8',
                 [
                   _Day(release.date, words),
-                  h2(classes: 'mt-1 text-2xl font-bold tracking-tight', [
+                  h2(classes: 'mt-1 text-xl font-medium tracking-[-0.01em]', [
                     _t('${release.title} ${release.version}'),
                   ]),
                   div(classes: 'prose mt-4', [RawText(release.html)]),

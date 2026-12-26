@@ -38,17 +38,22 @@ class _ProjectsPart extends StatelessComponent {
 
   @override
   Component build(BuildContext context) =>
-      section(id: 'projects', classes: '$_wrap scroll-mt-16 pt-28 sm:pt-40', [
-        h2(classes: _sectionTitle, [_t(content.projects.title)]),
-        _ProjectCards(content),
+      section(id: 'projects', classes: 'scroll-mt-16', [
+        h2(classes: '$_sectionTitle px-7.5 pt-20 sm:px-11.5 sm:pt-28', [
+          _t(content.projects.title),
+        ]),
+        _ProjectCards(content, compact: true),
       ]);
 }
 
 /// One large card for each project: its UI when it has a site, or its icon.
 class _ProjectCards extends StatelessComponent {
-  const _ProjectCards(this.content);
+  const _ProjectCards(this.content, {this.compact = false});
 
   final SiteContent content;
+
+  /// True for one row of small panels, with the icons only.
+  final bool compact;
 
   static const _tones = [
     'bg-brand-mint/50 dark:bg-brand-mint/20',
@@ -59,14 +64,18 @@ class _ProjectCards extends StatelessComponent {
 
   @override
   Component build(BuildContext context) => ul(
-    classes: 'mt-14 grid gap-8 md:grid-cols-2',
+    classes: compact
+        ? '$_mosaic mt-8 sm:grid-cols-2 lg:grid-cols-4'
+        : 'mt-14 grid gap-1.5 md:grid-cols-2',
     [
       for (final (index, project) in content.projects.items.indexed)
         li([
           ShadCard(
-            className: 'lift relative h-full gap-0! overflow-hidden py-0!',
+            className:
+                'lift relative h-full gap-0! overflow-hidden border-0! '
+                'bg-muted! py-0! shadow-none!',
             [
-              if (content.siteOf(project) case final site?)
+              if (content.siteOf(project) case final site? when !compact)
                 _Stage(classes: 'aspect-[16/10]', [
                   div(classes: 'absolute inset-x-[8%] top-[14%]', [
                     _Window(_Screen(site.picture)),
@@ -86,12 +95,10 @@ class _ProjectCards extends StatelessComponent {
                     ),
                   ],
                 ),
-              ShadCardContent(className: 'p-8! sm:p-10!', [
+              ShadCardContent(className: compact ? 'p-6!' : 'p-6! sm:p-8!', [
                 ShadBadge(variant: BadgeVariant.secondary, [_t(project.kind)]),
                 h3(
-                  classes:
-                      'mt-4 text-3xl leading-tight font-bold '
-                      'tracking-tight sm:text-4xl',
+                  classes: 'mt-4 text-xl leading-snug font-medium tracking-[-0.01em]',
                   [
                     a(
                       href: content.addressOf(project),
@@ -106,7 +113,7 @@ class _ProjectCards extends StatelessComponent {
                     ),
                   ],
                 ),
-                div(classes: 'mt-3 text-lg text-muted-foreground', [
+                div(classes: 'text-lg leading-snug text-muted-foreground', [
                   RawText(project.html),
                 ]),
               ]),

@@ -1,6 +1,6 @@
 ---
 title: Cierra tus pestañas y consérvalas todas
-order: 2
+order: 5
 image: projects/atode/sessions-light.webp
 image_dark: projects/atode/sessions-dark.webp
 alt: La página de sesiones de Atode con tres grupos de pestañas guardadas

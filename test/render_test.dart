@@ -559,6 +559,39 @@ void main() {
     expect(outside, isNot(contains('transition:')));
   });
 
+  test('SITE-AC41: the headings are quiet: no heavy weight, no giant size', () {
+    for (final page in [release, about, notFound, vision, updates, article]) {
+      for (final match in RegExp('<h[1-3][^>]*>').allMatches(page)) {
+        expect(
+          match[0],
+          isNot(matches(RegExp('font-(bold|extrabold|black)|text-[789]xl'))),
+        );
+      }
+    }
+  });
+
+  test('SITE-AC41: the headings of a Markdown text are quiet too', () {
+    final css = File('styles/site.tw.css').readAsStringSync();
+    final rules = RegExp(r'\.prose h\d \{([^}]*)\}').allMatches(css).toList();
+    expect(rules, isNotEmpty);
+    for (final rule in rules) {
+      expect(rule[1], isNot(matches(RegExp('font-(bold|extrabold|black)'))));
+    }
+  });
+
+  test('SITE-AC42: the first screen has two panels: the company and the '
+      'product', () {
+    final first = _between(
+      realRelease,
+      'data-test="first-screen"',
+      'id="statement"',
+    );
+    expect('<section'.allMatches(first), hasLength(3));
+    expect(first, contains('id="top"'));
+    expect(first, contains('id="announcement"'));
+    expect(first, contains('src="/${real.sites.single.picture.light}"'));
+  });
+
   test('SITE-AC21: a footer link to a page of the site is a path', () async {
     final site = copyFixture();
     addTearDown(() => site.deleteSync(recursive: true));
@@ -589,8 +622,10 @@ void main() {
     expect(part, contains('<p>It does things.</p>'));
     expect(part, contains('href="/projects/thing/"'));
     final hero = _between(release, 'id="top"', '</section>');
-    expect(hero, contains('href="/projects/thing/"'));
-    expect(hero, contains('>Meet Thing</a>'));
+    expect(part, contains('>Meet Thing</a>'));
+    // The product panel is next to the hero, so its button shows one time.
+    expect(hero, isNot(contains('>Meet Thing</a>')));
+    expect(hero, contains('href="/vision/"'));
 
     final site = copyFixture();
     addTearDown(() => site.deleteSync(recursive: true));

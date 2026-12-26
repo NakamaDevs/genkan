@@ -1,6 +1,6 @@
 ---
 title: Deja que tu asistente use tu lista
-order: 4
+order: 3
 code: |
   $ atode login --profile mcp
   $ claude mcp add atode -- atode mcp serve

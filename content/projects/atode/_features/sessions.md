@@ -1,6 +1,6 @@
 ---
 title: Close your tabs and keep them all
-order: 2
+order: 5
 image: projects/atode/sessions-light.webp
 image_dark: projects/atode/sessions-dark.webp
 alt: The Sessions page of Atode with three groups of saved tabs

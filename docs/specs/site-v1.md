@@ -80,8 +80,9 @@ The owner reviewed the preview on 2026-12-26 and asked for these changes.
   It needs no script. Contact stays in the bar.
 - **Product menu.** Each product page has a second bar: the icon and the
   name of the product, Download, Demo, Docs, Changelog, and GitHub.
-- **Look.** The parts use the full width, large type, and much space. The
-  announcement shows the UI of the product in a window and a phone, on the
+- **Look.** Since NAK-1480 the pages are rounded panels with a small space
+  between them, and quiet type. [parity.md](../design/parity.md) has the
+  scores and the reasons. The announcement shows the UI of the product in a window and a phone, on the
   hills of `web/art/`. A project card shows the UI or an icon. Each article
   has a cover.
 - **Art.** The hills, the cover, and the icons of SDLC, Bunko, and Myaku are
@@ -195,7 +196,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC25 | With `content/es/`, the build writes the same site in Spanish below `/es/`. The texts, the words of the page, and the links of a Spanish page are Spanish. Each page links to itself in the other language, or to the home page of that language. Content with no language folder has no language link. | `render_test.dart`, `build_test.dart` |
 | SITE-AC26 | Each page has one color switch: a shadcn ghost button in the top bar. | `render_test.dart` |
 | SITE-AC27 | A file in `_projects/` with a page at `projects/<slug>` links to `/projects/<slug>/`, in the same language and the same tab. A page below `projects/` for an unknown product stops the build. | `content_test.dart`, `render_test.dart` |
-| SITE-AC28 | With `content/_announcement/index.md`, the home page announces one product, and the first button of the hero goes to that product. Without the file, that button goes to `/projects/`. An unknown product stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC28 | With `content/_announcement/index.md`, the home page announces one product, with a button to that product. Without the file, the first button of the hero goes to `/projects/`. An unknown product stops the build. | `content_test.dart`, `render_test.dart` |
 | SITE-AC29 | `/vision/` shows the text of `vision.md` and the section `team`. The home page links to `/vision/` and to `/vision/#team`. | `render_test.dart`, `build_test.dart` |
 | SITE-AC30 | `/updates/` lists each article with its date, title, author, and description, the newest first. | `content_test.dart`, `render_test.dart` |
 | SITE-AC31 | An article shows its title, date, author, and text. It links to the previous article, when there is one, and to the list. The date is in the language of the page. | `render_test.dart` |
@@ -208,6 +209,8 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC38 | The list of the articles and the article show the cover and its text. | `render_test.dart` |
 | SITE-AC39 | Each animation and transition of `styles/site.tw.css` is inside `prefers-reduced-motion: no-preference`. | `render_test.dart` |
 | SITE-AC40 | In the built site, each link of the menu and of the product menu goes to a built page, and a `#` part of it exists there. The addresses are the same on every page of a language. | `build_test.dart` |
+| SITE-AC41 | The headings are quiet: no bold weight, and no size above `text-6xl`. | `render_test.dart`, `product_test.dart` |
+| SITE-AC42 | The first screen of the home page has two panels: the company, and the announced product with its UI. | `render_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. For NAK-1451 one person

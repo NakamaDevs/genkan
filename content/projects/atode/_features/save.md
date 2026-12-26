@@ -1,6 +1,6 @@
 ---
 title: Keep a page without leaving it
-order: 1
+order: 2
 code: |
   Ctrl+Shift+P       save this tab
   Command+Shift+P    save this tab, on macOS
