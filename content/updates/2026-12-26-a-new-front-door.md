@@ -4,6 +4,8 @@ description: This site has a new structure, with a place for each product.
 author: NakamaDevs
 date: 2026-12-26
 draft: true
+cover: updates/a-new-front-door.svg
+cover_alt: Drawing of the entrance of a Japanese house in the evening, with open doors and four slippers
 ---
 Genkan (玄関) is the entrance of a Japanese house. It is also the name of the
 project behind this site, and it has a new structure.

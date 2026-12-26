@@ -53,7 +53,7 @@ content/
   index.md            the home page: titles, headline, lead text
   404.md              the page for an address that does not exist
   _services/          a part of the home page; one file for each card
-  _work/              the products and open source projects
+  _projects/          the products and open source projects
   _team/              the people; one file for each person (on /vision/)
   _announcement/      the product that the home page announces (optional)
   _contact/index.md   the contact part

@@ -40,12 +40,12 @@ product with only `projects/<slug>.md` has one simple page.
   `0812a7fc8786ab3024147a61b0515a69a5dbfee1` (2026-12-26): the README, the
   guides in `docs/`, the CHANGELOG files, and the privacy files.
 - **Pictures.** The site shows only the UI with the new navigation (Atode
-  #133). At that commit only the web app has such pictures. The files in
-  `web/projects/atode/` come from `docs/screenshots/web-signed-in-light.png`
-  and `web-signed-in-dark.png`. The two `search-` files are a cut of the
-  same pictures. The picture follows the colors of the system or of the
-  color switch. The new navigation is not in a released version yet, and
-  the page says so.
+  #133). The files in `web/projects/atode/` are captures of the real web app
+  with sample links, from an offline build of the demo of Atode #147 at
+  commit `d036c90e`. The notice of the demo, its save form, and its row
+  buttons were hidden for the capture. The picture follows the colors of the
+  system or of the color switch. The new navigation is not in a released
+  version yet, and the page says so.
 - **Missing pictures.** A file names a picture that it needs in `wanted`.
   The build lists it as an open item. A draft page shows a note, and a
   release page shows nothing.
@@ -96,12 +96,12 @@ To add or change the demo: put the three values in the pin, run
 | ID | Criterion | Proof |
 |---|---|---|
 | ATODE-AC1 | The build writes each page of the table above, in English and in Spanish. | `product_test.dart` |
-| ATODE-AC2 | The home page has one `h1`, the lead, a Download button, and the picture in light and dark colors. | `product_test.dart` |
+| ATODE-AC2 | The home page has one `h1`, the lead, a Download button, the statement, and the pictures of a computer and a phone in light and dark colors. | `product_test.dart` |
 | ATODE-AC3 | Each feature has a headline and a text. It has a picture, a code block, or an open item that names the missing picture. A release page shows no note for it. | `product_test.dart` |
 | ATODE-AC4 | The download page shows each platform with its status. A platform that has a version shows its requirement. An unknown status, or a missing requirement, stops the build. | `product_test.dart` |
 | ATODE-AC5 | The guide shows its pages in groups with a description for each one. A guide page shows the same groups and marks itself. | `product_test.dart` |
 | ATODE-AC6 | The changelog shows each release with its platform, version, and date, the newest first. Each platform has a page with only its releases. A wrong file name stops the build. | `product_test.dart` |
-| ATODE-AC7 | Each product page has the product menu, and links to the repository, the contributor site, the product privacy page, and the product terms. | `product_test.dart` |
+| ATODE-AC7 | Each product page has the product menu: the icon with the name, Download, Demo, Docs, Changelog, and the repository, with `aria-current`. The page also links to the contributor site, the product privacy page, and the product terms. | `product_test.dart` |
 | ATODE-AC8 | The privacy page and the terms are drafts, and each one is an open item. The privacy page links to the policy that is in force. | `product_test.dart` |
 | ATODE-AC9 | With an empty pin, the demo page says that the demo comes soon, and no page links to `demo/app/`. | `product_test.dart` |
 | ATODE-AC10 | With a demo, its files are below `demo/app/`, and the demo page and the home page link to it. Every other page keeps SITE-AC10. | `product_test.dart` |
@@ -115,10 +115,9 @@ SITE-AC10, SITE-AC33, and SITE-AC34 also cover these pages.
 ## Open items
 
 1. **Demo.** Atode #147 has no release file yet.
-2. **Pictures of the new UI.** These do not exist: the web app at phone
-   width, the Sessions view, the sidebar, the extension popup, the desktop
-   app, and the mobile app. The home page has no phone picture for this
-   reason. Atode #134, #135, and #136 change the other apps.
+2. **Pictures of the new UI.** These do not exist: the extension popup, the
+   desktop app, and the mobile app. The phone picture is the web app in a
+   phone browser. Atode #134, #135, and #136 change the other apps.
 3. **New navigation.** It is on `main` of Atode, and no release has it. The
    pictures show it before a user can have it.
 4. **Privacy.** The page is a draft of the agent, not legal advice. The

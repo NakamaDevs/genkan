@@ -39,11 +39,11 @@ class _Team extends StatelessComponent {
   @override
   Component build(
     BuildContext context,
-  ) => section(id: 'team', classes: '$_wrap scroll-mt-16 py-20', [
+  ) => section(id: 'team', classes: '$_wrap scroll-mt-16 py-28 sm:py-40', [
     h2(classes: _sectionTitle, [_t(part.title)]),
     // One large tile for each person. The portrait is the main element,
     // so a person with no role and no bio still fills the tile.
-    ul(classes: 'mt-10 grid gap-8 sm:grid-cols-2', [
+    ul(classes: 'mt-14 grid gap-8 sm:grid-cols-2', [
       for (final person in part.items)
         li(
           attributes: const {'data-test': 'person'},
@@ -125,7 +125,7 @@ class _CommunityPart extends StatelessComponent {
   @override
   Component build(BuildContext context) =>
       section(id: 'community', classes: 'scroll-mt-16 border-t', [
-        div(classes: '$_wrap py-20', [
+        div(classes: '$_wrap py-28 sm:py-40', [
           // One black panel in both color modes. The image has a black
           // background, so it shows no edge inside the panel.
           div(

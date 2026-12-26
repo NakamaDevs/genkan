@@ -106,9 +106,43 @@ void main() {
     expect(home, contains('<title>${atode.home.title} | NakamaDevs</title>'));
     expect(home, contains(atode.headline));
     expect(home, contains('href="/$root/download/"'));
-    expect(home, contains('src="/projects/atode/saved-links-light.webp"'));
-    expect(home, contains('src="/projects/atode/saved-links-dark.webp"'));
+    expect(home, contains('src="/projects/atode/links-light.webp"'));
+    expect(home, contains('src="/projects/atode/links-dark.webp"'));
     expect(home, contains('alt="${atode.picture.alt}"'));
+  });
+
+  test('ATODE-AC2: the home page has the phone and one big statement', () {
+    final home = pages[root]!;
+    expect(home, contains('src="/${atode.phone.light}"'));
+    expect(home, contains('src="/${atode.phone.dark}"'));
+    expect(home, contains('id="statement"'));
+    expect(home, contains(atode.statement));
+  });
+
+  test('ATODE-AC7: the product menu has its links in order, and marks the '
+      'page', () {
+    String bar(String path) {
+      final page = pages[path]!;
+      final from = page.indexOf('data-test="product-menu"');
+      return page.substring(from, page.indexOf('</nav>', from));
+    }
+
+    expect(
+      RegExp('href="([^"]*)"').allMatches(bar(root)).map((match) => match[1]),
+      [
+        '/$root/',
+        '/$root/download/',
+        '/$root/demo/',
+        '/$root/docs/',
+        '/$root/changelog/',
+        repository,
+      ],
+    );
+    expect(bar(root), contains('src="/projects/icons/atode.svg"'));
+    for (final path in [root, '$root/download', '$root/docs']) {
+      expect('aria-current="page"'.allMatches(bar(path)), hasLength(1));
+    }
+    expect(bar('$root/docs/start'), contains('aria-current="true"'));
   });
 
   test('ATODE-AC3: each feature has a picture, code, or an open item', () {
@@ -245,7 +279,7 @@ void main() {
 
   test('ATODE-AC9: with no demo, the page says that it comes soon', () {
     expect(pages['$root/demo'], contains('data-test="demo-soon"'));
-    expect(pages['$root/demo'], contains('saved-links-light.webp'));
+    expect(pages['$root/demo'], contains('links-light.webp'));
     for (final MapEntry(key: path, value: page) in pages.entries) {
       expect(page, isNot(contains('demo/app/')), reason: path);
     }

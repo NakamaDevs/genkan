@@ -28,14 +28,16 @@ needs quotation marks.
 | `index.md` | The home page | `/` |
 | `404.md` | The page for an address that does not exist | `/404.html` |
 | `vision.md` | The page with the plan, the team, and the community part | `/vision/` |
-| `_services/`, `_work/` | A part of the home page. `index.md` is its title. Each other file is one card. | `/#services`, `/#work` |
+| `_services/` | The beliefs on the home page. `index.md` is the title. Each other file is one row. | `/#services` |
+| `_projects/` | The projects on the home page and on the projects page. `index.md` is the title. Each other file is one card. | `/#projects`, `/projects/` |
+| `projects/index.md` | The heading and the text of the projects page | `/projects/` |
 | `_team/` | The team, on the vision page. The home page shows only the names. | `/vision/#team` |
 | `_announcement/index.md` | The product announcement of the home page. The file is optional. | `/#announcement` |
 | `_contact/index.md` | The contact part of the home page | `/#contact` |
 | `_community/index.md` | The community part of the vision page. The file is optional. | `/vision/#community` |
 | `updates/index.md` | The list of the articles | `/updates/` |
 | `updates/<date>-<slug>.md` | One article | `/updates/<slug>/` |
-| `projects/<slug>.md` | One page for the product `_work/<slug>.md` | `/projects/<slug>/` |
+| `projects/<slug>.md` | One page for the product `_projects/<slug>.md` | `/projects/<slug>/` |
 | `projects/<slug>/` | A site for the product, when the folder has an `index.md` | `/projects/<slug>/` and below |
 | `about.md` or `about/index.md` | A page of its own | `/about/` |
 | `legal/privacy.md` | A page of its own, in a folder | `/legal/privacy/` |
@@ -56,7 +58,7 @@ The files directly in `content/` are the English site, at `/`. The folder
   must be the same in the two files.
 - A page of its own can exist in one language only. Its language link then
   goes to the home page of the other language.
-- The words of the page itself, such as "See our work", are not in
+- The words of the page itself, such as "See our projects", are not in
   `content/`. They are in `_Words` in `lib/src/site.dart`.
 
 ## Metadata for each file
@@ -70,6 +72,7 @@ Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).
 | `title` | Yes | The title of the browser tab |
 | `description` | Yes | The text for search engines and link previews |
 | `headline` | Yes | The large heading |
+| `statement` | Yes | One sentence in the largest type, in a part of its own |
 | `links` | No | The links of the footer: `Label: address` lines, shown in this order. An address starts with `https://`, or is the path of a page of the same language, such as `/privacy/` or `/es/privacy/`. |
 
 The text below the metadata is the lead under the heading.
@@ -80,12 +83,11 @@ The text below the metadata is the lead under the heading.
 |---|---|---|
 | `title` | Yes | The heading of the page |
 
-### `index.md` of `_services/`, `_work/`, and `_team/`
+### `index.md` of `_services/`, `_projects/`, and `_team/`
 
 | Key | Necessary | Use |
 |---|---|---|
 | `title` | Yes | The heading of the part |
-| `nav` | Yes | The label of the link in the menu |
 
 ### A card
 
@@ -95,9 +97,10 @@ number to the highest. Cards with the same number show by file name.
 | Folder | Key | Necessary | Use |
 |---|---|---|---|
 | `_services/` | `title` | Yes | The name of the service |
-| `_work/` | `title` | Yes | The name of the product |
-| `_work/` | `kind` | Yes | The label on the card, such as `App` |
-| `_work/` | `url` | Yes | The repository of the product. It must start with `https://`. The card links to it only when the product has no page in `projects/`. |
+| `_projects/` | `title` | Yes | The name of the product |
+| `_projects/` | `kind` | Yes | The label on the card, such as `App` |
+| `_projects/` | `icon` | Yes | A square picture below `web/`, such as `projects/icons/atode.svg`. The card shows it when the product has no site. |
+| `_projects/` | `url` | Yes | The repository of the product. It must start with `https://`. The card links to it only when the product has no page in `projects/`. |
 | `_team/` | `name` | Yes | The name of the person |
 | `_team/` | `role` | No | The role, in a few words |
 | `_team/` | `photo` | No | A file below `web/`, such as `team/kei.jpg` |
@@ -121,7 +124,7 @@ bio, and a release needs it.
 |---|---|---|
 | `label` | Yes | The short text above the title, such as `Our product` |
 | `title` | Yes | The heading of the part |
-| `product` | Yes | The name of a file in `_work/`, without `.md` |
+| `product` | Yes | The name of a file in `_projects/`, without `.md` |
 | `button` | Yes | The label of the first button in the hero, which goes to the product |
 
 The text below the metadata shows under the heading. Remove the file to
@@ -137,6 +140,7 @@ makes the address. Use the same file name in `content/es/updates/`.
 | `title` | Yes | The heading of the article |
 | `author` | Yes | Who wrote it. Do not use the name of a person who did not write or approve the text. |
 | `date` | Yes | The date in the file name, such as `2026-01-31` |
+| `cover`, `cover_alt` | Yes | A 16:9 picture below `web/`, and its text for a reader who cannot see it. The list and the article show it. |
 | `description` | No | The text in the list, for search engines, and for link previews |
 
 The list shows the newest article first. Each article links to the one
@@ -163,7 +167,7 @@ that it does not know.
 
 | File | Keys | Text |
 |---|---|---|
-| `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `image`, `image_dark`, `alt`, `caption`, `wanted` | The lead |
+| `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `statement` (a text in the largest type), `image`, `image_dark`, `alt`, `phone`, `phone_dark`, `phone_alt` (the same UI on a phone), `caption`, `wanted` | The lead |
 | `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, and `wanted` | The text of the feature |
 | `download.md`, `demo.md`, `privacy.md`, `terms.md`, `docs/index.md`, `changelog/index.md` | As [a page of its own](#a-page-of-its-own) | The text of the page |
 | `_platforms/<name>.md` | `title`, `order`, `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
@@ -181,7 +185,9 @@ run `mise run atode:releases -- <folder of an Atode checkout>`.
 
 ### A page of its own
 
-`vision.md` has the same metadata.
+`vision.md`, `projects/index.md`, and `updates/index.md` have the same metadata.
+They are always in the menu, in the order Projects, Vision, Updates. Without
+`nav`, the menu shows their `title`.
 
 | Key | Necessary | Use |
 |---|---|---|

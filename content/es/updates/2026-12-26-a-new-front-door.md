@@ -4,6 +4,8 @@ description: Este sitio tiene una nueva estructura, con un lugar para cada produ
 author: NakamaDevs
 date: 2026-12-26
 draft: true
+cover: updates/a-new-front-door.svg
+cover_alt: Dibujo de la entrada de una casa japonesa al atardecer, con las puertas abiertas y cuatro zapatillas
 ---
 Genkan (玄関) es la entrada de una casa japonesa. También es el nombre del
 proyecto de este sitio, que tiene una nueva estructura.

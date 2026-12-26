@@ -4,14 +4,25 @@ import 'package:shadcn_jaspr/shadcn_jaspr.dart';
 
 import 'content.dart';
 
+part 'frames.dart';
 part 'product.dart';
+part 'projects.dart';
 part 'updates.dart';
 part 'vision.dart';
 
 Component _t(String value) => Component.text(value);
 
 const _wrap = 'mx-auto w-full max-w-6xl px-6';
-const _sectionTitle = 'text-3xl font-extrabold tracking-tight sm:text-4xl';
+
+/// The heading of a part of a page.
+const _sectionTitle =
+    'text-4xl leading-[1.05] font-extrabold tracking-[-0.035em] [word-spacing:0.06em] text-balance '
+    'sm:text-6xl';
+
+/// The heading of a page.
+const _pageTitle =
+    'rise text-6xl leading-[.98] font-extrabold tracking-[-0.035em] [word-spacing:0.06em] text-balance '
+    'sm:text-8xl';
 
 /// The address of the public site. A link preview needs a complete address
 /// for its image.
@@ -34,7 +45,7 @@ class _Words {
   const _Words({
     required this.name,
     required this.nakama,
-    required this.seeWork,
+    required this.seeProjects,
     required this.readVision,
     required this.meetTeam,
     required this.previousArticle,
@@ -49,6 +60,7 @@ class _Words {
     required this.contactToCome,
     required this.communityToCome,
     required this.mainMenu,
+    required this.openMenu,
     required this.home,
     required this.colors,
   });
@@ -56,7 +68,7 @@ class _Words {
   /// The name of the language, in that language.
   final String name;
   final String nakama;
-  final String seeWork;
+  final String seeProjects;
   final String readVision;
   final String meetTeam;
   final String previousArticle;
@@ -73,6 +85,7 @@ class _Words {
   final String contactToCome;
   final String communityToCome;
   final String mainMenu;
+  final String openMenu;
   final String home;
   final String colors;
 
@@ -80,7 +93,7 @@ class _Words {
     'en': _Words(
       name: 'English',
       nakama: 'nakama: companions',
-      seeWork: 'See our work',
+      seeProjects: 'See our projects',
       readVision: 'Read our vision',
       meetTeam: 'Meet the team',
       previousArticle: 'Previous article',
@@ -96,13 +109,14 @@ class _Words {
       contactToCome: 'Contact address to come',
       communityToCome: 'Community address to come',
       mainMenu: 'Main',
+      openMenu: 'Menu',
       home: 'NakamaDevs, home',
       colors: 'Change between light and dark colors',
     ),
     'es': _Words(
       name: 'Español',
       nakama: 'nakama: compañeros',
-      seeWork: 'Ver nuestro trabajo',
+      seeProjects: 'Ver nuestros proyectos',
       readVision: 'Lee nuestra visión',
       meetTeam: 'Conoce al equipo',
       previousArticle: 'Artículo anterior',
@@ -117,6 +131,7 @@ class _Words {
       contactToCome: 'Dirección de contacto pendiente',
       communityToCome: 'Dirección de la comunidad pendiente',
       mainMenu: 'Principal',
+      openMenu: 'Menú',
       home: 'NakamaDevs, inicio',
       colors: 'Cambiar entre colores claros y oscuros',
     ),
@@ -249,8 +264,9 @@ class HomePage extends StatelessComponent {
       _Hero(content),
       if (content.announcement case final announcement?)
         _AnnouncementPart(content, announcement),
+      _Statement(content.home.statement),
       _Services(content.services),
-      _Work(content),
+      _ProjectsPart(content),
       _TeamLink(content),
       _ContactPart(content.contact, _Words.of(content.locale), draft: draft),
     ],
@@ -292,18 +308,19 @@ class _Article extends StatelessComponent {
   final List<Component> after;
 
   @override
-  Component build(BuildContext context) =>
-      article(classes: '$_wrap max-w-3xl! py-20', [
-        ...before,
-        h1(
-          classes:
-              'mt-3 text-4xl font-extrabold tracking-tight text-balance '
-              'sm:text-5xl',
-          [_t(title)],
-        ),
-        if (html.isNotEmpty) div(classes: 'prose mt-8', [RawText(html)]),
-        ...after,
-      ]);
+  Component build(
+    BuildContext context,
+  ) => article(classes: '$_wrap max-w-3xl! py-20 sm:py-28', [
+    ...before,
+    h1(
+      classes:
+          'rise mt-3 text-5xl leading-[1.02] font-extrabold '
+          'tracking-[-0.035em] [word-spacing:0.06em] text-balance sm:text-7xl',
+      [_t(title)],
+    ),
+    if (html.isNotEmpty) div(classes: 'prose mt-8', [RawText(html)]),
+    ...after,
+  ]);
 }
 
 /// The page that the host serves for an address that does not exist.
@@ -407,9 +424,24 @@ class _TopBar extends StatelessComponent {
   /// The address of the page. See [_Shell.path].
   final String? path;
 
-  static const _navLink =
-      'hidden text-sm font-medium text-muted-foreground transition-colors '
-      'hover:text-foreground md:inline';
+  /// The mark of the menu for a phone, from the Lucide icons (ISC license).
+  static const _lines =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+
+  /// The links of the menu. They are the same on every page.
+  Component _links(String classes) => ul(classes: classes, [
+    for (final (label, page) in content.menu)
+      li([
+        a(
+          href: '${content.base}/${page.path}/',
+          classes:
+              'text-muted-foreground transition-colors hover:text-foreground '
+              'aria-[current]:text-foreground',
+          attributes: _current(path, page.path),
+          [_t(label)],
+        ),
+      ]),
+  ]);
 
   @override
   Component build(BuildContext context) {
@@ -417,94 +449,116 @@ class _TopBar extends StatelessComponent {
     final base = content.base;
     final here = _alternates(content, path);
     return header(
-      classes: 'sticky top-0 z-10 border-b bg-background/85 backdrop-blur',
+      classes: 'sticky top-0 z-20 border-b bg-background/85 backdrop-blur',
       [
-        div(classes: '$_wrap flex h-16 items-center justify-between', [
-          a(
-            href: '$base/',
-            classes:
-                'flex items-center gap-2 text-lg font-extrabold tracking-tight',
-            attributes: {'aria-label': words.home},
-            [
-              span(
-                classes:
-                    'flex size-8 items-center justify-center rounded-md '
-                    'bg-primary text-base text-primary-foreground',
-                const [RawText(_mark)],
-              ),
-              // A narrow phone has room for the mark only.
-              span(classes: 'hidden min-[26rem]:inline', [_t('NakamaDevs')]),
-            ],
-          ),
-          // The parts of the home page, then each page that has a `nav`
-          // label, then the two switches and the contact button.
-          nav(
-            classes: 'flex items-center gap-2 sm:gap-6',
-            attributes: {'aria-label': words.mainMenu},
-            [
-              a(href: '$base/#services', classes: _navLink, [
-                _t(content.services.nav),
-              ]),
-              a(href: '$base/#work', classes: _navLink, [_t(content.work.nav)]),
-              a(href: '$base/vision/#team', classes: _navLink, [
-                _t(content.team.nav),
-              ]),
-              for (final page in [
-                content.vision,
-                ?content.updates?.page,
-                ...content.pages,
-              ])
-                if (page.nav case final label?)
-                  a(href: '$base/${page.path}/', classes: _navLink, [
-                    _t(label),
-                  ]),
-              div(classes: 'flex items-center', [
-                // Each other language: the same page, or its home page.
-                for (final locale in content.locales.keys)
-                  if (locale != content.locale)
-                    a(
-                      href:
-                          here[locale] ??
-                          '${locale == defaultLocale ? '' : '/$locale'}/',
-                      classes:
-                          'inline-flex size-9 items-center justify-center '
-                          'rounded-md text-sm font-semibold '
-                          'text-muted-foreground transition-colors '
-                          'hover:bg-accent hover:text-accent-foreground',
-                      attributes: {
-                        'data-test': 'language',
-                        'hreflang': locale,
-                        'lang': locale,
-                        'aria-label': _Words.of(locale).name,
-                      },
-                      [_t(locale.toUpperCase())],
-                    ),
-                // `theme.js` finds the switch by this attribute.
+        nav(
+          classes: '$_wrap flex h-16 items-center gap-1 sm:gap-2',
+          attributes: {'aria-label': words.mainMenu},
+          [
+            a(
+              href: '$base/',
+              classes:
+                  'mr-auto flex items-center gap-2 text-lg font-extrabold '
+                  'tracking-tight',
+              attributes: {'aria-label': words.home},
+              [
                 span(
-                  classes: 'inline-flex',
-                  attributes: const {'data-theme-toggle': ''},
+                  classes:
+                      'flex size-8 items-center justify-center rounded-md '
+                      'bg-primary text-base text-primary-foreground',
+                  const [RawText(_mark)],
+                ),
+                // A narrow phone has room for the mark only.
+                span(classes: 'hidden min-[26rem]:inline', [_t('NakamaDevs')]),
+              ],
+            ),
+            div(
+              classes: 'hidden md:block',
+              attributes: const {'data-test': 'menu'},
+              [_links('mr-4 flex gap-8 text-sm font-medium')],
+            ),
+            // Each other language: the same page, or its home page.
+            for (final locale in content.locales.keys)
+              if (locale != content.locale)
+                a(
+                  href:
+                      here[locale] ??
+                      '${locale == defaultLocale ? '' : '/$locale'}/',
+                  classes:
+                      'inline-flex size-9 items-center justify-center '
+                      'rounded-md text-sm font-semibold '
+                      'text-muted-foreground transition-colors '
+                      'hover:bg-accent hover:text-accent-foreground',
+                  attributes: {
+                    'data-test': 'language',
+                    'hreflang': locale,
+                    'lang': locale,
+                    'aria-label': _Words.of(locale).name,
+                  },
+                  [_t(locale.toUpperCase())],
+                ),
+            // `theme.js` finds the switch by this attribute.
+            span(
+              classes: 'inline-flex',
+              attributes: const {'data-theme-toggle': ''},
+              [
+                ShadButton(
+                  variant: ButtonVariant.ghost,
+                  size: ButtonSize.icon,
+                  className: 'text-muted-foreground',
                   [
-                    ShadButton(
-                      variant: ButtonVariant.ghost,
-                      size: ButtonSize.icon,
-                      className: 'text-muted-foreground',
-                      [
-                        const RawText(_sun),
-                        const RawText(_moon),
-                        span(classes: 'sr-only', [_t(words.colors)]),
-                      ],
+                    const RawText(_sun),
+                    const RawText(_moon),
+                    span(classes: 'sr-only', [_t(words.colors)]),
+                  ],
+                ),
+              ],
+            ),
+            LinkButton(content.contact.nav, href: '$base/#contact'),
+            // A phone has no room for the links. This opens them with no
+            // script. It holds pages only: a link to a part of the same
+            // page would leave it open.
+            Component.element(
+              tag: 'details',
+              classes: 'md:hidden',
+              children: [
+                Component.element(
+                  tag: 'summary',
+                  classes:
+                      'flex size-9 cursor-pointer list-none items-center '
+                      'justify-center rounded-md hover:bg-accent '
+                      '[&::-webkit-details-marker]:hidden',
+                  attributes: {'aria-label': words.openMenu},
+                  children: const [RawText(_lines)],
+                ),
+                div(
+                  classes:
+                      'absolute inset-x-0 top-full border-b bg-background '
+                      'shadow-lg',
+                  [
+                    _links(
+                      '$_wrap grid gap-5 py-8 text-3xl font-bold '
+                      'tracking-tight',
                     ),
                   ],
                 ),
-              ]),
-              LinkButton(content.contact.nav, href: '$base/#contact'),
-            ],
-          ),
-        ]),
+              ],
+            ),
+          ],
+        ),
       ],
     );
   }
 }
+
+/// The mark of a menu link: `page` for the page itself, and `true` for a
+/// page below it, such as an article in the updates.
+Map<String, String> _current(String? path, String target) => {
+  if (path == target)
+    'aria-current': 'page'
+  else if (path != null && path.startsWith('$target/'))
+    'aria-current': 'true',
+};
 
 class _Hero extends StatelessComponent {
   const _Hero(this.content);
@@ -520,9 +574,9 @@ class _Hero extends StatelessComponent {
   ) => section(id: 'top', classes: 'relative overflow-hidden border-b', [
     div(
       classes:
-          '$_wrap grid gap-12 py-20 sm:py-28 lg:grid-cols-[3fr_2fr] lg:items-center',
+          '$_wrap grid gap-14 pt-16 pb-24 sm:pt-28 sm:pb-36 lg:grid-cols-[3fr_2fr] lg:items-center',
       [
-        div([
+        div(classes: 'rise', [
           ShadBadge(
             variant: BadgeVariant.outline,
             className: 'px-3 py-1 text-sm',
@@ -533,8 +587,8 @@ class _Hero extends StatelessComponent {
           ),
           h1(
             classes:
-                'mt-6 text-5xl leading-[1.02] font-extrabold tracking-tighter '
-                'text-balance sm:text-7xl',
+                'mt-6 text-6xl leading-[.98] font-extrabold tracking-[-0.035em] [word-spacing:0.06em] '
+                'text-balance sm:text-8xl',
             [_t(home.headline)],
           ),
           div(
@@ -550,8 +604,8 @@ class _Hero extends StatelessComponent {
               )
             else
               LinkButton(
-                words.seeWork,
-                href: '${content.base}/#work',
+                words.seeProjects,
+                href: '${content.base}/projects/',
                 large: true,
               ),
             LinkButton(
@@ -570,14 +624,15 @@ class _Hero extends StatelessComponent {
           height: 600,
           // A screen with two pixels for each point gets the larger file.
           attributes: const {'srcset': '/hero.webp 1x, /hero-2x.webp 2x'},
-          classes: 'hidden w-full lg:block',
+          classes: 'rise rise-late mx-auto w-full max-w-md lg:max-w-none',
         ),
       ],
     ),
   ]);
 }
 
-/// The product announcement: one panel, and the whole panel is one link.
+/// The product announcement: the full width of the page, with the product
+/// in its devices when it has a site.
 class _AnnouncementPart extends StatelessComponent {
   const _AnnouncementPart(this.content, this.announcement);
 
@@ -585,31 +640,60 @@ class _AnnouncementPart extends StatelessComponent {
   final Announcement announcement;
 
   @override
-  Component build(BuildContext context) =>
-      section(id: 'announcement', classes: '$_wrap scroll-mt-16 pt-20', [
-        div(
-          classes:
-              'relative rounded-2xl bg-primary p-8 text-primary-foreground '
-              'transition-shadow hover:shadow-md sm:p-12',
-          [
-            p(
-              classes:
-                  'inline-flex rounded-md bg-brand-mint px-2 py-0.5 text-xs '
-                  'font-semibold text-ink',
-              [_t(announcement.label)],
-            ),
-            h2(classes: '$_sectionTitle mt-4', [
-              a(
-                href: content.addressOf(announcement.product),
-                classes: 'after:absolute after:inset-0 hover:underline',
-                [_t(announcement.title)],
+  Component build(BuildContext context) {
+    final address = content.addressOf(announcement.product);
+    final site = content.siteOf(announcement.product);
+    return section(id: 'announcement', classes: 'scroll-mt-16', [
+      _Stage(classes: 'pt-24 sm:pt-36 ${site == null ? 'pb-24' : ''}', [
+        div(classes: '$_wrap text-center', [
+          p(
+            classes:
+                'mx-auto flex w-fit items-center gap-3 rounded-full '
+                'bg-background/70 py-1.5 pr-4 pl-1.5 text-sm font-semibold',
+            [
+              img(
+                src: '/${announcement.product.icon}',
+                alt: '',
+                classes: 'size-7',
               ),
+              _t(announcement.label),
+            ],
+          ),
+          h2(classes: '$_sectionTitle mx-auto mt-6 max-w-4xl lg:text-7xl', [
+            _t(announcement.title),
+          ]),
+          if (announcement.html.isNotEmpty)
+            div(classes: 'mx-auto mt-6 max-w-2xl text-lg sm:text-xl', [
+              RawText(announcement.html),
             ]),
-            if (announcement.html.isNotEmpty)
-              div(classes: 'mt-4 max-w-2xl text-lg opacity-80', [
-                RawText(announcement.html),
-              ]),
-          ],
+          p(classes: 'mt-10', [
+            LinkButton(announcement.button, href: address, large: true),
+          ]),
+        ]),
+        if (site != null)
+          // The devices go below the edge of the part.
+          div(classes: 'mx-auto mt-16 -mb-8 max-w-6xl px-6 sm:-mb-16', [
+            _Devices(site),
+          ]),
+      ]),
+    ]);
+  }
+}
+
+/// One sentence in the largest type, with nothing around it.
+class _Statement extends StatelessComponent {
+  const _Statement(this.text);
+
+  final String text;
+
+  @override
+  Component build(BuildContext context) =>
+      section(id: 'statement', classes: '$_wrap py-32 sm:py-52', [
+        p(
+          classes:
+              'text-5xl leading-[1.04] font-extrabold tracking-[-0.035em] [word-spacing:0.06em] '
+              'text-balance sm:text-7xl lg:text-8xl',
+          [_t(text)],
         ),
       ]);
 }
@@ -625,14 +709,14 @@ class _TeamLink extends StatelessComponent {
     id: 'team',
     classes:
         '$_wrap flex scroll-mt-16 flex-wrap items-center justify-between '
-        'gap-8 py-20',
+        'gap-10 py-28 sm:py-40',
     [
       div([
         h2(classes: _sectionTitle, [_t(content.team.title)]),
-        ul(classes: 'mt-6 flex flex-wrap gap-6', [
+        ul(classes: 'mt-10 flex flex-wrap gap-x-10 gap-y-6', [
           for (final person in content.team.items)
-            li(classes: 'flex items-center gap-3 font-medium', [
-              ShadAvatar(className: 'size-12!', [
+            li(classes: 'flex items-center gap-4 text-xl font-bold', [
+              ShadAvatar(className: 'size-20!', [
                 if (person.photo case final photo?)
                   // The name is next to the picture.
                   ShadAvatarImage(
@@ -657,6 +741,7 @@ class _TeamLink extends StatelessComponent {
   );
 }
 
+/// The beliefs: one wide row for each, with its number.
 class _Services extends StatelessComponent {
   const _Services(this.part);
 
@@ -670,83 +755,40 @@ class _Services extends StatelessComponent {
   ];
 
   @override
-  Component build(
-    BuildContext context,
-  ) => section(id: 'services', classes: '$_wrap scroll-mt-16 py-20', [
-    h2(classes: _sectionTitle, [_t(part.title)]),
-    ul(classes: 'mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4', [
-      for (final (index, service) in part.items.indexed)
-        li([
-          ShadCard(className: 'h-full', [
-            ShadCardHeader([
-              span(
+  Component build(BuildContext context) =>
+      section(id: 'services', classes: 'scroll-mt-16 border-y bg-muted/50', [
+        div(classes: '$_wrap py-28 sm:py-40', [
+          h2(classes: _sectionTitle, [_t(part.title)]),
+          ol(classes: 'mt-16', [
+            for (final (index, service) in part.items.indexed)
+              li(
                 classes:
-                    'mb-2 block h-2 w-12 rounded-full ${_tones[index % _tones.length]}',
-                attributes: const {'aria-hidden': 'true'},
-                [],
-              ),
-              h3(classes: 'text-xl leading-tight font-bold', [
-                _t(service.title),
-              ]),
-            ]),
-            ShadCardContent([
-              div(classes: 'text-muted-foreground', [RawText(service.html)]),
-            ]),
-          ]),
-        ]),
-    ]),
-  ]);
-}
-
-class _Work extends StatelessComponent {
-  const _Work(this.content);
-
-  final SiteContent content;
-
-  Section<Product> get part => content.work;
-
-  @override
-  Component build(BuildContext context) => section(
-    id: 'work',
-    classes: 'scroll-mt-16 border-y bg-muted/50',
-    [
-      div(classes: '$_wrap py-20', [
-        h2(classes: _sectionTitle, [_t(part.title)]),
-        ul(classes: 'mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3', [
-          for (final product in part.items)
-            li([
-              ShadCard(
-                className: 'relative h-full transition-shadow hover:shadow-md',
+                    'grid gap-x-10 gap-y-4 border-t py-10 sm:py-14 '
+                    'md:grid-cols-[3fr_2fr] md:items-baseline',
                 [
-                  ShadCardHeader([
-                    ShadBadge(variant: BadgeVariant.secondary, [
-                      _t(product.kind),
-                    ]),
-                    h3(classes: 'mt-2 text-xl leading-tight font-bold', [
-                      a(
-                        href: content.addressOf(product),
-                        // The link covers the card, so the whole card is one target.
-                        classes: 'after:absolute after:inset-0 hover:underline',
-                        attributes: {
-                          if (content.addressOf(product) == product.url)
-                            'rel': 'noopener',
-                        },
-                        [_t(product.title)],
+                  h3(
+                    classes:
+                        'flex items-baseline gap-5 text-3xl leading-tight '
+                        'font-bold tracking-tight sm:text-5xl',
+                    [
+                      span(
+                        classes:
+                            'size-4 shrink-0 rounded-full '
+                            '${_tones[index % _tones.length]}',
+                        attributes: const {'aria-hidden': 'true'},
+                        [],
                       ),
-                    ]),
-                  ]),
-                  ShadCardContent([
-                    div(classes: 'text-muted-foreground', [
-                      RawText(product.html),
-                    ]),
+                      _t(service.title),
+                    ],
+                  ),
+                  div(classes: 'text-lg text-muted-foreground sm:text-xl', [
+                    RawText(service.html),
                   ]),
                 ],
               ),
-            ]),
+          ]),
         ]),
-      ]),
-    ],
-  );
+      ]);
 }
 
 class _ContactPart extends StatelessComponent {
@@ -764,10 +806,8 @@ class _ContactPart extends StatelessComponent {
     id: 'contact',
     classes: 'scroll-mt-16 bg-primary text-primary-foreground',
     [
-      div(classes: '$_wrap py-24 text-center', [
-        h2(classes: 'text-4xl font-extrabold tracking-tight sm:text-5xl', [
-          _t(contact.title),
-        ]),
+      div(classes: '$_wrap py-32 text-center sm:py-44', [
+        h2(classes: _sectionTitle, [_t(contact.title)]),
         if (contact.html.isNotEmpty)
           div(classes: 'mx-auto mt-4 max-w-xl text-lg opacity-80', [
             RawText(contact.html),

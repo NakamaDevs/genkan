@@ -46,20 +46,23 @@ void main() {
     expect(draft, contains('<title>${real.home.title}</title>'));
   });
 
-  test('SITE-AC2: the page has the six parts in order, and the menu', () {
+  test('SITE-AC2: the page has its parts in order', () {
     expect(
       RegExp('<section[^>]* ?id="([^"]*)"').allMatches(draft).map((m) => m[1]),
-      ['top', 'announcement', 'services', 'work', 'team', 'contact'],
+      [
+        'top',
+        'announcement',
+        'statement',
+        'services',
+        'projects',
+        'team',
+        'contact',
+      ],
     );
-    final menu = _between(draft, '<header', '</header>');
-    for (final address in [
-      '/#services',
-      '/#work',
-      '/vision/#team',
-      '/#contact',
-    ]) {
-      expect(menu, contains('href="$address"'), reason: address);
-    }
+    expect(
+      _between(draft, 'id="statement"', '</section>'),
+      contains(real.home.statement),
+    );
   });
 
   test('SITE-AC3: every service shows its title and text', () {
@@ -77,7 +80,7 @@ void main() {
   });
 
   test('SITE-AC4: every product shows its name with a link to its page', () {
-    for (final product in real.work.items) {
+    for (final product in real.projects.items) {
       expect(draft, contains('href="${real.addressOf(product)}"'));
       expect(draft, contains(product.title));
     }
@@ -288,14 +291,7 @@ void main() {
   });
 
   test('SITE-AC9: the pages use the shadcn components', () {
-    for (final slot in [
-      'card',
-      'card-header',
-      'card-content',
-      'badge',
-      'avatar',
-      'button',
-    ]) {
+    for (final slot in ['card', 'card-content', 'badge', 'avatar', 'button']) {
       expect('$draft$visionDraft', contains('data-slot="$slot"'), reason: slot);
     }
   });
@@ -344,14 +340,15 @@ void main() {
       expect(home, contains(spanish.home.headline));
       expect(home, contains('Lee nuestra visión'));
       expect(home, isNot(contains('Read our vision')));
-      expect(spanish.work.items, hasLength(real.work.items.length));
+      expect(spanish.projects.items, hasLength(real.projects.items.length));
       expect(spanish.services.items, hasLength(real.services.items.length));
     });
 
     test('the links of a Spanish page stay in Spanish', () {
       for (final address in [
-        '#services',
-        '#work',
+        'projects/',
+        'vision/',
+        'updates/',
         'vision/#team',
         '#contact',
       ]) {
@@ -472,19 +469,94 @@ void main() {
     },
   );
 
-  test('SITE-AC19: the menu comes from the metadata', () {
+  test('SITE-AC19: the menu has the same links on every page', () {
     for (final page in [release, about, notFound, vision, updates, article]) {
-      // The `nav` of each part, of each page that has one, and of the contact part.
-      expect(page, contains('>Services</a>'));
-      expect(page, contains('>People</a>'));
-      expect(page, contains('href="/updates/"'));
-      expect(page, contains('>News</a>'));
-      expect(page, contains('href="/about/"'));
-      expect(page, contains('>About</a>'));
-      expect(page, contains('>Talk</a>'));
-      // The privacy page has no `nav`.
-      expect(page, isNot(contains('href="/legal/privacy/"')));
+      final bar = _between(page, '<header', '</header>');
+      // The menu shows two times: in the bar, and for a phone in a
+      // disclosure that needs no script.
+      for (final menu in [
+        _between(bar, 'data-test="menu"', '</ul>'),
+        _between(bar, '<details', '</details>'),
+      ]) {
+        expect(_links(menu), [
+          ('/projects/', 'Things'),
+          ('/vision/', 'Our plan'),
+          ('/updates/', 'News'),
+          ('/about/', 'About'),
+        ]);
+      }
+      expect(bar, contains('<summary'));
+      expect(bar, contains('href="/#contact"'));
+      expect(bar, contains('>Talk</a>'));
+      // The beliefs stay a part of the home page only.
+      expect(bar, isNot(contains('#services')));
     }
+  });
+
+  test('SITE-AC35: the menu marks the current page', () {
+    String? mark(String page, String address) =>
+        RegExp('aria-current="([^"]*)"').firstMatch(
+          RegExp('<a [^>]*>')
+              .allMatches(_between(page, 'data-test="menu"', '</ul>'))
+              .map((match) => match[0]!)
+              .singleWhere((tag) => tag.contains('href="$address"')),
+        )?[1];
+    expect(mark(updates, '/updates/'), 'page');
+    expect(mark(updates, '/vision/'), isNull);
+    // An article is in the updates, and is not the page of the link.
+    expect(mark(article, '/updates/'), 'true');
+    expect(mark(vision, '/vision/'), 'page');
+    expect(release, isNot(contains('aria-current')));
+  });
+
+  test(
+    'SITE-AC36: the projects page shows each project with a picture',
+    () async {
+      final page = await renderPage(ProjectsPage(real, draft: false));
+      expect('<h1'.allMatches(page), hasLength(1));
+      final home = _between(realRelease, 'id="projects"', '</section>');
+      for (final product in real.projects.items) {
+        for (final part in [page, home]) {
+          expect(part, contains('href="${real.addressOf(product)}"'));
+          expect(
+            part,
+            anyOf(
+              contains('src="/${product.icon}"'),
+              contains('src="/${real.siteOf(product)?.picture.light}"'),
+            ),
+          );
+        }
+      }
+    },
+  );
+
+  test('SITE-AC37: the announcement shows the product in its devices', () {
+    final site = real.sites.single;
+    final part = _between(realRelease, 'id="announcement"', '</section>');
+    for (final picture in [site.picture, site.phone]) {
+      expect(part, contains('src="/${picture.light}"'));
+      expect(part, contains('src="/${picture.dark}"'));
+      expect(part, contains('alt="${picture.alt}"'));
+    }
+  });
+
+  test('SITE-AC38: the list and the article show the cover', () {
+    for (final page in [updates, article]) {
+      expect(page, contains('src="/community.svg"'));
+      expect(page, contains('alt="A cover"'));
+    }
+  });
+
+  test('SITE-AC39: nothing moves for a reader who asks for less motion', () {
+    final css = File('styles/site.tw.css').readAsStringSync();
+    const query = '@media (prefers-reduced-motion: no-preference) {';
+    final start = css.indexOf(query);
+    expect(start, isNonNegative);
+    final end = css.indexOf('\n  }\n', start);
+    final outside = css.replaceRange(start, end, '');
+    expect(css, contains('animation:'));
+    expect(outside, isNot(contains('animation:')));
+    expect(outside, isNot(contains('transition:')));
   });
 
   test('SITE-AC21: a footer link to a page of the site is a path', () async {
@@ -504,7 +576,7 @@ void main() {
 
   test('SITE-AC27: a product with a page links to it, the others to their '
       'repository', () {
-    final work = _between(release, 'id="work"', '</section>');
+    final work = _between(release, 'id="projects"', '</section>');
     expect(work, contains('href="/projects/thing/"'));
     expect(work, isNot(contains('https://github.com/NakamaDevs/thing')));
     expect(work, contains('href="https://github.com/NakamaDevs/other"'));
@@ -525,7 +597,10 @@ void main() {
     File('${site.path}/content/_announcement/index.md').deleteSync();
     final none = await renderPage(HomePage(loadIn(site), draft: false));
     expect(none, isNot(contains('id="announcement"')));
-    expect(_between(none, 'id="top"', '</section>'), contains('href="/#work"'));
+    expect(
+      _between(none, 'id="top"', '</section>'),
+      contains('href="/projects/"'),
+    );
   });
 
   test('SITE-AC29: the vision page shows the plan and the team', () {
@@ -578,6 +653,14 @@ void main() {
     expect(page, contains('26 de diciembre de 2026'));
   });
 }
+
+/// The address and the label of each link in [html].
+List<(String, String)> _links(String html) => [
+  for (final match in RegExp(
+    '<a [^>]*href="([^"]*)"[^>]*>([^<]*)</a>',
+  ).allMatches(html))
+    (match[1]!, match[2]!.trim()),
+];
 
 /// The part of [page] from [start] to the next [end].
 String _between(String page, String start, String end) {

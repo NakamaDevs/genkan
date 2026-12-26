@@ -86,6 +86,9 @@ Future<void> buildSite({
         );
       }
     }
+    files['${folder}projects/index.html'] = await renderPage(
+      ProjectsPage(site, draft: draft),
+    );
     for (final product in site.sites) {
       final pages = productPages(
         site,

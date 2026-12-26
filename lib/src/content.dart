@@ -8,6 +8,7 @@ class Home {
     required this.title,
     required this.description,
     required this.headline,
+    required this.statement,
     required this.leadHtml,
     this.links = const {},
   });
@@ -18,6 +19,9 @@ class Home {
   /// The description for search engines and link previews.
   final String description;
   final String headline;
+
+  /// One sentence that has a part of the page for itself.
+  final String statement;
   final String leadHtml;
 
   /// The links of the footer, label to address, in the order of the file.
@@ -27,19 +31,12 @@ class Home {
 }
 
 /// A part of the home page, from a folder whose name starts with `_`. The
-/// `index.md` of the folder gives [title] and [nav]. Each other file is one
-/// of the [items].
+/// `index.md` of the folder gives the [title]. Each other file is one of the
+/// [items].
 class Section<T> {
-  const Section({
-    required this.title,
-    required this.nav,
-    this.items = const [],
-  });
+  const Section({required this.title, this.items = const []});
 
   final String title;
-
-  /// The label of the link in the menu.
-  final String nav;
   final List<T> items;
 }
 
@@ -51,13 +48,14 @@ class Service {
   final String html;
 }
 
-/// One product or open source project, from `content/_work/`.
+/// One product or open source project, from `content/_projects/`.
 class Product {
   const Product({
     required this.slug,
     required this.title,
     required this.kind,
     required this.url,
+    required this.icon,
     required this.html,
   });
 
@@ -71,6 +69,9 @@ class Product {
 
   /// The repository of the product.
   final String url;
+
+  /// A square picture, as a path below `web/`.
+  final String icon;
   final String html;
 }
 
@@ -208,6 +209,7 @@ class Update {
     required this.title,
     required this.author,
     required this.date,
+    required this.cover,
     required this.html,
     this.description,
   });
@@ -216,6 +218,7 @@ class Update {
   final String title;
   final String author;
   final DateTime date;
+  final Picture cover;
   final String? description;
   final String html;
 
@@ -339,6 +342,8 @@ class ProductSite {
     required this.closing,
     required this.contributors,
     required this.picture,
+    required this.phone,
+    required this.statement,
     required this.caption,
     required this.features,
     required this.download,
@@ -363,7 +368,13 @@ class ProductSite {
   final String contributors;
   final Picture picture;
 
-  /// The text below [picture].
+  /// The UI on a phone, next to [picture].
+  final Picture phone;
+
+  /// One text that has a part of the home page for itself.
+  final String statement;
+
+  /// The text below [picture] and [phone].
   final String caption;
   final List<Feature> features;
   final ContentPage download;
@@ -409,7 +420,8 @@ class SiteContent {
   const SiteContent({
     required this.home,
     required this.services,
-    required this.work,
+    required this.projects,
+    required this.projectsPage,
     required this.team,
     required this.contact,
     required this.vision,
@@ -428,13 +440,16 @@ class SiteContent {
 
   final Home home;
   final Section<Service> services;
-  final Section<Product> work;
+  final Section<Product> projects;
   final Section<Person> team;
   final Contact contact;
 
   /// The page with the plan, the team, and the community part, from
   /// `vision.md`.
   final ContentPage vision;
+
+  /// The list of the projects, from `projects/index.md`.
+  final ContentPage projectsPage;
 
   /// Null when the content has no `_announcement/index.md`.
   final Announcement? announcement;
@@ -480,6 +495,7 @@ class SiteContent {
   /// The path of each page of this language, but the home page and the
   /// not-found page.
   Set<String> get paths => {
+    projectsPage.path,
     vision.path,
     if (updates case final updates?) ...{
       updates.page.path,
@@ -495,6 +511,18 @@ class SiteContent {
     final path = 'projects/${product.slug}';
     return paths.contains(path) ? '$base/$path/' : product.url;
   }
+
+  /// The site of [product], or null when it has none.
+  ProductSite? siteOf(Product product) =>
+      sites.where((site) => site.slug == product.slug).firstOrNull;
+
+  /// The pages in the menu, label to page, in the order of the menu.
+  List<(String, ContentPage)> get menu => [
+    for (final page in [projectsPage, vision, ?updates?.page])
+      (page.nav ?? page.title, page),
+    for (final page in pages)
+      if (page.nav case final label?) (label, page),
+  ];
 
   /// The content in each language, the [defaultLocale] first.
   List<SiteContent> get all => [this, ...translations];

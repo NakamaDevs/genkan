@@ -2,6 +2,7 @@
 title: Our vision
 description: What NakamaDevs wants to make, and the two people who make it.
 draft: true
+nav: Vision
 ---
 We want software that is good to use every day, and that leaves your data
 with you. This page is a draft. The owners approve the final text.

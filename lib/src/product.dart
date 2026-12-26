@@ -47,8 +47,8 @@ class _ProductWords {
     tryDemo: 'Try the demo',
     openDemo: 'Open the demo',
     demoSoon: 'The demo comes soon.',
-    docs: 'Guide',
-    readDocs: 'Read the guide',
+    docs: 'Docs',
+    readDocs: 'Read the docs',
     changelog: 'Changelog',
     contributors: 'For contributors',
     privacy: 'Privacy',
@@ -72,8 +72,8 @@ class _ProductWords {
     tryDemo: 'Prueba la demo',
     openDemo: 'Abrir la demo',
     demoSoon: 'La demo llega pronto.',
-    docs: 'Guía',
-    readDocs: 'Lee la guía',
+    docs: 'Docs',
+    readDocs: 'Lee los docs',
     changelog: 'Cambios',
     contributors: 'Para colaboradores',
     privacy: 'Privacidad',
@@ -133,6 +133,7 @@ Map<String, Component> productPages(
   return {
     site.path: shell(site.path, site.home.title, site.home.description, [
       _ProductHero(content, site, demo: demo),
+      _Statement(site.statement),
       _Features(site, words, draft: draft),
     ]),
     site.download.path: text(site.download, [_Platforms(site, words)]),
@@ -151,8 +152,8 @@ Map<String, Component> productPages(
           attributes: const {'data-test': 'demo-soon', 'role': 'note'},
           [_t(words.demoSoon)],
         ),
-      div(classes: 'mt-10', [_Screen(site.picture)]),
-      p(classes: 'mt-3 text-sm text-muted-foreground', [_t(site.caption)]),
+      div(classes: 'mt-14', [_Devices(site)]),
+      p(classes: 'mt-8 text-sm text-muted-foreground', [_t(site.caption)]),
     ]),
     site.docs.path: text(site.docs, [_GuideIndex(content, site)]),
     for (final guide in site.guides)
@@ -170,7 +171,8 @@ Map<String, Component> productPages(
   };
 }
 
-/// The menu of a product, below the top bar.
+/// The menu of a product, below the top bar. On a phone it scrolls to the
+/// side.
 class _ProductBar extends StatelessComponent {
   const _ProductBar(this.content, this.site, this.path);
 
@@ -178,40 +180,55 @@ class _ProductBar extends StatelessComponent {
   final ProductSite site;
   final String? path;
 
+  static const _link =
+      'text-muted-foreground transition-colors hover:text-foreground '
+      'aria-[current]:text-foreground';
+
   @override
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
-    return div(classes: 'border-b', [
-      nav(
-        classes:
-            '$_wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-3 text-sm',
-        attributes: {'aria-label': words.menu},
-        [
-          a(href: '${content.base}/${site.path}/', classes: 'font-bold', [
-            _t(site.product.title),
-          ]),
-          for (final (label, page) in [
-            (words.download, site.download),
-            (words.docs, site.docs),
-            (words.changelog, site.changelog),
-            (words.demo, site.demo),
-          ])
+    return nav(
+      classes: 'overflow-x-auto border-b',
+      attributes: {'aria-label': words.menu, 'data-test': 'product-menu'},
+      [
+        div(
+          classes:
+              '$_wrap flex h-14 min-w-max items-center gap-5 text-sm '
+              'font-medium whitespace-nowrap sm:gap-8',
+          [
             a(
-              href: '${content.base}/${page.path}/',
-              classes: path!.startsWith(page.path)
-                  ? 'font-medium'
-                  : 'font-medium text-muted-foreground hover:text-foreground',
-              [_t(label)],
+              href: '${content.base}/${site.path}/',
+              classes: 'mr-auto flex items-center gap-2 text-base font-bold',
+              // Each page of the product is below this one, so only the
+              // page itself has the mark.
+              attributes: {if (path == site.path) 'aria-current': 'page'},
+              [
+                img(src: '/${site.product.icon}', alt: '', classes: 'size-7'),
+                _t(site.product.title),
+              ],
             ),
-          a(
-            href: site.product.url,
-            classes: 'font-medium text-muted-foreground hover:text-foreground',
-            attributes: const {'rel': 'noopener'},
-            [_t('GitHub')],
-          ),
-        ],
-      ),
-    ]);
+            for (final (label, page) in [
+              (words.download, site.download),
+              (words.demo, site.demo),
+              (words.docs, site.docs),
+              (words.changelog, site.changelog),
+            ])
+              a(
+                href: '${content.base}/${page.path}/',
+                classes: _link,
+                attributes: _current(path, page.path),
+                [_t(label)],
+              ),
+            a(
+              href: site.product.url,
+              classes: _link,
+              attributes: const {'rel': 'noopener'},
+              [_t('GitHub')],
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -228,7 +245,7 @@ class _ProductClosing extends StatelessComponent {
     final words = _Words.of(content.locale).product;
     final base = content.base;
     return section(classes: 'border-t bg-muted/50', [
-      div(classes: '$_wrap py-20 text-center', [
+      div(classes: '$_wrap py-28 text-center sm:py-40', [
         h2(classes: _sectionTitle, [_t(site.closing)]),
         p(classes: 'mt-8 flex flex-wrap justify-center gap-3', [
           LinkButton(
@@ -275,33 +292,6 @@ class _ProductClosing extends StatelessComponent {
   }
 }
 
-/// A picture of the UI, in the colors of the page.
-class _Screen extends StatelessComponent {
-  const _Screen(this.picture);
-
-  final Picture picture;
-
-  static const _frame = 'w-full rounded-xl border shadow-md';
-
-  @override
-  Component build(BuildContext context) => Component.fragment([
-    // The browser does not load a picture that is hidden and lazy.
-    img(
-      src: '/${picture.light}',
-      alt: picture.alt,
-      loading: MediaLoading.lazy,
-      classes: picture.dark == null ? _frame : '$_frame dark:hidden',
-    ),
-    if (picture.dark case final dark?)
-      img(
-        src: '/$dark',
-        alt: picture.alt,
-        loading: MediaLoading.lazy,
-        classes: '$_frame hidden dark:block',
-      ),
-  ]);
-}
-
 class _ProductHero extends StatelessComponent {
   const _ProductHero(this.content, this.site, {required this.demo});
 
@@ -312,15 +302,15 @@ class _ProductHero extends StatelessComponent {
   @override
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
-    return section(classes: '$_wrap pt-20', [
-      div(classes: 'mx-auto max-w-3xl text-center', [
+    return _Stage(classes: 'pt-20 pb-10 sm:pt-32', [
+      div(classes: '$_wrap rise text-center', [
         h1(
           classes:
-              'text-5xl leading-[1.02] font-extrabold tracking-tighter '
-              'text-balance sm:text-7xl',
+              'mx-auto max-w-5xl text-6xl leading-[.98] font-extrabold '
+              'tracking-[-0.035em] [word-spacing:0.06em] text-balance sm:text-8xl',
           [_t(site.headline)],
         ),
-        div(classes: 'mt-6 text-lg text-muted-foreground sm:text-xl', [
+        div(classes: 'mx-auto mt-8 max-w-2xl text-lg sm:text-xl', [
           RawText(site.home.html),
         ]),
         p(classes: 'mt-10 flex flex-wrap justify-center gap-3', [
@@ -337,17 +327,23 @@ class _ProductHero extends StatelessComponent {
           ),
         ]),
       ]),
-      div(classes: 'mx-auto mt-16 max-w-5xl', [
-        _Screen(site.picture),
-        p(classes: 'mt-3 text-center text-sm text-muted-foreground', [
-          _t(site.caption),
-        ]),
+      div(classes: 'rise rise-late mx-auto mt-16 max-w-6xl px-6 sm:mt-24', [
+        _Devices(site),
+        // The hills change their colors with the size of the page, so the
+        // text has its own ground.
+        p(
+          classes:
+              'mx-auto mt-10 w-fit rounded-2xl bg-background/85 px-5 py-2 '
+              'text-center text-sm font-medium',
+          [_t(site.caption)],
+        ),
       ]),
     ]);
   }
 }
 
-/// The features: a headline with its text, next to a picture or code.
+/// The features: each one has the full width of the page, half text and half
+/// picture or code. The picture changes its side from one to the next.
 class _Features extends StatelessComponent {
   const _Features(this.site, this.words, {required this.draft});
 
@@ -358,36 +354,64 @@ class _Features extends StatelessComponent {
   final bool draft;
 
   @override
-  Component build(BuildContext context) =>
-      div(classes: '$_wrap grid gap-20 py-24', [
-        for (final feature in site.features)
-          section(classes: 'grid items-center gap-10 lg:grid-cols-2', [
-            div([
+  Component build(BuildContext context) => Component.fragment([
+    for (final (index, feature) in site.features.indexed)
+      section(classes: 'grid lg:min-h-[44rem] lg:grid-cols-2', [
+        div(
+          classes:
+              'flex items-center px-6 py-20 sm:px-12 lg:px-16 lg:py-28 '
+              'xl:px-24',
+          [
+            div(classes: 'max-w-xl', [
               h2(classes: _sectionTitle, [_t(feature.title)]),
-              div(classes: 'prose mt-4 text-lg text-muted-foreground', [
+              div(classes: 'prose mt-6 text-xl text-muted-foreground', [
                 RawText(feature.html),
               ]),
               if (feature.wanted case final wanted? when draft)
                 p(
                   classes:
-                      'mt-4 rounded-lg border border-dashed px-4 py-3 text-sm',
+                      'mt-6 rounded-lg border border-dashed px-4 py-3 text-sm',
                   attributes: const {'data-test': 'picture-missing'},
                   [_t('${words.pictureToCome} $wanted')],
                 ),
             ]),
-            if (feature.picture case final picture?)
-              div([_Screen(picture)])
-            else if (feature.code case final text?)
-              pre(
-                classes:
-                    'overflow-x-auto rounded-xl bg-ink p-6 font-mono text-sm '
-                    'leading-7 text-white',
-                [
-                  code([_t(text)]),
-                ],
-              ),
+          ],
+        ),
+        _media(feature, left: index.isOdd),
+      ]),
+  ]);
+
+  Component _media(Feature feature, {required bool left}) {
+    final side = left ? 'lg:order-first' : '';
+    if (feature.picture case final picture?) {
+      // On a wide page the window goes past the right edge of its half, so
+      // its text is large enough to read and its left side stays in view.
+      return _Stage(
+        classes: 'flex items-center px-6 py-16 sm:p-14 lg:pr-0 $side',
+        [
+          div(classes: 'w-full shrink-0 lg:w-[56rem]', [
+            _Window(_Screen(picture)),
           ]),
-      ]);
+        ],
+      );
+    }
+    return div(
+      classes: 'night flex min-w-0 items-center px-6 py-20 sm:p-14 $side',
+      [
+        _Window(
+          night: true,
+          pre(
+            classes:
+                'overflow-x-auto px-5 pt-3 pb-8 font-mono text-sm leading-8 '
+                'sm:px-7 sm:text-base',
+            [
+              code([_t(feature.code ?? '')]),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Platforms extends StatelessComponent {

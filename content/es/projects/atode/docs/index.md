@@ -1,5 +1,5 @@
 ---
-title: La guía de Atode
+title: Docs de Atode
 description: Cómo empezar con Atode, guardar enlaces, leerlos y conservar tus datos.
 ---
 Páginas cortas para las personas que usan Atode. Para trabajar en el código,
