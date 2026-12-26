@@ -1,6 +1,8 @@
 ---
 title: App web
 order: 2
+group: Navegador
+icon: browser
 status: available
 requirement: un navegador y una cuenta
 links:

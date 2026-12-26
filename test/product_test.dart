@@ -241,6 +241,91 @@ void main() {
     expect(page, contains('href="/$root/docs/self-host/"'));
   });
 
+  test('ATODE-AC5: each page of the guide has the groups at the side, and '
+      'its own headings', () {
+    for (final (site, base) in [(pages, ''), (spanish, '/es')]) {
+      for (final path in ['', for (final g in atode.guides) '/${g.slug}']) {
+        final page = site['$root/docs$path']!;
+        final side = RegExp(
+          '<nav[^>]*data-test="guide-menu".*?</nav>',
+          dotAll: true,
+        ).firstMatch(page)![0]!;
+        for (final guide in atode.guides) {
+          expect(side, contains('href="$base/$root/docs/${guide.slug}/"'));
+        }
+        expect('aria-current="page"'.allMatches(side), hasLength(1));
+        final headings = [
+          for (final match in RegExp('<h2 id="([^"]+)"').allMatches(page))
+            match[1]!,
+        ];
+        expect(
+          [
+            for (final match in RegExp(
+              'href="[^"#]*#([^"]+)"',
+            ).allMatches(side))
+              match[1]!,
+          ],
+          headings,
+          reason: path,
+        );
+      }
+    }
+    expect(
+      pages['$root/docs/your-data'],
+      contains('href="/$root/docs/your-data/#make-a-backup"'),
+    );
+  });
+
+  test('ATODE-AC16: the platforms are panels in full rows', () {
+    for (final (site, content) in [
+      (pages, real),
+      (spanish, real.translations.single),
+    ]) {
+      final page = site['$root/download']!;
+      final groups = <String, int>{};
+      for (final platform in content.sites.single.platforms) {
+        groups[platform.group] = (groups[platform.group] ?? 0) + 1;
+      }
+      final rows = RegExp(
+        r'<section[^>]*data-test="platforms".*?</section>',
+        dotAll: true,
+      ).allMatches(page).map((match) => match[0]!).toList();
+      expect(rows, hasLength(groups.length));
+      for (final (index, MapEntry(key: group, value: count))
+          in groups.entries.indexed) {
+        expect(count, inInclusiveRange(2, 3), reason: group);
+        expect(rows[index], contains(group));
+        expect(rows[index], contains('data-columns="$count"'));
+        final panels = RegExp(
+          '<li.*?</li>',
+          dotAll: true,
+        ).allMatches(rows[index]).map((match) => match[0]!).toList();
+        expect(panels, hasLength(count));
+        for (final panel in panels) {
+          expect(panel, contains('<svg'));
+          expect(panel, contains('data-slot="badge"'));
+        }
+      }
+    }
+    String panel(String slug) => RegExp(
+      '<li[^>]*id="$slug".*?</li>',
+      dotAll: true,
+    ).firstMatch(pages['$root/download']!)![0]!;
+    for (final slug in ['ios', 'windows']) {
+      expect(panel(slug), contains('No version yet'));
+      expect(panel(slug), isNot(contains('https://')));
+    }
+    expect(panel('macos'), isNot(contains('No version yet')));
+  });
+
+  test('ATODE-AC17: the download page and the guide end with the links', () {
+    for (final path in ['download', 'docs', 'docs/start']) {
+      expect(pages['$root/$path'], isNot(contains(atode.closing)));
+    }
+    expect(pages[root], contains(atode.closing));
+    expect(pages['$root/changelog'], contains(atode.closing));
+  });
+
   test('ATODE-AC5: a code block keeps its lines as the file has them', () {
     final block = RegExp(r'<pre>\s*<code[^>]*>(mkdir[^<]*)</code>')
         .firstMatch(pages['$root/docs/self-host']!)![1]!;
@@ -412,7 +497,7 @@ void main() {
     test('ATODE-AC4: an unknown status', () {
       write(
         '_platforms/chrome.md',
-        '---\ntitle: Chrome\nstatus: great\nrequirement: Chrome\n---\n',
+        '---\ntitle: Chrome\nstatus: great\ngroup: Browser\nicon: puzzle\nrequirement: Chrome\n---\n',
       );
       expectError(
         'content/$root/_platforms/chrome.md: `status` must be available, beta, soon, or planned.',
@@ -420,9 +505,29 @@ void main() {
     });
 
     test('ATODE-AC4: a platform that exists, with no requirement', () {
-      write('_platforms/chrome.md', '---\ntitle: Chrome\nstatus: beta\n---\n');
+      write(
+        '_platforms/chrome.md',
+        '---\ntitle: Chrome\nstatus: beta\ngroup: Browser\nicon: puzzle\n---\n',
+      );
       expectError(
         'content/$root/_platforms/chrome.md: the metadata `requirement` is missing.',
+      );
+    });
+
+    test('ATODE-AC16: a platform with no group, or an unknown icon', () {
+      write(
+        '_platforms/chrome.md',
+        '---\ntitle: Chrome\nstatus: soon\nicon: puzzle\n---\n',
+      );
+      expectError(
+        'content/$root/_platforms/chrome.md: the metadata `group` is missing.',
+      );
+      write(
+        '_platforms/chrome.md',
+        '---\ntitle: Chrome\nstatus: soon\ngroup: Browser\nicon: logo\n---\n',
+      );
+      expectError(
+        'content/$root/_platforms/chrome.md: `icon` must be one of: puzzle, browser, laptop, desktop, phone, terminal, keyboard, server.',
       );
     });
 

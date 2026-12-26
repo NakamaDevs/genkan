@@ -1,6 +1,8 @@
 ---
 title: Tu propio servidor
 order: 10
+group: Terminal y servidor
+icon: server
 status: beta
 requirement: Docker con Compose 2.23.1 o posterior, en un host amd64
 links:

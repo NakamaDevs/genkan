@@ -1,6 +1,8 @@
 ---
 title: Extensión de Chrome
 order: 1
+group: Navegador
+icon: puzzle
 status: available
 requirement: Google Chrome
 links:

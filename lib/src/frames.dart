@@ -2,28 +2,40 @@ part of 'site.dart';
 
 /// A part of a page on the evening hills, our own drawing in `web/art/`.
 class _Stage extends StatelessComponent {
-  const _Stage(this.children, {this.classes = ''});
+  const _Stage(
+    this.children, {
+    this.classes = '',
+    this.position = '',
+    this.attributes,
+  });
 
   final List<Component> children;
   final String classes;
 
+  /// The classes that select the part of the drawing in a tall panel.
+  final String position;
+  final Map<String, String>? attributes;
+
   static const _hills = 'absolute inset-0 -z-10 size-full object-cover';
 
   @override
-  Component build(BuildContext context) =>
-      div(classes: 'relative isolate overflow-hidden $classes', [
-        for (final (file, classes) in [
-          ('dusk-light', '$_hills dark:hidden'),
-          ('dusk-dark', '$_hills hidden dark:block'),
-        ])
-          img(
-            src: '/art/$file.svg',
-            alt: '',
-            loading: MediaLoading.lazy,
-            classes: classes,
-          ),
-        ...children,
-      ]);
+  Component build(BuildContext context) => div(
+    classes: 'relative isolate overflow-hidden $classes',
+    attributes: attributes,
+    [
+      for (final (file, classes) in [
+        ('dusk-light', '$_hills $position dark:hidden'),
+        ('dusk-dark', '$_hills $position hidden dark:block'),
+      ])
+        img(
+          src: '/art/$file.svg',
+          alt: '',
+          loading: MediaLoading.lazy,
+          classes: classes,
+        ),
+      ...children,
+    ],
+  );
 }
 
 /// A picture of the UI, in the colors of the page. [ratio] keeps its place

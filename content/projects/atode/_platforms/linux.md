@@ -1,6 +1,8 @@
 ---
 title: Linux
 order: 4
+group: Computer
+icon: desktop
 status: beta
 requirement: Linux x64, GTK 3, and a keyring such as GNOME Keyring or KWallet
 links:

@@ -136,6 +136,28 @@ void main() {
     expect(visionDraft, contains('A short bio comes here.'));
   });
 
+  test('SITE-AC43: the vision page has one column next to a tall picture', () {
+    for (final page in [visionDraft, visionReal]) {
+      final body = page.substring(page.indexOf('<main'));
+      final column = body.indexOf('data-test="vision-text"');
+      final team = body.indexOf('id="team"');
+      final art = body.indexOf('data-test="vision-art"');
+      expect(column, greaterThan(0));
+      expect(team, greaterThan(column));
+      expect(art, greaterThan(team));
+      expect(body.substring(art), contains('/art/dusk-dark.svg'));
+      // The renderer changes only the line breaks.
+      String flat(String html) => html
+          .replaceAll(RegExp('<[^>]*>'), ' ')
+          .replaceAll(RegExp(r'\s+'), ' ');
+      expect(
+        flat(body.substring(column, team)),
+        contains(flat(real.vision.html).trim()),
+      );
+    }
+    expect(real.openItems, contains('content/vision.md has `draft: true`.'));
+  });
+
   test('SITE-AC20: the stylesheet and the icon have absolute addresses', () {
     for (final page in [
       draft,

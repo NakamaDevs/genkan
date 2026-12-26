@@ -24,7 +24,7 @@ part with links to the repository and to the contributor site.
 | `/projects/atode/` | The product home: the headline, one picture, and the features | `index.md`, `_features/` |
 | `/projects/atode/download/` | Each platform with its status, and its requirement when a version exists | `download.md`, `_platforms/` |
 | `/projects/atode/demo/` | The demo, or a note that it comes soon | `demo.md` |
-| `/projects/atode/docs/` | The user guide: links in groups | `docs/index.md` |
+| `/projects/atode/docs/` | The user guide: links in groups, with the same groups at the side | `docs/index.md` |
 | `/projects/atode/docs/<slug>/` | One guide, with the groups at the side | `docs/<slug>.md` |
 | `/projects/atode/changelog/` | Each release, the newest first | `changelog/index.md` |
 | `/projects/atode/changelog/<platform>/` | The releases of one platform | `changelog/<date>-<platform>-<version>.md` |
@@ -51,6 +51,8 @@ product with only `projects/<slug>.md` has one simple page.
   release page shows nothing.
 - **Status of a platform.** `available`, `beta`, `soon`, or `planned`. A
   build that needs a manual step to open, or that no store has, is `beta`.
+- **Drawings of the platforms.** They are our own, in the color of the text.
+  They show a kind of device, not the logo of another company.
 - **Changelog.** The entries are short texts for users, in two languages,
   written from the CHANGELOG files. The files of Atode are for developers
   and in English only, so a direct copy does not fit. The page links to
@@ -99,7 +101,7 @@ To add or change the demo: put the three values in the pin, run
 | ATODE-AC2 | The home page has one `h1`, the lead, a Download button, the statement, and the pictures of a computer and a phone in light and dark colors. | `product_test.dart` |
 | ATODE-AC3 | Each feature has a headline and a text. It has a picture, a code block, or an open item that names the missing picture. A release page shows no note for it. | `product_test.dart` |
 | ATODE-AC4 | The download page shows each platform with its status. A platform that has a version shows its requirement. An unknown status, or a missing requirement, stops the build. | `product_test.dart` |
-| ATODE-AC5 | The guide shows its pages in groups with a description for each one. A guide page shows the same groups and marks itself. | `product_test.dart` |
+| ATODE-AC5 | The guide shows its pages in groups with a description for each one. Each page of the guide, the first one included, has the groups at the side and marks itself. A guide page also lists its own headings there, and each link goes to a heading of that page. | `product_test.dart` |
 | ATODE-AC6 | The changelog shows each release with its platform, version, and date, the newest first. Each platform has a page with only its releases. A wrong file name stops the build. | `product_test.dart` |
 | ATODE-AC7 | Each product page has the product menu: the icon with the name, Download, Demo, Docs, Changelog, and the repository, with `aria-current`. The page also links to the contributor site, the product privacy page, and the product terms. | `product_test.dart` |
 | ATODE-AC8 | The privacy page and the terms are drafts, and each one is an open item. The privacy page links to the policy that is in force. | `product_test.dart` |
@@ -110,6 +112,8 @@ To add or change the demo: put the three values in the pin, run
 | ATODE-AC13 | A demo with an HTML or CSS file that names another host stops the build. | `demo_test.dart` |
 | ATODE-AC14 | The release check finds a wrong date, an unknown version, and a missing newer release. | `releases_test.dart` |
 | ATODE-AC15 | The features are panels of three different widths, and each row is full: the first feature has a full row, a feature with code has a third, and another feature with a picture has a half. | `product_test.dart` |
+| ATODE-AC16 | The download page has the platforms in groups. Each group is a row with a label and two or three panels of equal width. Each panel has a drawing, the status, and the requirement, or the text that no version exists. A missing `group` or an unknown `icon` stops the build. | `product_test.dart` |
+| ATODE-AC17 | The download page and the guide end with the links only. They have no second Download button, because the reader is already there. | `product_test.dart` |
 
 SITE-AC10, SITE-AC33, and SITE-AC34 also cover these pages.
 

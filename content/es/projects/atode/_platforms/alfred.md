@@ -1,6 +1,8 @@
 ---
 title: Alfred
 order: 9
+group: Terminal y servidor
+icon: keyboard
 status: beta
 requirement: una Mac con Alfred 5, el Powerpack y la línea de comandos de Atode
 links:

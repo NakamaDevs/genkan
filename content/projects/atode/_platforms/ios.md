@@ -1,7 +1,8 @@
 ---
 title: iPhone
-order: 6
+order: 7
+group: Phone
+icon: phone
 status: soon
 ---
-No version for a phone exists yet. The app runs only in the simulator for
-developers.
+The app runs only in the simulator for developers.

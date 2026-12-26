@@ -568,7 +568,7 @@ SiteContent _load(
     );
     final platforms = items(
       '_platforms',
-      {'title', 'status', 'requirement', 'links'},
+      {'title', 'group', 'icon', 'status', 'requirement', 'links'},
       (doc) {
         final status =
             PlatformStatus.values.asNameMap()[doc.need('status')] ??
@@ -576,6 +576,12 @@ SiteContent _load(
         return ProductPlatform(
           slug: _slug(doc),
           title: doc.need('title'),
+          group: doc.need('group'),
+          icon:
+              PlatformIcon.values.asNameMap()[doc.need('icon')] ??
+              doc.fail(
+                '`icon` must be one of: ${PlatformIcon.values.map((icon) => icon.name).join(', ')}.',
+              ),
           status: status,
           requirement: switch (status) {
             PlatformStatus.available ||

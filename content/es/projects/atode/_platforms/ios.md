@@ -1,7 +1,8 @@
 ---
 title: iPhone
-order: 6
+order: 7
+group: Teléfono
+icon: phone
 status: soon
 ---
-Todavía no hay una versión para teléfonos. La app solo funciona en el
-simulador para desarrolladores.
+La app solo funciona en el simulador para desarrolladores.

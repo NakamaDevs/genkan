@@ -206,6 +206,9 @@
   .prose pre {
     @apply overflow-x-auto rounded-lg bg-muted p-4;
   }
+  .prose li > pre {
+    @apply mt-2 mb-4;
+  }
   .prose pre code {
     @apply bg-transparent p-0;
   }
@@ -217,5 +220,27 @@
   }
   .prose hr {
     @apply my-8;
+  }
+  /* The guide: gray text, with the headings, the links, and the code in the
+     strong color. */
+  .quiet {
+    @apply text-muted-foreground;
+  }
+  .quiet :is(h2, h3, a, strong, code) {
+    @apply text-foreground;
+  }
+  /* The vision page: the first paragraph is the statement, and a heading is
+     a quiet label. */
+  .letter {
+    @apply text-lg leading-snug sm:text-xl sm:leading-snug;
+  }
+  .letter > p:first-child {
+    @apply text-2xl leading-[1.2] font-medium tracking-[-0.02em] sm:text-[1.75rem];
+  }
+  .letter h2 {
+    @apply mt-16 text-lg font-normal tracking-normal text-muted-foreground sm:mt-24 sm:text-xl;
+  }
+  .letter h2 + * {
+    @apply mt-3;
   }
 }

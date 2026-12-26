@@ -170,7 +170,7 @@ that it does not know.
 | `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `statement` (a text in a panel of its own), `mark` (optional, a short sign that shows very large behind it), `image`, `image_dark`, `alt`, `phone`, `phone_dark`, `phone_alt` (the same UI on a phone), `caption`, `wanted` | The lead |
 | `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, and `wanted` | The text of the feature |
 | `download.md`, `demo.md`, `privacy.md`, `terms.md`, `docs/index.md`, `changelog/index.md` | As [a page of its own](#a-page-of-its-own) | The text of the page |
-| `_platforms/<name>.md` | `title`, `order`, `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
+| `_platforms/<name>.md` | `title`, `order`, `group` (the label of the row, with two or three platforms), `icon` (`puzzle`, `browser`, `laptop`, `desktop`, `phone`, `terminal`, `keyboard`, or `server`), `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
 | `docs/<slug>.md` | `title`, `description`, `group`, `order` | One guide page |
 | `changelog/<date>-<platform>-<version>.md` | `title`, the name of the platform for a reader | The changes. Start a correction with `**Fix:**`, or `**Corrección:**` in Spanish. |
 

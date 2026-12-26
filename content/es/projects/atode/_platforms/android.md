@@ -1,6 +1,8 @@
 ---
 title: Android
-order: 5
+order: 6
+group: Teléfono
+icon: phone
 status: beta
 requirement: un teléfono que pueda instalar un archivo APK
 links:
