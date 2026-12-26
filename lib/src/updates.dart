@@ -36,6 +36,22 @@ String _spanishDate(DateTime date) {
   return '${date.day} de ${months[date.month - 1]} de ${date.year}';
 }
 
+/// A date, as a reader of the language writes it.
+class _Day extends StatelessComponent {
+  const _Day(this.date, this.words);
+
+  final DateTime date;
+  final _Words words;
+
+  @override
+  Component build(BuildContext context) => Component.element(
+    tag: 'time',
+    classes: 'text-sm text-muted-foreground',
+    attributes: {'datetime': date.toIso8601String().substring(0, 10)},
+    children: [_t(words.date(date))],
+  );
+}
+
 /// The date and the author of an article.
 class _Byline extends StatelessComponent {
   const _Byline(this.update, this.words);
@@ -44,17 +60,10 @@ class _Byline extends StatelessComponent {
   final _Words words;
 
   @override
-  Component build(BuildContext context) =>
-      p(classes: 'text-sm text-muted-foreground', [
-        Component.element(
-          tag: 'time',
-          attributes: {
-            'datetime': update.date.toIso8601String().substring(0, 10),
-          },
-          children: [_t(words.date(update.date))],
-        ),
-        _t(' · ${update.author}'),
-      ]);
+  Component build(BuildContext context) => p(
+    classes: 'text-sm text-muted-foreground',
+    [_Day(update.date, words), _t(' · ${update.author}')],
+  );
 }
 
 /// The page at `/updates/`: each article, the newest first.

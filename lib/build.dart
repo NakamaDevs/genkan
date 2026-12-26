@@ -9,25 +9,20 @@ import 'dart:isolate';
 import 'package:jaspr/server.dart';
 
 import 'src/content.dart';
+import 'src/demo.dart';
+import 'src/errors.dart';
 import 'src/site.dart';
 
 export 'src/content.dart';
+export 'src/demo.dart';
+export 'src/errors.dart';
 export 'src/loader.dart';
+export 'src/releases.dart';
 export 'src/site.dart';
 
 /// The shadcn_jaspr files whose classes the stylesheet must hold: one for
 /// each component that `site.dart` uses.
 const shadcnSources = ['avatar.dart', 'badge.dart', 'button.dart', 'card.dart'];
-
-/// A step of the build failed. The message says which and why.
-class BuildException implements Exception {
-  BuildException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}
 
 bool _initialized = false;
 
@@ -47,6 +42,10 @@ Future<String> renderPage(Component page) async {
 /// stylesheet needs. [assets] is the folder whose files go to the site as
 /// they are (`web/`). [content] comes from `loadContent`.
 ///
+/// [demos] holds the folder with the demo of a product, by the slug of the
+/// product. The files go below `projects/<slug>/demo/app/`, one time for all
+/// languages. A product that is not in it has no demo yet.
+///
 /// A [release] build always builds. Where a part is missing, such as the
 /// photo of a person, the page leaves it out. A build that is not a
 /// release marks every page as a draft and shows a note for each missing
@@ -57,9 +56,11 @@ Future<void> buildSite({
   required Directory out,
   required SiteContent content,
   required bool release,
+  Map<String, Directory> demos = const {},
   String tailwind = 'tailwindcss',
 }) async {
   final draft = !release;
+  demos.values.forEach(checkDemo);
   // Each language has its pages in its own folder: the root, or `es/`.
   // The host serves the nearest `404.html` above an unknown address, so a
   // wrong address below `/es/` gets the Spanish page.
@@ -85,6 +86,17 @@ Future<void> buildSite({
         );
       }
     }
+    for (final product in site.sites) {
+      final pages = productPages(
+        site,
+        product,
+        draft: draft,
+        demo: demos.containsKey(product.slug),
+      );
+      for (final MapEntry(key: path, value: page) in pages.entries) {
+        files['$folder$path/index.html'] = await renderPage(page);
+      }
+    }
     for (final page in site.pages) {
       files['$folder${page.path}/index.html'] = await renderPage(
         TextPage(site, page, draft: draft),
@@ -93,17 +105,24 @@ Future<void> buildSite({
   }
   if (out.existsSync()) out.deleteSync(recursive: true);
   out.createSync(recursive: true);
-  for (final entity in assets.listSync(recursive: true)) {
-    if (entity is! File) continue;
-    final relative = entity.path.substring(assets.path.length + 1);
-    if (files.containsKey(relative)) {
-      throw BuildException(
-        'web/$relative has the same address as a page. Remove the file.',
-      );
+  void copy(Directory from, String prefix) {
+    for (final entity in from.listSync(recursive: true)) {
+      if (entity is! File) continue;
+      final relative = entity.path.substring(from.path.length + 1);
+      if (files.containsKey('$prefix$relative')) {
+        throw BuildException(
+          'web/$relative has the same address as a page. Remove the file.',
+        );
+      }
+      final target = File('${out.path}/$prefix$relative');
+      target.parent.createSync(recursive: true);
+      entity.copySync(target.path);
     }
-    final target = File('${out.path}/$relative');
-    target.parent.createSync(recursive: true);
-    entity.copySync(target.path);
+  }
+
+  copy(assets, '');
+  for (final MapEntry(key: slug, value: demo) in demos.entries) {
+    copy(demo, 'projects/$slug/demo/app/');
   }
   for (final MapEntry(key: name, value: html) in files.entries) {
     final target = File('${out.path}/$name');

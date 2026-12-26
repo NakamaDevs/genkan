@@ -16,6 +16,7 @@
 /// | `updates/index.md` | The list of the articles. The folder is optional. |
 /// | `updates/<date>-<slug>.md` | One article, at `/updates/<slug>/`. |
 /// | `projects/<slug>.md` | The page of the product `_work/<slug>.md`. |
+/// | `projects/<slug>/` | The site of the product `_work/<slug>.md`, when the folder has an `index.md`. |
 /// | Each other `.md` file | A page of its own, at the path of the file. |
 ///
 /// `content/es/` holds the same structure in Spanish. Its pages are below
@@ -47,8 +48,19 @@ class _Doc {
   final Map<String, Object?> meta;
   final String body;
 
-  String get html =>
-      md.markdownToHtml(body, extensionSet: md.ExtensionSet.gitHubWeb).trim();
+  String get html {
+    final html = md
+        .markdownToHtml(body, extensionSet: md.ExtensionSet.gitHubWeb)
+        .trim();
+    // Jaspr indents each new line of the page. In a code block a reader
+    // sees that, so the block has no new line in the file.
+    return html.replaceAllMapped(
+      RegExp('<pre>.*?</pre>', dotAll: true),
+      (match) => match[0]!
+          .replaceFirst('\n</code>', '</code>')
+          .replaceAll('\n', '&#10;'),
+    );
+  }
 
   Never fail(String problem) => throw ContentException('$source: $problem');
 
@@ -121,6 +133,8 @@ class _Doc {
     };
   }
 
+  void also(void Function(_Doc doc) action) => action(this);
+
   /// The file in [assets] that the metadata [key] names, or null.
   String? asset(String key, Directory assets) {
     final value = text(key);
@@ -164,6 +178,37 @@ _Doc _read(File file, String source) {
 /// The file name of [doc] without `.md`.
 String _slug(_Doc doc) => doc.source.split('/').last.replaceFirst('.md', '');
 
+/// The date [day], such as `2026-01-31`, from the file name of [doc].
+DateTime _date(_Doc doc, String day) {
+  final date = DateTime.parse(day);
+  // `DateTime` makes March 3 from February 31.
+  if (!date.toIso8601String().startsWith(day)) {
+    doc.fail('the date $day does not exist.');
+  }
+  return date;
+}
+
+/// The release in [doc]. The file name gives its date, its platform, and
+/// its version.
+Release _release(_Doc doc) {
+  doc.allow({'title', 'draft'});
+  final name = RegExp(
+    r'/changelog/(\d{4}-\d{2}-\d{2})-([a-z]+(?:-[a-z]+)*)-(\d+\.\d+\.\d+)\.md$',
+  ).firstMatch(doc.source);
+  if (name == null) {
+    doc.fail(
+      'the name of a release must be `<date>-<platform>-<version>.md`, such as 2026-01-31-web-1.2.3.md.',
+    );
+  }
+  return Release(
+    platform: name.group(2)!,
+    title: doc.need('title'),
+    version: name.group(3)!,
+    date: _date(doc, name.group(1)!),
+    html: doc.html,
+  );
+}
+
 /// The article in [doc]. The file name gives its date and its address.
 Update _update(_Doc doc) {
   final name = RegExp(r'/updates/(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)\.md$')
@@ -174,11 +219,7 @@ Update _update(_Doc doc) {
     );
   }
   final day = name.group(1)!;
-  final date = DateTime.parse(day);
-  // `DateTime` makes March 3 from February 31.
-  if (!date.toIso8601String().startsWith(day)) {
-    doc.fail('the date $day does not exist.');
-  }
+  final date = _date(doc, day);
   if (doc.need('date') != day) {
     doc.fail('`date` must be $day, the date in the file name.');
   }
@@ -224,6 +265,8 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
         updates: site.updates,
         notFound: site.notFound,
         pages: site.pages,
+        sites: site.sites,
+        wanted: site.wanted,
         drafts: site.drafts,
         locale: site.locale,
         translations: others,
@@ -397,9 +440,9 @@ SiteContent _load(
     sources[path] = doc.source;
   }
 
-  ContentPage page(String path, _Doc doc) {
+  ContentPage page(String path, _Doc doc, {Set<String> keys = const {}}) {
     claim(path, doc);
-    doc.allow({'title', 'description', 'nav', 'order', 'draft'});
+    doc.allow({'title', 'description', 'nav', 'order', 'draft', ...keys});
     note(doc);
     return ContentPage(
       path: path,
@@ -430,6 +473,151 @@ SiteContent _load(
     });
     updates = Updates(page: list, items: items);
   }
+
+  final wanted = <String>[];
+
+  /// The picture in the metadata `image`, `image_dark`, and `alt`.
+  Picture? picture(_Doc doc) {
+    final light = doc.asset('image', assets);
+    if (light == null) return null;
+    return Picture(
+      light: light,
+      dark: doc.asset('image_dark', assets),
+      alt: doc.need('alt'),
+    );
+  }
+
+  /// The metadata `wanted`: a picture that does not exist yet.
+  String? want(_Doc doc) {
+    final text = doc.text('wanted');
+    if (text != null) wanted.add('${doc.source} needs a picture: $text');
+    return text;
+  }
+
+  /// The site of the product [slug], from `projects/<slug>/`.
+  ProductSite productSite(String slug) {
+    final root = 'projects/$slug';
+    final index = take('$root/index.md');
+    final product = productOf(index, slug);
+    final home = page(
+      root,
+      index,
+      keys: {
+        'headline',
+        'closing',
+        'contributors',
+        'image',
+        'image_dark',
+        'alt',
+        'caption',
+        'wanted',
+      },
+    );
+    want(index);
+    ContentPage own(String name) => page(
+      '$root/${name.replaceFirst('/index', '')}',
+      take('$root/$name.md'),
+    );
+    List<T> items<T>(
+      String folder,
+      Set<String> keys,
+      T Function(_Doc doc) item,
+    ) => [
+      for (final doc in takeItems('$root/$folder'))
+        item(
+          doc
+            ..allow({...keys, 'order', 'draft'})
+            ..also(note),
+        ),
+    ];
+
+    final features = items(
+      '_features',
+      {'title', 'image', 'image_dark', 'alt', 'code', 'wanted'},
+      (doc) => Feature(
+        title: doc.need('title'),
+        html: doc.html,
+        picture: picture(doc),
+        code: doc.text('code'),
+        wanted: want(doc),
+      ),
+    );
+    final platforms = items(
+      '_platforms',
+      {'title', 'status', 'requirement', 'links'},
+      (doc) {
+        final status =
+            PlatformStatus.values.asNameMap()[doc.need('status')] ??
+            doc.fail('`status` must be available, beta, soon, or planned.');
+        return ProductPlatform(
+          slug: _slug(doc),
+          title: doc.need('title'),
+          status: status,
+          requirement: switch (status) {
+            PlatformStatus.available ||
+            PlatformStatus.beta => doc.need('requirement'),
+            _ => doc.text('requirement'),
+          },
+          links: doc.links(),
+          html: doc.html,
+        );
+      },
+    );
+    final download = own('download');
+    final demo = own('demo');
+    final docsPage = own('docs/index');
+    final guides = items('docs', {'title', 'description', 'group'}, (doc) {
+      claim('$root/docs/${_slug(doc)}', doc);
+      return Guide(
+        slug: _slug(doc),
+        title: doc.need('title'),
+        description: doc.need('description'),
+        group: doc.need('group'),
+        html: doc.html,
+      );
+    });
+    final changelog = own('changelog/index');
+    final releases = [
+      for (final doc in takeItems('$root/changelog')) _release(doc..also(note)),
+    ];
+    releases.sort((a, b) {
+      final date = b.date.compareTo(a.date);
+      return date != 0 ? date : a.platform.compareTo(b.platform);
+    });
+    final site = ProductSite(
+      product: product,
+      home: home,
+      headline: index.need('headline'),
+      closing: index.need('closing'),
+      contributors:
+          index.address('contributors') ??
+          index.fail('the metadata `contributors` is missing.'),
+      picture: picture(index) ?? index.fail('the metadata `image` is missing.'),
+      caption: index.need('caption'),
+      features: features,
+      download: download,
+      platforms: platforms,
+      demo: demo,
+      docs: docsPage,
+      guides: guides,
+      changelog: changelog,
+      releases: releases,
+      privacy: own('privacy'),
+      terms: own('terms'),
+    );
+    for (final MapEntry(key: name, value: doc) in docs.entries) {
+      if (name.startsWith('$root/')) {
+        doc.fail('the site of a product knows no file with this name.');
+      }
+    }
+    return site;
+  }
+
+  final sites = [
+    for (final name in docs.keys.toList()..sort())
+      if (name.split('/') case ['projects', final slug, 'index.md'])
+        productSite(slug),
+  ];
 
   // Every file that is left is a page of its own.
   final pages = <ContentPage>[];
@@ -464,6 +652,8 @@ SiteContent _load(
     updates: updates,
     notFound: notFound,
     pages: pages,
+    sites: sites,
+    wanted: wanted,
     drafts: drafts..sort(),
     locale: locale,
   );

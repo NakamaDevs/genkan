@@ -53,8 +53,8 @@ Each address has a Spanish page below `/es/`.
 - **Products.** The name of a file in `_work/` is the slug of the product.
   A card links to `/projects/<slug>/` when that page exists. If not, it
   links to the repository. The privacy page and the terms of a product go
-  below the path of the product. NAK-1479 replaces the short page of Atode
-  with a product site.
+  below the path of the product. Atode has a product site:
+  [atode-site-v1.md](atode-site-v1.md) (NAK-1479).
 - **Team.** The large tiles are on `/vision/#team`. The home page shows a
   small part with the names and a link. That part keeps the address
   `/#team`, so an old link still works.
@@ -152,7 +152,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC7 | A release build with open items builds. Its pages have no draft banner and no note for a missing part: no role, no bio, and no contact button. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart`, `render_test.dart` |
 | SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
-| SITE-AC10 | The pages hold no iframe and no script text. They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. | `render_test.dart` |
+| SITE-AC10 | The pages hold no iframe and no script text. They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. The files of a pinned demo, below `/projects/<slug>/demo/app/`, are the one exception: they can load other scripts, from the same host only. | `render_test.dart`, `product_test.dart`, `demo_test.dart` |
 | SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
 | SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, `community.jpg`, and `hero.svg`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |

@@ -35,12 +35,13 @@ needs quotation marks.
 | `_community/index.md` | The community part of the vision page. The file is optional. | `/vision/#community` |
 | `updates/index.md` | The list of the articles | `/updates/` |
 | `updates/<date>-<slug>.md` | One article | `/updates/<slug>/` |
-| `projects/<slug>.md` | The page of the product `_work/<slug>.md` | `/projects/<slug>/` |
+| `projects/<slug>.md` | One page for the product `_work/<slug>.md` | `/projects/<slug>/` |
+| `projects/<slug>/` | A site for the product, when the folder has an `index.md` | `/projects/<slug>/` and below |
 | `about.md` or `about/index.md` | A page of its own | `/about/` |
 | `legal/privacy.md` | A page of its own, in a folder | `/legal/privacy/` |
 
 A folder name that starts with `_` is a part of a page. The site knows
-only the six parts above. A page path can hold `a` to `z`, `0` to `9`, and
+only the six parts above, and the two parts of [a product site](#a-product-site). A page path can hold `a` to `z`, `0` to `9`, and
 `-`.
 
 ## Languages
@@ -154,6 +155,30 @@ before it. `updates/index.md` has the metadata of
 The text below the metadata shows under the heading. Remove the file to
 remove the part.
 
+### A product site
+
+The folder `projects/<slug>/` holds these files. All of them are necessary,
+except the files in the folders with many files. The build stops for a file
+that it does not know.
+
+| File | Keys | Text |
+|---|---|---|
+| `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `image`, `image_dark`, `alt`, `caption`, `wanted` | The lead |
+| `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, and `wanted` | The text of the feature |
+| `download.md`, `demo.md`, `privacy.md`, `terms.md`, `docs/index.md`, `changelog/index.md` | As [a page of its own](#a-page-of-its-own) | The text of the page |
+| `_platforms/<name>.md` | `title`, `order`, `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
+| `docs/<slug>.md` | `title`, `description`, `group`, `order` | One guide page |
+| `changelog/<date>-<platform>-<version>.md` | `title`, the name of the platform for a reader | The changes. Start a correction with `**Fix:**`, or `**Corrección:**` in Spanish. |
+
+`wanted` names a picture that does not exist yet. The build lists it as an
+open item. `image_dark` shows with the dark colors.
+
+A link in the text needs the full path, such as
+`/projects/atode/download/`, or `/es/projects/atode/download/` in Spanish.
+
+After a release of Atode, add its changelog entry in the two languages. Then
+run `mise run atode:releases -- <folder of an Atode checkout>`.
+
 ### A page of its own
 
 `vision.md` has the same metadata.
@@ -174,6 +199,8 @@ when the text is final.
 asks search engines not to list it. The command prints each open item:
 
 - each file with `draft: true`;
+- each picture that a product site names in `wanted`;
+- a product site with an empty demo pin in `pins/`;
 - a person with no `role`, no `photo`, or no bio;
 - the contact part with no `address`;
 - the community part with no `address`.

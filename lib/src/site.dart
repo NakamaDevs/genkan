@@ -4,6 +4,7 @@ import 'package:shadcn_jaspr/shadcn_jaspr.dart';
 
 import 'content.dart';
 
+part 'product.dart';
 part 'updates.dart';
 part 'vision.dart';
 
@@ -39,6 +40,7 @@ class _Words {
     required this.previousArticle,
     required this.allArticles,
     required this.date,
+    required this.product,
     required this.goHome,
     required this.draft,
     required this.roleToCome,
@@ -62,6 +64,7 @@ class _Words {
 
   /// A date as a reader of the language writes it.
   final String Function(DateTime date) date;
+  final _ProductWords product;
   final String goHome;
   final String draft;
   final String roleToCome;
@@ -83,6 +86,7 @@ class _Words {
       previousArticle: 'Previous article',
       allArticles: 'All articles',
       date: _englishDate,
+      product: _ProductWords.english,
       goHome: 'Go to the home page',
       draft:
           'Draft. Some texts and photos are placeholders. Not for publication.',
@@ -104,6 +108,7 @@ class _Words {
       previousArticle: 'Artículo anterior',
       allArticles: 'Todos los artículos',
       date: _spanishDate,
+      product: _ProductWords.spanish,
       goHome: 'Ir a la página de inicio',
       draft: 'Borrador. Algunos textos y fotos son provisionales. No publicar.',
       roleToCome: 'Rol pendiente',
@@ -141,6 +146,7 @@ class _Shell extends StatelessComponent {
     required this.children,
     required this.path,
     this.index = true,
+    this.product,
   });
 
   final SiteContent content;
@@ -148,6 +154,10 @@ class _Shell extends StatelessComponent {
   final String title;
   final String? description;
   final bool draft;
+
+  /// The product that the page belongs to. The page then has the menu and
+  /// the closing part of the product.
+  final ProductSite? product;
 
   /// False for a page that search engines must not list.
   final bool index;
@@ -201,7 +211,9 @@ class _Shell extends StatelessComponent {
     body: div(classes: 'flex min-h-screen flex-col', [
       if (draft) _DraftBanner(_Words.of(content.locale)),
       _TopBar(content, path),
+      if (product case final site?) _ProductBar(content, site, path),
       main_(classes: 'flex-1', children),
+      if (product case final site?) _ProductClosing(content, site),
       _Foot(content.home.links),
     ]),
   );
