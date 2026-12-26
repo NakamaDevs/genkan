@@ -1,8 +1,10 @@
 # Genkan
 
 Genkan (玄関, the entrance of a house) is the NakamaDevs company website for `nakamadevs.com` and `www.nakamadevs.com`. The home
-page has a hero, the services, the products and open source projects, the
-team, and a contact section. Each other Markdown file is a page of its own.
+page has a hero, a product announcement, the beliefs, the projects, a link to
+the team, and a contact section. A product can have its own page below
+`/projects/`. The team is on `/vision/`, and the articles are on `/updates/`.
+Each other Markdown file is a page of its own.
 
 **Status: public site, first version.** Some parts of the content are
 missing, and the page leaves them out. See [the spec](docs/specs/site-v1.md)
@@ -49,10 +51,14 @@ content/
   404.md              the page for an address that does not exist
   _services/          a part of the home page; one file for each card
   _work/              the products and open source projects
-  _team/              the people; one file for each person
+  _team/              the people; one file for each person (on /vision/)
+  _announcement/      the product that the home page announces (optional)
   _contact/index.md   the contact part
   _community/index.md the community part (optional)
-  about.md            (example) a page of its own, at /about/
+  vision.md           the plan; its page also shows the team
+  projects/atode.md   the page of a product, at /projects/atode/
+  updates/            the articles; one file for each, <date>-<slug>.md
+  privacy.md          a page of its own, at /privacy/
 web/                  files that go to the site as they are: photos, the icon
 ```
 

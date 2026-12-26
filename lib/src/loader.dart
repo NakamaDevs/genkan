@@ -7,9 +7,15 @@
 /// |---|---|
 /// | `index.md` | The home page: titles, headline, and lead text. |
 /// | `404.md` | The page for an address that does not exist. |
-/// | `_services/`, `_work/`, `_team/` | A part of the home page. `index.md` is its title and menu label. Each other file is one card. |
+/// | `vision.md` | The page with the plan, the team, and the community part. |
+/// | `_services/`, `_work/` | A part of the home page. `index.md` is its title and menu label. Each other file is one card. |
+/// | `_team/` | The team, on the vision page. The files are as above. |
 /// | `_contact/index.md` | The contact part of the home page. |
-/// | `_community/index.md` | The community part of the home page. The file is optional. |
+/// | `_announcement/index.md` | The product announcement of the home page. The file is optional. |
+/// | `_community/index.md` | The community part of the vision page. The file is optional. |
+/// | `updates/index.md` | The list of the articles. The folder is optional. |
+/// | `updates/<date>-<slug>.md` | One article, at `/updates/<slug>/`. |
+/// | `projects/<slug>.md` | The page of the product `_work/<slug>.md`. |
 /// | Each other `.md` file | A page of its own, at the path of the file. |
 ///
 /// `content/es/` holds the same structure in Spanish. Its pages are below
@@ -94,16 +100,23 @@ class _Doc {
   }
 
   /// The `links` metadata: `Label: address` lines, in the order of the
-  /// file. Each address must start with `https://`.
-  Map<String, String> get links {
+  /// file. Each address must start with `https://`, or with [own] be the
+  /// path of a page of the site.
+  Map<String, String> links({bool own = false}) {
     final value = meta['links'];
     if (value == null) return const {};
     if (value is! YamlMap) fail('`links` must be `Label: address` lines.');
     return {
       for (final entry in value.entries)
         '${entry.key}': switch (entry.value) {
-          final String address when address.startsWith('https://') => address,
-          _ => fail('the link `${entry.key}` must start with https://.'),
+          final String address
+              when address.startsWith('https://') ||
+                  (own && _ownPath.hasMatch(address)) =>
+            address,
+          _ => fail(
+            'the link `${entry.key}` must start with https://'
+            '${own ? ', or be the path of a page, such as /privacy/' : ''}.',
+          ),
         },
     };
   }
@@ -118,6 +131,8 @@ class _Doc {
     return value;
   }
 }
+
+final _ownPath = RegExp(r'^/([a-z0-9-]+/)+$');
 
 _Doc _read(File file, String source) {
   final text = file.readAsStringSync().replaceAll('\r\n', '\n');
@@ -146,6 +161,37 @@ _Doc _read(File file, String source) {
   }, (match.group(2) ?? '').trim());
 }
 
+/// The file name of [doc] without `.md`.
+String _slug(_Doc doc) => doc.source.split('/').last.replaceFirst('.md', '');
+
+/// The article in [doc]. The file name gives its date and its address.
+Update _update(_Doc doc) {
+  final name = RegExp(r'/updates/(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)\.md$')
+      .firstMatch(doc.source);
+  if (name == null) {
+    doc.fail(
+      'the name of an article must be `<date>-<slug>.md`, such as 2026-01-31-a-title.md.',
+    );
+  }
+  final day = name.group(1)!;
+  final date = DateTime.parse(day);
+  // `DateTime` makes March 3 from February 31.
+  if (!date.toIso8601String().startsWith(day)) {
+    doc.fail('the date $day does not exist.');
+  }
+  if (doc.need('date') != day) {
+    doc.fail('`date` must be $day, the date in the file name.');
+  }
+  return Update(
+    slug: name.group(2)!,
+    title: doc.need('title'),
+    author: doc.need('author'),
+    date: date,
+    description: doc.text('description'),
+    html: doc.html,
+  );
+}
+
 int _byOrder(_Doc a, _Doc b) {
   final order = a.order.compareTo(b.order);
   return order != 0 ? order : a.source.compareTo(b.source);
@@ -163,8 +209,7 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
         _load(folder, assets: assets, locale: locale),
   ];
   final locales = {
-    for (final site in [main, ...translations])
-      site.locale: {for (final page in site.pages) page.path},
+    for (final site in [main, ...translations]) site.locale: site.paths,
   };
   SiteContent complete(SiteContent site, List<SiteContent> others) =>
       SiteContent(
@@ -173,7 +218,10 @@ SiteContent loadContent(Directory content, {required Directory assets}) {
         work: site.work,
         team: site.team,
         contact: site.contact,
+        vision: site.vision,
+        announcement: site.announcement,
         community: site.community,
+        updates: site.updates,
         notFound: site.notFound,
         pages: site.pages,
         drafts: site.drafts,
@@ -239,7 +287,7 @@ SiteContent _load(
     description: homeDoc.need('description'),
     headline: homeDoc.need('headline'),
     leadHtml: homeDoc.html,
-    links: homeDoc.links,
+    links: homeDoc.links(own: true),
   );
 
   Section<T> section<T>(
@@ -268,6 +316,7 @@ SiteContent _load(
     '_work',
     {'title', 'kind', 'url'},
     (doc) => Product(
+      slug: _slug(doc),
       title: doc.need('title'),
       kind: doc.need('kind'),
       url: doc.address('url') ?? doc.fail('the metadata `url` is missing.'),
@@ -282,7 +331,7 @@ SiteContent _load(
       name: doc.need('name'),
       role: doc.text('role'),
       photo: doc.asset('photo', assets),
-      links: doc.links,
+      links: doc.links(),
       bioHtml: doc.html,
     ),
   );
@@ -297,6 +346,23 @@ SiteContent _load(
     address: contactDoc.address('address', mail: true),
     html: contactDoc.html,
   );
+
+  final products = {for (final product in work.items) product.slug: product};
+  Product productOf(_Doc doc, String slug) =>
+      products[slug] ?? doc.fail('the product `$slug` has no file in _work/.');
+
+  Announcement? announcement;
+  if (docs.remove('_announcement/index.md') case final doc?) {
+    doc.allow({'label', 'title', 'product', 'button', 'draft'});
+    note(doc);
+    announcement = Announcement(
+      label: doc.need('label'),
+      title: doc.need('title'),
+      product: productOf(doc, doc.need('product')),
+      button: doc.need('button'),
+      html: doc.html,
+    );
+  }
 
   Community? community;
   if (docs.remove('_community/index.md') case final doc?) {
@@ -321,9 +387,52 @@ SiteContent _load(
     html: notFoundDoc.html,
   );
 
+  final sources = <String, String>{};
+
+  /// Keeps [path] for [doc]. Two files cannot make the same page.
+  void claim(String path, _Doc doc) {
+    if (sources[path] case final other?) {
+      doc.fail('this file and $other make the same page, /$path/.');
+    }
+    sources[path] = doc.source;
+  }
+
+  ContentPage page(String path, _Doc doc) {
+    claim(path, doc);
+    doc.allow({'title', 'description', 'nav', 'order', 'draft'});
+    note(doc);
+    return ContentPage(
+      path: path,
+      title: doc.need('title'),
+      description: doc.text('description'),
+      nav: doc.text('nav'),
+      order: doc.order,
+      html: doc.html,
+    );
+  }
+
+  final vision = page('vision', take('vision.md'));
+
+  Updates? updates;
+  if (docs.keys.any((name) => name.startsWith('updates/'))) {
+    final list = page('updates', take('updates/index.md'));
+    final items = <Update>[];
+    for (final doc in takeItems('updates')) {
+      doc.allow({'title', 'description', 'author', 'date', 'draft'});
+      note(doc);
+      final update = _update(doc);
+      claim(update.path, doc);
+      items.add(update);
+    }
+    items.sort((a, b) {
+      final date = b.date.compareTo(a.date);
+      return date != 0 ? date : a.slug.compareTo(b.slug);
+    });
+    updates = Updates(page: list, items: items);
+  }
+
   // Every file that is left is a page of its own.
   final pages = <ContentPage>[];
-  final sources = <String, String>{};
   for (final doc in docs.values.toList()..sort(_byOrder)) {
     final relative = doc.source.substring(prefix.length);
     if (relative.split('/').any((part) => part.startsWith('_'))) {
@@ -337,34 +446,34 @@ SiteContent _load(
     if (!RegExp(r'^[a-z0-9-]+(/[a-z0-9-]+)*$').hasMatch(path)) {
       doc.fail('a page path can hold only a to z, 0 to 9, and `-`.');
     }
-    if (sources[path] case final other?) {
-      doc.fail('this file and $other make the same page, /$path/.');
+    if (path.split('/') case ['projects', final slug, ...]) {
+      productOf(doc, slug);
     }
-    sources[path] = doc.source;
-    doc.allow({'title', 'description', 'nav', 'order', 'draft'});
-    note(doc);
-    pages.add(
-      ContentPage(
-        path: path,
-        title: doc.need('title'),
-        description: doc.text('description'),
-        nav: doc.text('nav'),
-        order: doc.order,
-        html: doc.html,
-      ),
-    );
+    pages.add(page(path, doc));
   }
 
-  return SiteContent(
+  final site = SiteContent(
     home: home,
     services: services,
     work: work,
     team: team,
     contact: contact,
+    vision: vision,
+    announcement: announcement,
     community: community,
+    updates: updates,
     notFound: notFound,
     pages: pages,
     drafts: drafts..sort(),
     locale: locale,
   );
+  final own = {for (final path in site.paths) '${site.base}/$path/'};
+  for (final MapEntry(key: label, value: address) in home.links.entries) {
+    if (address.startsWith('/') && !own.contains(address)) {
+      homeDoc.fail(
+        'the link `$label` goes to $address, which is not a page of this language.',
+      );
+    }
+  }
+  return site;
 }

@@ -49,7 +49,7 @@ void main() {
       test('the footer links to the privacy page', () {
         expect(
           content.home.links.values,
-          contains('https://nakamadevs.com/${prefix(content)}privacy/'),
+          contains('/${prefix(content)}privacy/'),
         );
       });
     });

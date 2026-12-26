@@ -20,8 +20,9 @@ class Home {
   final String headline;
   final String leadHtml;
 
-  /// The links of the footer, label to `https://` address, in the order of
-  /// the file.
+  /// The links of the footer, label to address, in the order of the file.
+  /// An address starts with `https://`, or is the path of a page, such as
+  /// `/privacy/`.
   final Map<String, String> links;
 }
 
@@ -53,16 +54,22 @@ class Service {
 /// One product or open source project, from `content/_work/`.
 class Product {
   const Product({
+    required this.slug,
     required this.title,
     required this.kind,
     required this.url,
     required this.html,
   });
 
+  /// The name of the file, such as `atode`. The page of the product is at
+  /// `/projects/<slug>/`.
+  final String slug;
   final String title;
 
   /// A short label, such as `App` or `Open source`.
   final String kind;
+
+  /// The repository of the product.
   final String url;
   final String html;
 }
@@ -124,7 +131,29 @@ class Contact {
   final String? address;
 }
 
-/// The community part of the home page, from `content/_community/index.md`.
+/// The product that the home page announces, from
+/// `content/_announcement/index.md`. A site without that file has no
+/// announcement.
+class Announcement {
+  const Announcement({
+    required this.label,
+    required this.title,
+    required this.product,
+    required this.button,
+    required this.html,
+  });
+
+  /// A short text above the title, such as `New`.
+  final String label;
+  final String title;
+  final Product product;
+
+  /// The label of the button in the hero.
+  final String button;
+  final String html;
+}
+
+/// The community part of the vision page, from `content/_community/index.md`.
 /// A site without that file has no community part.
 class Community {
   const Community({
@@ -172,6 +201,40 @@ class ContentPage {
   final String html;
 }
 
+/// One dated article, from `content/updates/<date>-<slug>.md`.
+class Update {
+  const Update({
+    required this.slug,
+    required this.title,
+    required this.author,
+    required this.date,
+    required this.html,
+    this.description,
+  });
+
+  final String slug;
+  final String title;
+  final String author;
+  final DateTime date;
+  final String? description;
+  final String html;
+
+  /// The address below the start of the language: `updates/<slug>`.
+  String get path => 'updates/$slug';
+}
+
+/// The articles, from `content/updates/`. A site without that folder has no
+/// updates.
+class Updates {
+  const Updates({required this.page, required this.items});
+
+  /// The list page, from `updates/index.md`.
+  final ContentPage page;
+
+  /// The articles, the newest first.
+  final List<Update> items;
+}
+
 /// The language of the pages at the root of the site, from the files
 /// directly in `content/`.
 const defaultLocale = 'en';
@@ -188,8 +251,11 @@ class SiteContent {
     required this.work,
     required this.team,
     required this.contact,
+    required this.vision,
     required this.notFound,
+    this.announcement,
     this.community,
+    this.updates,
     this.pages = const [],
     this.drafts = const [],
     this.locale = defaultLocale,
@@ -202,6 +268,16 @@ class SiteContent {
   final Section<Product> work;
   final Section<Person> team;
   final Contact contact;
+
+  /// The page with the plan, the team, and the community part, from
+  /// `vision.md`.
+  final ContentPage vision;
+
+  /// Null when the content has no `_announcement/index.md`.
+  final Announcement? announcement;
+
+  /// Null when the content has no `updates/` folder.
+  final Updates? updates;
 
   /// Null when the content has no `_community/index.md`.
   final Community? community;
@@ -231,6 +307,26 @@ class SiteContent {
 
   /// The folder of these files, for a message.
   String get folder => locale == defaultLocale ? 'content' : 'content/$locale';
+
+  /// The path of each page of this language, but the home page and the
+  /// not-found page.
+  Set<String> get paths => {
+    vision.path,
+    if (updates case final updates?) ...{
+      updates.page.path,
+      for (final update in updates.items) update.path,
+    },
+    for (final page in pages) page.path,
+  };
+
+  /// Where a link to [product] goes: its own page, or its repository when
+  /// it has no page.
+  String addressOf(Product product) {
+    final path = 'projects/${product.slug}';
+    return pages.any((page) => page.path == path)
+        ? '$base/$path/'
+        : product.url;
+  }
 
   /// The content in each language, the [defaultLocale] first.
   List<SiteContent> get all => [this, ...translations];

@@ -43,7 +43,17 @@ void main() {
         'community.jpg',
         'hero.webp',
         'theme.js',
+        'vision/index.html',
+        'projects/atode/index.html',
+        'updates/index.html',
+        'updates/a-new-front-door/index.html',
+        'terms/index.html',
         'es/index.html',
+        'es/vision/index.html',
+        'es/projects/atode/index.html',
+        'es/updates/index.html',
+        'es/updates/a-new-front-door/index.html',
+        'es/terms/index.html',
         'es/404.html',
         'styles.css',
       ]) {
@@ -128,6 +138,46 @@ void main() {
       );
     },
   );
+
+  test('SITE-AC33: each link to the site itself has a target', () async {
+    await build(loadReal(), release: true);
+    final pages = [
+      for (final entity in out().listSync(recursive: true))
+        if (entity is File && entity.path.endsWith('.html')) entity,
+    ];
+    var checked = 0;
+    for (final page in pages) {
+      for (final match in RegExp(
+        r'<a\b[^>]*?href="([^"]*)"',
+      ).allMatches(page.readAsStringSync())) {
+        final address = match[1]!;
+        if (address.startsWith('https://') || address.startsWith('mailto:')) {
+          expect(
+            address,
+            isNot(startsWith('https://nakamadevs.com')),
+            reason: '${page.path}: use a path for a page of the site',
+          );
+          continue;
+        }
+        final uri = Uri.parse(address);
+        final reason = '${page.path}: $address';
+        expect(uri.path, startsWith('/'), reason: reason);
+        final target = File(
+          '${out().path}${uri.path}${uri.path.endsWith('/') ? 'index.html' : ''}',
+        );
+        expect(target.existsSync(), isTrue, reason: reason);
+        if (uri.hasFragment) {
+          expect(
+            target.readAsStringSync(),
+            contains('id="${uri.fragment}"'),
+            reason: reason,
+          );
+        }
+        checked++;
+      }
+    }
+    expect(checked, greaterThan(50));
+  });
 
   test('SITE-AC14: a missing Tailwind CLI gives a plain error', () async {
     await expectLater(

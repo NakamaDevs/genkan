@@ -14,11 +14,18 @@ void main() {
       expect(content.openItems, [
         // The owners approve the privacy text (NAK-1456).
         'content/privacy.md has `draft: true`.',
+        // The owners approve these texts (NAK-1478).
+        'content/terms.md has `draft: true`.',
+        'content/updates/2026-12-26-a-new-front-door.md has `draft: true`.',
+        'content/vision.md has `draft: true`.',
         'content/_team/kei.md has no `role`.',
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
         'content/es/privacy.md has `draft: true`.',
+        'content/es/terms.md has `draft: true`.',
+        'content/es/updates/2026-12-26-a-new-front-door.md has `draft: true`.',
+        'content/es/vision.md has `draft: true`.',
         'content/es/_team/kei.md has no `role`.',
         'content/es/_team/kei.md has no bio text below the metadata.',
         'content/es/_team/hector.md has no `role`.',
@@ -36,6 +43,24 @@ void main() {
         );
         expect(product.html, isNotEmpty, reason: product.title);
       }
+    });
+
+    test('SITE-AC27: Atode has its own page', () {
+      expect(content.addressOf(content.work.items.first), '/projects/atode/');
+      final spanish = content.translations.single;
+      expect(
+        spanish.addressOf(spanish.work.items.first),
+        '/es/projects/atode/',
+      );
+    });
+
+    test('SITE-AC34: each page exists in each language', () {
+      expect(content.locales.keys, ['en', 'es']);
+      expect(content.locales['es'], content.locales['en']);
+      expect(
+        content.locales['en'],
+        containsAll(['vision', 'updates', 'privacy', 'terms']),
+      );
     });
 
     test('SITE-AC5: the team is Kei and Hector, in that order', () {
@@ -99,17 +124,30 @@ void main() {
       'SITE-AC18: each other file is a page at its path, sorted by `order`',
       () {
         expect(content.pages.map((page) => page.path), [
+          'projects/thing',
           'legal/privacy',
           'about',
         ]);
         expect(content.pages.last.nav, 'About');
         expect(content.pages.first.nav, isNull);
+        expect(content.vision.title, 'Our plan');
         expect(
           content.pages.last.html,
           contains('<h2 id="a-heading">A heading</h2>'),
         );
       },
     );
+  });
+
+  test('SITE-AC30: the articles come from updates/, the newest first', () {
+    final updates = loadFixture().updates!;
+    expect(updates.page.title, 'News title');
+    expect(updates.items.map((update) => update.slug), [
+      'second-news',
+      'first-news',
+    ]);
+    expect(updates.items.last.author, 'Ada Example');
+    expect(updates.items.last.date, DateTime(2026, 1, 5));
   });
 
   group('SITE-AC17: a wrong file gives an error that names it', () {
@@ -193,8 +231,82 @@ void main() {
         '---\ntitle: T\ndescription: D\nheadline: H\nlinks:\n  Chat: http://chat.site.example\n---\nLead.\n',
       );
       expectError(
-        'content/index.md: the link `Chat` must start with https://.',
+        'content/index.md: the link `Chat` must start with https://, or be the path of a page, such as /privacy/.',
       );
+    });
+
+    test('SITE-AC21: a footer link to a page that does not exist', () {
+      write(
+        'index.md',
+        '---\ntitle: T\ndescription: D\nheadline: H\nlinks:\n  Rules: /rules/\n---\nLead.\n',
+      );
+      expectError(
+        'content/index.md: the link `Rules` goes to /rules/, which is not a page of this language.',
+      );
+    });
+
+    test('SITE-AC27: a page of a product that does not exist', () {
+      write('projects/none/index.md', '---\ntitle: None\n---\n');
+      expectError(
+        'content/projects/none/index.md: the product `none` has no file in _work/.',
+      );
+    });
+
+    test('SITE-AC28: an announcement of a product that does not exist', () {
+      write(
+        '_announcement/index.md',
+        '---\nlabel: L\ntitle: T\nproduct: none\nbutton: B\n---\n',
+      );
+      expectError(
+        'content/_announcement/index.md: the product `none` has no file in _work/.',
+      );
+    });
+
+    test('a site with no vision page', () {
+      File('${site.path}/content/vision.md').deleteSync();
+      expectError('content/vision.md: the file is missing.');
+    });
+
+    group('SITE-AC32: a wrong article:', () {
+      String text({
+        String date = '2026-04-01',
+        String author = 'author: A\n',
+      }) => '---\ntitle: T\n${author}date: $date\n---\nText.\n';
+
+      test('a file name with no date', () {
+        write('updates/news.md', text());
+        expectError(
+          'content/updates/news.md: the name of an article must be `<date>-<slug>.md`, such as 2026-01-31-a-title.md.',
+        );
+      });
+
+      test('a date that does not exist', () {
+        write('updates/2026-02-31-news.md', text(date: '2026-02-31'));
+        expectError(
+          'content/updates/2026-02-31-news.md: the date 2026-02-31 does not exist.',
+        );
+      });
+
+      test('a date that differs from the file name', () {
+        write('updates/2026-04-02-news.md', text());
+        expectError(
+          'content/updates/2026-04-02-news.md: `date` must be 2026-04-02, the date in the file name.',
+        );
+      });
+
+      test('no author', () {
+        write('updates/2026-04-01-news.md', text(author: ''));
+        expectError(
+          'content/updates/2026-04-01-news.md: the metadata `author` is missing.',
+        );
+      });
+
+      test('two articles with one slug', () {
+        write('updates/2026-04-01-first-news.md', text());
+        expectError(
+          'content/updates/2026-04-01-first-news.md: this file and content/updates/2026-01-05-first-news.md make the same page, /updates/first-news/.',
+        );
+      });
     });
 
     test('a community image that is not in web/', () {

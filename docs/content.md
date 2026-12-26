@@ -27,14 +27,20 @@ needs quotation marks.
 |---|---|---|
 | `index.md` | The home page | `/` |
 | `404.md` | The page for an address that does not exist | `/404.html` |
-| `_services/`, `_work/`, `_team/` | A part of the home page. `index.md` is its title. Each other file is one card. | `/#services`, `/#work`, `/#team` |
+| `vision.md` | The page with the plan, the team, and the community part | `/vision/` |
+| `_services/`, `_work/` | A part of the home page. `index.md` is its title. Each other file is one card. | `/#services`, `/#work` |
+| `_team/` | The team, on the vision page. The home page shows only the names. | `/vision/#team` |
+| `_announcement/index.md` | The product announcement of the home page. The file is optional. | `/#announcement` |
 | `_contact/index.md` | The contact part of the home page | `/#contact` |
-| `_community/index.md` | The community part of the home page. The file is optional. | `/#community` |
+| `_community/index.md` | The community part of the vision page. The file is optional. | `/vision/#community` |
+| `updates/index.md` | The list of the articles | `/updates/` |
+| `updates/<date>-<slug>.md` | One article | `/updates/<slug>/` |
+| `projects/<slug>.md` | The page of the product `_work/<slug>.md` | `/projects/<slug>/` |
 | `about.md` or `about/index.md` | A page of its own | `/about/` |
 | `legal/privacy.md` | A page of its own, in a folder | `/legal/privacy/` |
 
-A folder name that starts with `_` is a part of the home page. The site knows
-only the five parts above. A page path can hold `a` to `z`, `0` to `9`, and
+A folder name that starts with `_` is a part of a page. The site knows
+only the six parts above. A page path can hold `a` to `z`, `0` to `9`, and
 `-`.
 
 ## Languages
@@ -63,7 +69,7 @@ Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).
 | `title` | Yes | The title of the browser tab |
 | `description` | Yes | The text for search engines and link previews |
 | `headline` | Yes | The large heading |
-| `links` | No | The links of the footer: `Label: address` lines, shown in this order. Each address must start with `https://`. |
+| `links` | No | The links of the footer: `Label: address` lines, shown in this order. An address starts with `https://`, or is the path of a page of the same language, such as `/privacy/` or `/es/privacy/`. |
 
 The text below the metadata is the lead under the heading.
 
@@ -90,7 +96,7 @@ number to the highest. Cards with the same number show by file name.
 | `_services/` | `title` | Yes | The name of the service |
 | `_work/` | `title` | Yes | The name of the product |
 | `_work/` | `kind` | Yes | The label on the card, such as `App` |
-| `_work/` | `url` | Yes | The page of the product. It must start with `https://`. |
+| `_work/` | `url` | Yes | The repository of the product. It must start with `https://`. The card links to it only when the product has no page in `projects/`. |
 | `_team/` | `name` | Yes | The name of the person |
 | `_team/` | `role` | No | The role, in a few words |
 | `_team/` | `photo` | No | A file below `web/`, such as `team/kei.jpg` |
@@ -108,6 +114,34 @@ bio, and a release needs it.
 | `button` | Yes | The label of the large button |
 | `address` | No | Where the button goes. It must start with `mailto:` or `https://`. |
 
+### `_announcement/index.md`
+
+| Key | Necessary | Use |
+|---|---|---|
+| `label` | Yes | The short text above the title, such as `Our product` |
+| `title` | Yes | The heading of the part |
+| `product` | Yes | The name of a file in `_work/`, without `.md` |
+| `button` | Yes | The label of the first button in the hero, which goes to the product |
+
+The text below the metadata shows under the heading. Remove the file to
+remove the part. The first button of the hero then goes to the projects.
+
+### An article in `updates/`
+
+Name the file `<date>-<slug>.md`, such as `2026-01-31-a-title.md`. The slug
+makes the address. Use the same file name in `content/es/updates/`.
+
+| Key | Necessary | Use |
+|---|---|---|
+| `title` | Yes | The heading of the article |
+| `author` | Yes | Who wrote it. Do not use the name of a person who did not write or approve the text. |
+| `date` | Yes | The date in the file name, such as `2026-01-31` |
+| `description` | No | The text in the list, for search engines, and for link previews |
+
+The list shows the newest article first. Each article links to the one
+before it. `updates/index.md` has the metadata of
+[a page of its own](#a-page-of-its-own).
+
 ### `_community/index.md`
 
 | Key | Necessary | Use |
@@ -121,6 +155,8 @@ The text below the metadata shows under the heading. Remove the file to
 remove the part.
 
 ### A page of its own
+
+`vision.md` has the same metadata.
 
 | Key | Necessary | Use |
 |---|---|---|

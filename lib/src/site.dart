@@ -4,6 +4,9 @@ import 'package:shadcn_jaspr/shadcn_jaspr.dart';
 
 import 'content.dart';
 
+part 'updates.dart';
+part 'vision.dart';
+
 Component _t(String value) => Component.text(value);
 
 const _wrap = 'mx-auto w-full max-w-6xl px-6';
@@ -31,7 +34,11 @@ class _Words {
     required this.name,
     required this.nakama,
     required this.seeWork,
+    required this.readVision,
     required this.meetTeam,
+    required this.previousArticle,
+    required this.allArticles,
+    required this.date,
     required this.goHome,
     required this.draft,
     required this.roleToCome,
@@ -48,7 +55,13 @@ class _Words {
   final String name;
   final String nakama;
   final String seeWork;
+  final String readVision;
   final String meetTeam;
+  final String previousArticle;
+  final String allArticles;
+
+  /// A date as a reader of the language writes it.
+  final String Function(DateTime date) date;
   final String goHome;
   final String draft;
   final String roleToCome;
@@ -65,7 +78,11 @@ class _Words {
       name: 'English',
       nakama: 'nakama: companions',
       seeWork: 'See our work',
+      readVision: 'Read our vision',
       meetTeam: 'Meet the team',
+      previousArticle: 'Previous article',
+      allArticles: 'All articles',
+      date: _englishDate,
       goHome: 'Go to the home page',
       draft:
           'Draft. Some texts and photos are placeholders. Not for publication.',
@@ -82,7 +99,11 @@ class _Words {
       name: 'Español',
       nakama: 'nakama: compañeros',
       seeWork: 'Ver nuestro trabajo',
+      readVision: 'Lee nuestra visión',
       meetTeam: 'Conoce al equipo',
+      previousArticle: 'Artículo anterior',
+      allArticles: 'Todos los artículos',
+      date: _spanishDate,
       goHome: 'Ir a la página de inicio',
       draft: 'Borrador. Algunos textos y fotos son provisionales. No publicar.',
       roleToCome: 'Rol pendiente',
@@ -197,8 +218,8 @@ Map<String, String> _alternates(SiteContent content, String? path) => {
             '${path.isEmpty ? '' : '$path/'}',
 };
 
-/// The home page: the hero, the four parts, and the community part when
-/// the content has one.
+/// The home page: the hero, the product announcement when the content has
+/// one, the beliefs, the projects, a link to the team, and the contact part.
 class HomePage extends StatelessComponent {
   const HomePage(this.content, {required this.draft, super.key});
 
@@ -214,11 +235,11 @@ class HomePage extends StatelessComponent {
     path: '',
     children: [
       _Hero(content),
+      if (content.announcement case final announcement?)
+        _AnnouncementPart(content, announcement),
       _Services(content.services),
-      _Work(content.work),
-      _Team(content, draft: draft),
-      if (content.community case final community?)
-        _CommunityPart(community, _Words.of(content.locale), draft: draft),
+      _Work(content),
+      _TeamLink(content),
       _ContactPart(content.contact, _Words.of(content.locale), draft: draft),
     ],
   );
@@ -239,18 +260,38 @@ class TextPage extends StatelessComponent {
     description: page.description,
     draft: draft,
     path: page.path,
-    children: [
+    children: [_Article(title: page.title, html: page.html)],
+  );
+}
+
+/// The title and the text of a page, in one narrow column. [before] shows
+/// above the title and [after] below the text.
+class _Article extends StatelessComponent {
+  const _Article({
+    required this.title,
+    required this.html,
+    this.before = const [],
+    this.after = const [],
+  });
+
+  final String title;
+  final String html;
+  final List<Component> before;
+  final List<Component> after;
+
+  @override
+  Component build(BuildContext context) =>
       article(classes: '$_wrap max-w-3xl! py-20', [
+        ...before,
         h1(
           classes:
-              'text-4xl font-extrabold tracking-tight text-balance sm:text-5xl',
-          [_t(page.title)],
+              'mt-3 text-4xl font-extrabold tracking-tight text-balance '
+              'sm:text-5xl',
+          [_t(title)],
         ),
-        if (page.html.isNotEmpty)
-          div(classes: 'prose mt-8', [RawText(page.html)]),
-      ]),
-    ],
-  );
+        if (html.isNotEmpty) div(classes: 'prose mt-8', [RawText(html)]),
+        ...after,
+      ]);
 }
 
 /// The page that the host serves for an address that does not exist.
@@ -356,7 +397,7 @@ class _TopBar extends StatelessComponent {
 
   static const _navLink =
       'hidden text-sm font-medium text-muted-foreground transition-colors '
-      'hover:text-foreground sm:inline';
+      'hover:text-foreground md:inline';
 
   @override
   Component build(BuildContext context) {
@@ -393,8 +434,14 @@ class _TopBar extends StatelessComponent {
                 _t(content.services.nav),
               ]),
               a(href: '$base/#work', classes: _navLink, [_t(content.work.nav)]),
-              a(href: '$base/#team', classes: _navLink, [_t(content.team.nav)]),
-              for (final page in content.pages)
+              a(href: '$base/vision/#team', classes: _navLink, [
+                _t(content.team.nav),
+              ]),
+              for (final page in [
+                content.vision,
+                ?content.updates?.page,
+                ...content.pages,
+              ])
                 if (page.nav case final label?)
                   a(href: '$base/${page.path}/', classes: _navLink, [
                     _t(label),
@@ -483,14 +530,21 @@ class _Hero extends StatelessComponent {
             [RawText(home.leadHtml)],
           ),
           p(classes: 'mt-10 flex flex-wrap gap-3', [
+            if (content.announcement case final announcement?)
+              LinkButton(
+                announcement.button,
+                href: content.addressOf(announcement.product),
+                large: true,
+              )
+            else
+              LinkButton(
+                words.seeWork,
+                href: '${content.base}/#work',
+                large: true,
+              ),
             LinkButton(
-              words.seeWork,
-              href: '${content.base}/#work',
-              large: true,
-            ),
-            LinkButton(
-              words.meetTeam,
-              href: '#team',
+              words.readVision,
+              href: '${content.base}/vision/',
               outline: true,
               large: true,
             ),
@@ -509,6 +563,86 @@ class _Hero extends StatelessComponent {
       ],
     ),
   ]);
+}
+
+/// The product announcement: one panel, and the whole panel is one link.
+class _AnnouncementPart extends StatelessComponent {
+  const _AnnouncementPart(this.content, this.announcement);
+
+  final SiteContent content;
+  final Announcement announcement;
+
+  @override
+  Component build(BuildContext context) =>
+      section(id: 'announcement', classes: '$_wrap scroll-mt-16 pt-20', [
+        div(
+          classes:
+              'relative rounded-2xl bg-primary p-8 text-primary-foreground '
+              'transition-shadow hover:shadow-md sm:p-12',
+          [
+            p(
+              classes:
+                  'inline-flex rounded-md bg-brand-mint px-2 py-0.5 text-xs '
+                  'font-semibold text-ink',
+              [_t(announcement.label)],
+            ),
+            h2(classes: '$_sectionTitle mt-4', [
+              a(
+                href: content.addressOf(announcement.product),
+                classes: 'after:absolute after:inset-0 hover:underline',
+                [_t(announcement.title)],
+              ),
+            ]),
+            if (announcement.html.isNotEmpty)
+              div(classes: 'mt-4 max-w-2xl text-lg opacity-80', [
+                RawText(announcement.html),
+              ]),
+          ],
+        ),
+      ]);
+}
+
+/// The names of the team, with a link to the large tiles on the vision page.
+class _TeamLink extends StatelessComponent {
+  const _TeamLink(this.content);
+
+  final SiteContent content;
+
+  @override
+  Component build(BuildContext context) => section(
+    id: 'team',
+    classes:
+        '$_wrap flex scroll-mt-16 flex-wrap items-center justify-between '
+        'gap-8 py-20',
+    [
+      div([
+        h2(classes: _sectionTitle, [_t(content.team.title)]),
+        ul(classes: 'mt-6 flex flex-wrap gap-6', [
+          for (final person in content.team.items)
+            li(classes: 'flex items-center gap-3 font-medium', [
+              ShadAvatar(className: 'size-12!', [
+                if (person.photo case final photo?)
+                  // The name is next to the picture.
+                  ShadAvatarImage(
+                    src: photo,
+                    alt: '',
+                    className: 'object-cover',
+                  )
+                else
+                  ShadAvatarFallback([_t(person.initials)]),
+              ]),
+              _t(person.name),
+            ]),
+        ]),
+      ]),
+      LinkButton(
+        _Words.of(content.locale).meetTeam,
+        href: '${content.base}/vision/#team',
+        outline: true,
+        large: true,
+      ),
+    ],
+  );
 }
 
 class _Services extends StatelessComponent {
@@ -553,9 +687,11 @@ class _Services extends StatelessComponent {
 }
 
 class _Work extends StatelessComponent {
-  const _Work(this.part);
+  const _Work(this.content);
 
-  final Section<Product> part;
+  final SiteContent content;
+
+  Section<Product> get part => content.work;
 
   @override
   Component build(BuildContext context) => section(
@@ -576,10 +712,13 @@ class _Work extends StatelessComponent {
                     ]),
                     h3(classes: 'mt-2 text-xl leading-tight font-bold', [
                       a(
-                        href: product.url,
+                        href: content.addressOf(product),
                         // The link covers the card, so the whole card is one target.
                         classes: 'after:absolute after:inset-0 hover:underline',
-                        attributes: const {'rel': 'noopener'},
+                        attributes: {
+                          if (content.addressOf(product) == product.url)
+                            'rel': 'noopener',
+                        },
                         [_t(product.title)],
                       ),
                     ]),
@@ -596,94 +735,6 @@ class _Work extends StatelessComponent {
       ]),
     ],
   );
-}
-
-class _Team extends StatelessComponent {
-  const _Team(this.content, {required this.draft});
-
-  final SiteContent content;
-
-  Section<Person> get part => content.team;
-  _Words get words => _Words.of(content.locale);
-
-  /// True to show a note where a part of a person is missing. A release
-  /// page leaves the missing part out.
-  final bool draft;
-
-  @override
-  Component build(
-    BuildContext context,
-  ) => section(id: 'team', classes: '$_wrap scroll-mt-16 py-20', [
-    h2(classes: _sectionTitle, [_t(part.title)]),
-    // One large tile for each person. The portrait is the main element,
-    // so a person with no role and no bio still fills the tile.
-    ul(classes: 'mt-10 grid gap-8 sm:grid-cols-2', [
-      for (final person in part.items)
-        li(
-          attributes: const {'data-test': 'person'},
-          [
-            ShadCard(className: 'group h-full gap-0! overflow-hidden py-0!', [
-              ShadAvatar(
-                className:
-                    'aspect-square size-auto! w-full rounded-none! '
-                    'bg-muted',
-                [
-                  if (person.photo case final photo?)
-                    ShadAvatarImage(
-                      src: photo,
-                      alt: '${words.portraitOf} ${person.name}',
-                      className:
-                          'object-cover transition-transform duration-500 '
-                          'group-hover:scale-105 '
-                          'motion-reduce:transition-none '
-                          'motion-reduce:group-hover:scale-100',
-                    )
-                  else
-                    ShadAvatarFallback(
-                      className: 'rounded-none! text-8xl! font-bold',
-                      [
-                        span(
-                          attributes: const {'aria-hidden': 'true'},
-                          [_t(person.initials)],
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              ShadCardContent(className: 'p-6! sm:p-8!', [
-                h3(
-                  classes:
-                      'text-2xl leading-tight font-bold tracking-tight '
-                      'sm:text-3xl',
-                  [_t(person.name)],
-                ),
-                if (person.role ?? (draft ? words.roleToCome : null)
-                    case final role?)
-                  p(
-                    classes: 'mt-2 text-base font-medium text-muted-foreground',
-                    [_t(role)],
-                  ),
-                if (person.bioHtml.isNotEmpty)
-                  div(classes: 'prose mt-4', [RawText(person.bioHtml)])
-                else if (draft)
-                  p(classes: 'mt-4', [_t(words.bioToCome)]),
-                if (person.links.isNotEmpty)
-                  p(classes: 'mt-5 flex gap-4 text-sm font-medium', [
-                    for (final MapEntry(key: label, value: address)
-                        in person.links.entries)
-                      a(
-                        href: address,
-                        classes: 'underline underline-offset-4',
-                        attributes: const {'rel': 'noopener'},
-                        [_t(label)],
-                      ),
-                  ]),
-              ]),
-            ]),
-          ],
-        ),
-    ]),
-  ]);
 }
 
 class _ContactPart extends StatelessComponent {
@@ -738,70 +789,6 @@ class _ContactPart extends StatelessComponent {
   );
 }
 
-class _CommunityPart extends StatelessComponent {
-  const _CommunityPart(this.community, this.words, {required this.draft});
-
-  final Community community;
-  final _Words words;
-
-  /// True to show a note while the address is missing. A release page
-  /// shows the image, the title, and the text only.
-  final bool draft;
-
-  @override
-  Component build(BuildContext context) =>
-      section(id: 'community', classes: 'scroll-mt-16 border-t', [
-        div(classes: '$_wrap py-20', [
-          // One black panel in both color modes. The image has a black
-          // background, so it shows no edge inside the panel.
-          div(
-            classes:
-                'grid items-center overflow-hidden rounded-2xl bg-black '
-                'text-white lg:grid-cols-2',
-            [
-              img(
-                src: '/${community.image}',
-                alt: '',
-                width: 1600,
-                height: 900,
-                loading: MediaLoading.lazy,
-                classes: 'aspect-video w-full object-cover',
-              ),
-              div(classes: 'p-8 sm:p-12', [
-                h2(classes: _sectionTitle, [_t(community.title)]),
-                if (community.html.isNotEmpty)
-                  div(classes: 'mt-4 text-lg text-white/70', [
-                    RawText(community.html),
-                  ]),
-                if (community.address case final address?)
-                  p(classes: 'mt-8', [
-                    a(
-                      href: address,
-                      classes:
-                          'inline-flex h-11 items-center justify-center '
-                          'rounded-md bg-brand-mint px-7 text-base '
-                          'font-medium text-ink transition-all '
-                          'hover:bg-brand-mint/90',
-                      attributes: const {
-                        'data-slot': 'button',
-                        'rel': 'noopener',
-                      },
-                      [_t(community.button)],
-                    ),
-                  ])
-                else if (draft)
-                  p(
-                    classes: 'mt-8 text-sm text-white/70',
-                    attributes: const {'data-test': 'community-missing'},
-                    [_t(words.communityToCome)],
-                  ),
-              ]),
-            ],
-          ),
-        ]),
-      ]);
-}
-
 class _Foot extends StatelessComponent {
   const _Foot(this.links);
 
@@ -809,19 +796,22 @@ class _Foot extends StatelessComponent {
   final Map<String, String> links;
 
   @override
-  Component build(BuildContext context) => footer([
+  Component build(BuildContext context) => footer(classes: 'border-t', [
     div(
       classes:
-          '$_wrap flex h-20 items-center justify-between text-sm text-muted-foreground',
+          '$_wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 '
+          'py-8 text-sm text-muted-foreground',
       [
         p([_t('NakamaDevs')]),
         if (links.isNotEmpty)
-          p(classes: 'flex gap-6', [
+          p(classes: 'flex flex-wrap gap-x-6 gap-y-2', [
             for (final MapEntry(key: label, value: address) in links.entries)
               a(
                 href: address,
                 classes: 'font-medium hover:text-foreground',
-                attributes: const {'rel': 'noopener'},
+                attributes: {
+                  if (address.startsWith('https://')) 'rel': 'noopener',
+                },
                 [_t(label)],
               ),
           ]),
