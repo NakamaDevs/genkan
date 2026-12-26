@@ -87,3 +87,45 @@ run = "python scripts/nakama_governance.py install-hooks"
 
 [tasks."tools:lock"]
 run = "mise lock --platform linux-x64,macos-arm64"
+
+# The checks of this repository. `mise run checks` runs all steps, and each step also runs alone.
+# Koba shows each step with its code, its log, and its time.
+[tasks.checks]
+description = "Run every check of this repository, one by one"
+run = [
+  "mise run checks:setup",
+  "mise run checks:governance",
+  "mise run checks:secrets",
+  "mise run checks:actions",
+  "mise run checks:format",
+  "mise run checks:analyze",
+  "mise run checks:test",
+]
+
+[tasks."checks:setup"]
+description = "Get the packages"
+run = "mise run dart:get"
+
+[tasks."checks:governance"]
+description = "Test the governance scripts"
+run = "mise run governance:test"
+
+[tasks."checks:secrets"]
+description = "Look for secrets in the Git history"
+run = "mise run security:secrets"
+
+[tasks."checks:actions"]
+description = "Check the GitHub workflows"
+run = "actionlint"
+
+[tasks."checks:format"]
+description = "Check the format"
+run = "mise run dart:format"
+
+[tasks."checks:analyze"]
+description = "Analyze the code"
+run = "mise run dart:analyze"
+
+[tasks."checks:test"]
+description = "Run the tests"
+run = "mise run dart:test"
