@@ -1,9 +1,10 @@
-# The Atode demo that the site serves at /projects/atode/demo/app/.
+# The Atode demo that the site serves at /projects/atode/demo/.
 #
-# Three empty values mean that no demo exists yet (Atode #147). The page
-# then says that the demo comes soon. To add a demo, give the ZIP of an
-# Atode release and the SHA-256 of that ZIP. The build stops when the file
-# does not have this SHA-256. docs/specs/atode-site-v1.md gives the steps.
-version:
-url:
-sha256:
+# To change the demo, give the ZIP of an Atode release and the SHA-256 of
+# that ZIP, from the SHA256SUMS file of the release. The build stops when the
+# file does not have this SHA-256. Three empty values mean that no demo
+# exists: the page then says that the demo comes soon.
+# docs/specs/atode-site-v1.md gives the steps.
+version: 0.8.0
+url: https://github.com/NakamaDevs/atode/releases/download/web-v0.8.0/atode-web-demo-0.8.0.zip
+sha256: fcb14c1cc01b34ae95f13253c2a0cafd0013cda18cf4b325fce7d385cb956f27

@@ -23,7 +23,7 @@ part with links to the repository and to the contributor site.
 |---|---|---|
 | `/projects/atode/` | The product home: the headline, one picture, and the features | `index.md`, `_features/` |
 | `/projects/atode/download/` | Each platform with its status, and its requirement when a version exists | `download.md`, `_platforms/` |
-| `/projects/atode/demo/` | The demo, or a note that it comes soon | `demo.md` |
+| `/projects/atode/demo/` | The demo. In Spanish, a page that opens it. With no pin, a note that it comes soon | The pin, `demo.md` |
 | `/projects/atode/docs/` | The user guide: links in groups, with the same groups at the side | `docs/index.md` |
 | `/projects/atode/docs/<slug>/` | One guide, with the groups at the side | `docs/<slug>.md` |
 | `/projects/atode/changelog/` | Each release, the newest first | `changelog/index.md` |
@@ -44,8 +44,9 @@ product with only `projects/<slug>.md` has one simple page.
   with sample links, from an offline build of the demo of Atode #147 at
   commit `d036c90e`. The notice of the demo, its save form, and its row
   buttons were hidden for the capture. The picture follows the colors of the
-  system or of the color switch. The new navigation is not in a released
-  version yet, and the page says so.
+  system or of the color switch. The new navigation is in the web app 0.8.0.
+  The server of NakamaDevs does not use that version yet, and the page says
+  so.
 - **Missing pictures.** A file names a picture that it needs in `wanted`.
   The build lists it as an open item. A draft page shows a note, and a
   release page shows nothing.
@@ -67,9 +68,9 @@ product with only `projects/<slug>.md` has one simple page.
 Atode #147 makes the demo: the web app with sample data, no server, and no
 account, as a ZIP of a release with a SHA-256 value.
 
-- **Pin.** `pins/atode-demo.yaml` holds `version`, `url`, and `sha256`. Now
-  the three values are empty, which means that no demo exists. A file with
-  only some of the values stops the build. The address must be a release
+- **Pin.** `pins/atode-demo.yaml` holds `version`, `url`, and `sha256`.
+  Three empty values mean that no demo exists. A file with only some of the
+  values stops the build. The address must be a release
   file of `NakamaDevs/atode`.
 - **Fetch.** `mise run site:build` and `site:build:release` read the pin.
   `scripts/fetch_demo.py` (Python standard library) downloads the ZIP,
@@ -77,21 +78,24 @@ account, as a ZIP of a release with a SHA-256 value.
   ZIP that is already there with the correct SHA-256 is used again. A wrong
   SHA-256, an unsafe path, a link, a ZIP larger than 50 MB, or a ZIP with no
   `index.html` stops the build.
-- **Place.** The files go to `/projects/atode/demo/app/`, one time for the
-  two languages. The page `/projects/atode/demo/` has a button that opens
-  the demo in the full window. No page uses an iframe.
+- **Place.** The files go to `/projects/atode/demo/`, the address that Atode
+  GH147-AC4a tests. The demo has the full window, with no menu of this site.
+  It is in English only, so `/es/projects/atode/demo/` is a page that says so
+  and has a button that opens the demo. No page uses an iframe.
 - **Script rule.** SITE-AC10 stays for every page that this repository
-  makes, the page with the button included. Only the files below
-  `demo/app/` can load other scripts, and only from the same host. The
-  build stops when an HTML or CSS file of the demo names a file of another
-  host. The build cannot see a call that a script makes at run time. Atode
-  #147 tests that, and a person checks the network panel before a new pin.
-- **Before the demo exists**, the page shows the pictures and says that the
+  makes. Only the demo can load other scripts, and only from the same host.
+  The build stops when an HTML or CSS file of the demo names a file of
+  another host. The build cannot see a call that a script makes at run time.
+  The Content Security Policy of the demo blocks such a call
+  (`connect-src 'none'`), and `tool/demo/check.mjs` looks for one.
+- **With an empty pin**, the page shows the pictures and says that the
   demo comes soon. The home page then offers the guide as its second button,
   not the demo.
 
-To add or change the demo: put the three values in the pin, run
-`mise run site:build`, try the demo, and check the network panel.
+To change the demo: put the three values in the pin, run
+`mise run site:build` and `mise run site:serve`, and then
+`node tool/demo/check.mjs http://127.0.0.1:8788`. The check uses Google Chrome
+on this machine. It is not a part of `mise run verify`.
 
 ## Acceptance criteria
 
@@ -105,8 +109,8 @@ To add or change the demo: put the three values in the pin, run
 | ATODE-AC6 | The changelog shows each release with its platform, version, and date, the newest first. Each platform has a page with only its releases. A wrong file name stops the build. | `product_test.dart` |
 | ATODE-AC7 | Each product page has the product menu: the icon with the name, Download, Demo, Docs, Changelog, and the repository, with `aria-current`. The page also links to the contributor site, the product privacy page, and the product terms. | `product_test.dart` |
 | ATODE-AC8 | The privacy page and the terms are drafts, and each one is an open item. The privacy page links to the policy that is in force. | `product_test.dart` |
-| ATODE-AC9 | With an empty pin, the demo page says that the demo comes soon, and no page links to `demo/app/`. | `product_test.dart` |
-| ATODE-AC10 | With a demo, its files are below `demo/app/`, and the demo page and the home page link to it. Every other page keeps SITE-AC10. | `product_test.dart` |
+| ATODE-AC9 | With an empty pin, the demo page says that the demo comes soon, and the home page does not offer the demo. | `product_test.dart` |
+| ATODE-AC10 | With a demo, it is at `/projects/atode/demo/`. The home page links to it. The Spanish demo page says that the demo is in English, and opens it. Every other page keeps SITE-AC10. | `product_test.dart` |
 | ATODE-AC11 | A pin with some values, a wrong address, or a wrong SHA-256 stops the build. | `demo_test.dart` |
 | ATODE-AC12 | A ZIP with a wrong SHA-256, an unsafe path, or no `index.html` is refused, and nothing is unpacked. | `demo_test.dart` |
 | ATODE-AC13 | A demo with an HTML or CSS file that names another host stops the build. | `demo_test.dart` |
@@ -114,17 +118,21 @@ To add or change the demo: put the three values in the pin, run
 | ATODE-AC15 | The features are panels of three different widths, and each row is full: the first feature has a full row, a feature with code has a third, and another feature with a picture has a half. | `product_test.dart` |
 | ATODE-AC16 | The download page has the platforms in groups. Each group is a row with a label and two or three panels of equal width. Each panel has a drawing, the status, and the requirement, or the text that no version exists. A missing `group` or an unknown `icon` stops the build. | `product_test.dart` |
 | ATODE-AC17 | The download page and the guide end with the links only. They have no second Download button, because the reader is already there. | `product_test.dart` |
+| ATODE-AC18 | In a browser, the demo sends each request to the host of the site and shows the new navigation. A saved link, a read link, and an archived link stay after a reload. | `tool/demo/check.mjs` |
 
 SITE-AC10, SITE-AC33, and SITE-AC34 also cover these pages.
 
 ## Open items
 
-1. **Demo.** Atode #147 has no release file yet.
+1. **Demo.** It has no link back to this site, and it follows the colors of
+   the system, not the color switch of this site. A change needs a new Atode
+   release.
 2. **Pictures of the new UI.** These do not exist: the extension popup, the
    desktop app, and the mobile app. The phone picture is the web app in a
    phone browser. Atode #134, #135, and #136 change the other apps.
-3. **New navigation.** It is on `main` of Atode, and no release has it. The
-   pictures show it before a user can have it.
+3. **New navigation.** The web app 0.8.0 has it, but the server of NakamaDevs
+   does not use that version yet. The pictures show it before a user of that
+   server can have it.
 4. **Privacy.** The page is a draft of the agent, not legal advice. The
    policy in force is `https://atode.nakamadevs.com/privacy`. The owner
    decides which of the two is the main one. Its contact address differs

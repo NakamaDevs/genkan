@@ -10,7 +10,7 @@ phone: projects/atode/phone-light.webp
 phone_dark: projects/atode/phone-dark.webp
 phone_alt: The same Atode list on the screen of a phone
 alt: The Atode web app with a list of saved links, a search field, and filters
-caption: The next version of the web app, on a computer and on a phone, with sample links. It is not released yet.
+caption: The web app 0.8.0, on a computer and on a phone, with sample links. Our server does not use this version yet.
 mark: 後で
 statement: Atode (後で) is Japanese for “later”. Save the page, close the tab, and read it when you have the time.
 ---

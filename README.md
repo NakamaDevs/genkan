@@ -23,8 +23,8 @@ for the open items and [the deploy guide](docs/deploy.md).
 The site is in English at `/` and in Spanish at `/es/`. A page works with no
 JavaScript and loads nothing from another host. Its one script, `web/theme.js`,
 serves the button that changes between the light and the dark colors. Only the
-[Atode demo](docs/specs/atode-site-v1.md#the-demo) will have scripts of its
-own, from the same host. It does not exist yet.
+[Atode demo](docs/specs/atode-site-v1.md#the-demo) has scripts of its
+own, from the same host.
 
 ## Commands
 

@@ -96,9 +96,9 @@ mise run deploy:check
 
 ## The Atode demo
 
-`pins/atode-demo.yaml` pins the demo by its SHA-256. While the pin is empty,
-the build downloads nothing. With a pin, each build downloads the ZIP from
-the GitHub releases of Atode, and stops when the SHA-256 is different. The
+`pins/atode-demo.yaml` pins the demo by its SHA-256. A build on a clean
+machine downloads the ZIP from the GitHub releases of Atode, and stops when
+the download fails or the SHA-256 is different. The
 [Atode spec](specs/atode-site-v1.md#the-demo) has the steps.
 
 ## Roll back

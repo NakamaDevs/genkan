@@ -20,6 +20,7 @@ void main() {
   late Map<String, String> spanish;
   late Map<String, String> drafts;
   late Map<String, String> withDemo;
+  late Map<String, String> spanishWithDemo;
 
   Future<Map<String, String>> render(
     SiteContent content, {
@@ -42,6 +43,7 @@ void main() {
     spanish = await render(real.translations.single);
     drafts = await render(real, draft: true);
     withDemo = await render(real, demo: true);
+    spanishWithDemo = await render(real.translations.single, demo: true);
   });
 
   test('ATODE-AC1: the site has each page, in each language', () {
@@ -397,20 +399,24 @@ void main() {
   test('ATODE-AC9: with no demo, the page says that it comes soon', () {
     expect(pages['$root/demo'], contains('data-test="demo-soon"'));
     expect(pages['$root/demo'], contains('links-light.webp'));
-    for (final MapEntry(key: path, value: page) in pages.entries) {
-      expect(page, isNot(contains('demo/app/')), reason: path);
-    }
+    expect(spanish['$root/demo'], contains('data-test="demo-soon"'));
     expect(pages[root], isNot(contains('Try the demo')));
   });
 
   test('ATODE-AC10: with a demo, the pages link to it', () {
-    expect(withDemo['$root/demo'], isNot(contains('data-test="demo-soon"')));
-    expect(withDemo['$root/demo'], contains('href="/$root/demo/app/"'));
+    // The demo itself has the address of the English page.
+    expect(withDemo.keys, isNot(contains('$root/demo')));
     expect(withDemo[root], contains('Try the demo'));
+    expect(withDemo[root], contains('href="/$root/demo/"'));
+    // The demo is in English, so the Spanish page says so and opens it.
+    final page = spanishWithDemo['$root/demo']!;
+    expect(page, isNot(contains('data-test="demo-soon"')));
+    expect(page, contains('en inglés'));
+    expect(page, matches('<a [^>]*href="/$root/demo/"[^>]*>\\s*Abrir la demo'));
   });
 
   test('SITE-AC10: each page loads one own script and nothing else', () {
-    for (final site in [pages, spanish, drafts, withDemo]) {
+    for (final site in [pages, spanish, drafts, withDemo, spanishWithDemo]) {
       for (final MapEntry(key: path, value: page) in site.entries) {
         expect(loadProblems(page), isEmpty, reason: path);
       }
@@ -446,26 +452,34 @@ void main() {
         expect(written('$path/index.html'), isTrue, reason: path);
         expect(written('es/$path/index.html'), isTrue, reason: path);
       }
-      expect(written('$root/demo/app/index.html'), isFalse);
+      expect(written('$root/demo/main.js'), isFalse);
     });
 
-    test('ATODE-AC10: writes the demo one time, below demo/app/', () async {
-      await build({'atode': demo('<script src="main.js"></script>')});
-      expect(written('$root/demo/app/index.html'), isTrue);
-      expect(written('$root/demo/app/main.js'), isTrue);
-      expect(written('es/$root/demo/app/index.html'), isFalse);
-      for (final entity in Directory(
-        '${temp.path}/site',
-      ).listSync(recursive: true)) {
-        if (entity is! File || !entity.path.endsWith('.html')) continue;
-        if (entity.path.contains('/demo/app/')) continue;
+    test(
+      'ATODE-AC10: the demo is the only page with its own scripts',
+      () async {
+        const html = '<script src="main.js"></script>';
+        await build({'atode': demo(html)});
         expect(
-          loadProblems(entity.readAsStringSync()),
-          isEmpty,
-          reason: entity.path,
+          File('${temp.path}/site/$root/demo/index.html').readAsStringSync(),
+          html,
         );
-      }
-    });
+        expect(written('$root/demo/main.js'), isTrue);
+        expect(written('es/$root/demo/index.html'), isTrue);
+        expect(written('es/$root/demo/main.js'), isFalse);
+        for (final entity in Directory(
+          '${temp.path}/site',
+        ).listSync(recursive: true)) {
+          if (entity is! File || !entity.path.endsWith('.html')) continue;
+          if (entity.path.endsWith('/site/$root/demo/index.html')) continue;
+          expect(
+            loadProblems(entity.readAsStringSync()),
+            isEmpty,
+            reason: entity.path,
+          );
+        }
+      },
+    );
 
     test('ATODE-AC13: a demo that names another host stops it', () async {
       await expectLater(

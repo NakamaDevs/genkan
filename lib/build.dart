@@ -43,8 +43,9 @@ Future<String> renderPage(Component page) async {
 /// they are (`web/`). [content] comes from `loadContent`.
 ///
 /// [demos] holds the folder with the demo of a product, by the slug of the
-/// product. The files go below `projects/<slug>/demo/app/`, one time for all
-/// languages. A product that is not in it has no demo yet.
+/// product. The files go to `projects/<slug>/demo/`, one time for all
+/// languages: there the demo replaces the page of the first language. A
+/// product that is not in it has no demo yet.
 ///
 /// A [release] build always builds. Where a part is missing, such as the
 /// photo of a person, the page leaves it out. A build that is not a
@@ -125,7 +126,7 @@ Future<void> buildSite({
 
   copy(assets, '');
   for (final MapEntry(key: slug, value: demo) in demos.entries) {
-    copy(demo, 'projects/$slug/demo/app/');
+    copy(demo, 'projects/$slug/demo/');
   }
   for (final MapEntry(key: name, value: html) in files.entries) {
     final target = File('${out.path}/$name');
