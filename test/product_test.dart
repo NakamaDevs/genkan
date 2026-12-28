@@ -415,6 +415,61 @@ void main() {
     expect(page, matches('<a [^>]*href="/$root/demo/"[^>]*>\\s*Abrir la demo'));
   });
 
+  test('ATODE-AC19: the product page has the live frames', () {
+    List<String> frames(String page) => [
+      for (final match in RegExp(
+        '<template>.*?(<iframe[^>]*>).*?</template>',
+        dotAll: true,
+      ).allMatches(page))
+        match[1]!,
+    ];
+    String? value(String frame, String name) =>
+        RegExp(' $name="([^"]*)"').firstMatch(frame)?[1];
+
+    for (final site in [withDemo, spanishWithDemo]) {
+      final found = frames(site[root]!);
+      expect(
+        [for (final frame in found) value(frame, 'src')],
+        [
+          '/$root/demo/',
+          '/$root/demo/',
+          '/$root/demo/?state=unread&amp;from=2026-12-01',
+          '/$root/demo/#sessions',
+          '/$root/demo/#settings',
+        ],
+      );
+      for (final frame in found) {
+        expect(value(frame, 'loading'), 'lazy');
+        expect(
+          value(frame, 'sandbox'),
+          'allow-scripts allow-same-origin allow-forms',
+        );
+      }
+      // A screen reader lists the frames by title, so each one differs.
+      final titles = {for (final frame in found) value(frame, 'title')};
+      expect(titles, hasLength(found.length));
+      expect(titles, everyElement(isNotEmpty));
+      expect(site[root], contains('src="/${atode.picture.light}"'));
+      expect(site[root], contains('src="/${atode.phone.light}"'));
+      // The page has `<base href="/">`, so a link in it needs the full path.
+      final base = site == withDemo ? '' : '/es';
+      final skips = RegExp('<template>\\s*<a [^>]*href="$base/$root/#([^"]+)"')
+          .allMatches(site[root]!)
+          .map((match) => match[1]!)
+          .toSet();
+      expect(skips, hasLength(found.length));
+      for (final id in skips) {
+        expect('id="$id"'.allMatches(site[root]!), hasLength(1));
+      }
+      for (final MapEntry(key: path, value: page) in site.entries) {
+        if (path != root) expect(page, isNot(contains('<iframe')));
+      }
+    }
+    for (final page in [...pages.values, ...spanish.values]) {
+      expect(page, isNot(contains('<iframe')));
+    }
+  });
+
   test('SITE-AC10: each page loads one own script and nothing else', () {
     for (final site in [pages, spanish, drafts, withDemo, spanishWithDemo]) {
       for (final MapEntry(key: path, value: page) in site.entries) {
@@ -542,6 +597,24 @@ void main() {
       );
       expectError(
         'content/$root/_platforms/chrome.md: `icon` must be one of: puzzle, browser, laptop, desktop, phone, terminal, keyboard, server.',
+      );
+    });
+
+    test('ATODE-AC20: a demo view that is not a part of an address, or that '
+        'has no picture', () {
+      write(
+        '_features/data.md',
+        '---\ntitle: Data\ncode: x\ndemo: "https://other.example/"\n---\n',
+      );
+      expectError(
+        'content/$root/_features/data.md: `demo` must start with ? or #, such as "#sessions".',
+      );
+      write(
+        '_features/data.md',
+        '---\ntitle: Data\ncode: x\ndemo: "#settings"\n---\n',
+      );
+      expectError(
+        'content/$root/_features/data.md: `demo` needs an `image`, for a reader who cannot see the demo.',
       );
     });
 

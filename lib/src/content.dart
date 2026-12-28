@@ -254,6 +254,7 @@ class Feature {
     required this.title,
     required this.html,
     this.picture,
+    this.demo,
     this.code,
     this.wanted,
   });
@@ -261,6 +262,10 @@ class Feature {
   final String title;
   final String html;
   final Picture? picture;
+
+  /// The view of the demo that opens in place of [picture]: the query or the
+  /// `#` part of its address.
+  final String? demo;
 
   /// Shows in place of a picture.
   final String? code;

@@ -18,6 +18,9 @@ Cuando usa el cambio de modo claro u oscuro, su navegador guarda su
 elección con el nombre `theme` en su almacenamiento local. El sitio nunca
 nos la envía. Para quitarla, borre los datos del sitio en su navegador.
 
+La página de Atode muestra una demo de la aplicación. Su navegador guarda sus
+cambios en esa demo y el lugar donde la dejó. La demo nunca nos los envía.
+
 ## Quién aloja el sitio
 
 Cloudflare entrega las páginas. Para eso, Cloudflare recibe su dirección

@@ -168,7 +168,7 @@ that it does not know.
 | File | Keys | Text |
 |---|---|---|
 | `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `statement` (a text in a panel of its own), `mark` (optional, a short sign that shows very large behind it), `image`, `image_dark`, `alt`, `phone`, `phone_dark`, `phone_alt` (the same UI on a phone), `caption`, `wanted` | The lead |
-| `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, and `wanted` | The text of the feature |
+| `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, `demo`, and `wanted` | The text of the feature |
 | `download.md`, `demo.md`, `privacy.md`, `terms.md`, `docs/index.md`, `changelog/index.md` | As [a page of its own](#a-page-of-its-own) | The text of the page |
 | `_platforms/<name>.md` | `title`, `order`, `group` (the label of the row, with two or three platforms), `icon` (`puzzle`, `browser`, `laptop`, `desktop`, `phone`, `terminal`, `keyboard`, or `server`), `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
 | `docs/<slug>.md` | `title`, `description`, `group`, `order` | One guide page |
@@ -180,6 +180,10 @@ full. A test checks this.
 
 `wanted` names a picture that does not exist yet. The build lists it as an
 open item. `image_dark` shows with the dark colors.
+
+`demo` is the view of the live demo that opens in place of the picture, such
+as `"#sessions"` or `"?state=unread"`. Write it in quotation marks: YAML reads
+`#` as a comment. It needs an `image`, which stays when the demo cannot show.
 
 A link in the text needs the full path, such as
 `/projects/atode/download/`, or `/es/projects/atode/download/` in Spanish.

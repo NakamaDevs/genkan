@@ -34,7 +34,8 @@ validation and repair missing links without rewriting published history.
   each part that the content does not have.
 - Never put a token, an account ID, or a personal email address in the
   repository. Cloudflare values are GitHub Actions secrets.
-- The pages load one script, `web/theme.js`, for the color switch. They load
+- The pages load one script, `web/theme.js`, for the color switch and the
+  live frames of the demo on the product page. They load
   no other script, no font, and no file from another host. The tests
   enforce this. The one exception is the pinned demo at
   `/projects/atode/demo/`: it can load its own scripts, from the same

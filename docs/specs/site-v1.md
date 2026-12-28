@@ -96,7 +96,8 @@ The owner reviewed the preview on 2026-12-26 and asked for these changes.
 
 - **Jaspr 0.23.5 on the Dart VM.** `lib/build.dart` renders each page with
   `renderComponent` and writes HTML files. No `build_runner` and no client
-  bundle. The one script is `web/theme.js`, for the color switch.
+  bundle. The one script is `web/theme.js`, for the color switch and the
+  live frames of the demo (NAK-1481).
 - **shadcn_jaspr 0.4.3** gives the Card, Badge, and Avatar components. It
   comes from the NakamaDevs fork, pinned to one commit (NAK-1444,
   [dependencies](../dependencies.md)). The
@@ -178,7 +179,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC7 | A release build with open items builds. Its pages have no draft banner and no note for a missing part: no role, no bio, and no contact button. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart`, `render_test.dart` |
 | SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
-| SITE-AC10 | The pages hold no iframe and no script text. They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. The one exception is the pinned demo at `/projects/<slug>/demo/`: it is the only page that can load other scripts, from the same host only. | `render_test.dart`, `product_test.dart`, `demo_test.dart` |
+| SITE-AC10 | The pages hold no script text. Only the page of a product with a demo holds an iframe, in a `<template>`, and it shows that demo (ATODE-AC19). They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. The one exception is the pinned demo at `/projects/<slug>/demo/`: it is the only page that can load other scripts, from the same host only. | `render_test.dart`, `product_test.dart`, `demo_test.dart` |
 | SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
 | SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, `community.jpg`, and `hero.svg`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
@@ -267,7 +268,7 @@ Work that is not done:
 - **The Jaspr override** can hide a real conflict in a later Jaspr version.
   The tests render every page, so a break shows in `mise run verify`.
 - **Markdown can hold HTML.** A person who can change `content/` can put
-  any HTML on a page. SITE-AC10 finds a second script or an iframe only on the
+  any HTML on a page. SITE-AC10 finds a second script or a wrong iframe only on the
   pages that the tests render. Review each content change.
 - **Jaspr prints a warning** on each render that no client script exists.
   The site has no Jaspr client script by design. `theme.js` is plain

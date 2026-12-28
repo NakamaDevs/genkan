@@ -41,14 +41,21 @@ class _Stage extends StatelessComponent {
 /// A picture of the UI, in the colors of the page. [ratio] keeps its place
 /// before the file arrives.
 class _Screen extends StatelessComponent {
-  const _Screen(this.picture, {this.ratio = 'aspect-[1200/760]'});
+  const _Screen(
+    this.picture, {
+    this.ratio = 'aspect-[1200/760]',
+    this.position = 'object-top',
+  });
 
   final Picture picture;
   final String ratio;
 
+  /// The part that stays when the picture has another ratio.
+  final String position;
+
   @override
   Component build(BuildContext context) {
-    final frame = 'block w-full object-cover object-top $ratio';
+    final frame = 'block w-full object-cover $position $ratio';
     return Component.fragment([
       // The browser does not load a picture that is hidden and lazy.
       img(
@@ -65,6 +72,65 @@ class _Screen extends StatelessComponent {
           classes: '$frame hidden dark:block',
         ),
     ]);
+  }
+}
+
+/// [still], with the live demo at [address] above it. The frame is in a
+/// template, so the browser does nothing with it. `web/theme.js` puts it on
+/// the page when the reader can use it. [width] is the smallest width that
+/// the app gets: a smaller frame shows it at a smaller scale.
+class _Live extends StatelessComponent {
+  const _Live(
+    this.still, {
+    required this.address,
+    required this.title,
+    required this.page,
+    required this.skip,
+    required this.width,
+  });
+
+  final Component still;
+
+  /// Null when the product has no demo: then only [still] shows.
+  final String? address;
+  final String title;
+
+  /// The address of the page around the frame.
+  final String page;
+
+  /// The words of the link that skips the frame.
+  final String skip;
+  final int width;
+
+  @override
+  Component build(BuildContext context) {
+    final address = this.address;
+    if (address == null) return still;
+    final end =
+        'after-${title.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-')}';
+    return div(
+      classes: 'live',
+      attributes: {'data-live': '$width'},
+      [
+        div(classes: 'live-still', [still]),
+        Component.element(
+          tag: 'template',
+          children: [
+            a(href: '$page#$end', classes: 'live-skip', [_t(skip)]),
+            Component.element(
+              tag: 'iframe',
+              attributes: {
+                'src': address,
+                'title': title,
+                'loading': 'lazy',
+                'sandbox': 'allow-scripts allow-same-origin allow-forms',
+              },
+            ),
+            span(id: end, attributes: const {'tabindex': '-1'}, []),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -115,17 +181,22 @@ class _Devices extends StatelessComponent {
   ]);
 }
 
-/// A phone around [picture].
+/// A phone around [picture]. [live] can put the demo above it.
 class _Phone extends StatelessComponent {
-  const _Phone(this.picture);
+  const _Phone(this.picture, {this.live});
 
   final Picture picture;
+  final Component Function(Component still)? live;
 
   @override
   Component build(BuildContext context) => div(
     classes:
         'overflow-hidden rounded-2xl border-4 border-ink bg-ink shadow-2xl '
         'ring-1 ring-white/25 sm:rounded-[2.25rem] sm:border-8',
-    [_Screen(picture, ratio: 'aspect-[390/800]')],
+    [
+      switch (_Screen(picture, ratio: 'aspect-[390/800]')) {
+        final still => live?.call(still) ?? still,
+      },
+    ],
   );
 }

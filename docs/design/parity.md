@@ -167,6 +167,13 @@ What stays different on purpose:
   no role and no bio yet.
 - The vision page has no moving words. That is the idea of the reference.
 
+## Change after iteration 2 (2026-12-27): the live demo
+
+The frames of the product page show the live demo (NAK-1481). A window now
+fits its panel. Before, it was wider than its panel, for larger text. A
+visitor could then not reach the right side of the app. The scores did not
+change, because nobody measured the page again.
+
 Next, the largest first: the list of the updates and the article (pictures
 between the paragraphs), the motion of the product page, and the footer. The
 vision page needs the final text of the owners.
