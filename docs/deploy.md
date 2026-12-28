@@ -94,6 +94,13 @@ npm install --save-exact --save-dev wrangler@<version> \
 mise run deploy:check
 ```
 
+## The Atode demo
+
+`pins/atode-demo.yaml` pins the demo by its SHA-256. While the pin is empty,
+the build downloads nothing. With a pin, each build downloads the ZIP from
+the GitHub releases of Atode, and stops when the SHA-256 is different. The
+[Atode spec](specs/atode-site-v1.md#the-demo) has the steps.
+
 ## Roll back
 
 Revert the commit on `main` and push. The workflow deploys the older site.

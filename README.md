@@ -22,7 +22,9 @@ for the open items and [the deploy guide](docs/deploy.md).
 
 The site is in English at `/` and in Spanish at `/es/`. A page works with no
 JavaScript and loads nothing from another host. Its one script, `web/theme.js`,
-serves the button that changes between the light and the dark colors.
+serves the button that changes between the light and the dark colors. Only the
+[Atode demo](docs/specs/atode-site-v1.md#the-demo) will have scripts of its
+own, from the same host. It does not exist yet.
 
 ## Commands
 
@@ -36,6 +38,7 @@ Install the tools once with `mise install`. Then:
 | `mise run deploy:check` | Builds the public site and checks the deploy without a login. |
 | `mise run site:deploy` | Deploys to Cloudflare. It needs the two Cloudflare variables. |
 | `mise run site:live` | Checks that the public names serve the site. |
+| `mise run atode:releases -- <folder>` | Compares the Atode changelog entries with an Atode checkout. |
 | `mise run verify:quick` | Resolves the packages, checks the format, and analyzes the code. |
 | `mise run verify` | Runs the organization gates, `verify:quick`, and the tests. |
 
@@ -50,13 +53,13 @@ content/
   index.md            the home page: titles, headline, lead text
   404.md              the page for an address that does not exist
   _services/          a part of the home page; one file for each card
-  _work/              the products and open source projects
+  _projects/          the products and open source projects
   _team/              the people; one file for each person (on /vision/)
   _announcement/      the product that the home page announces (optional)
   _contact/index.md   the contact part
   _community/index.md the community part (optional)
   vision.md           the plan; its page also shows the team
-  projects/atode.md   the page of a product, at /projects/atode/
+  projects/atode/     the site of a product: home, download, guide, changelog
   updates/            the articles; one file for each, <date>-<slug>.md
   privacy.md          a page of its own, at /privacy/
 web/                  files that go to the site as they are: photos, the icon

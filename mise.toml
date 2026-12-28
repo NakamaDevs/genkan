@@ -55,6 +55,10 @@ run = "dart run tool/build.dart"
 description = "Build the public site: no draft banner, and each missing part left out"
 run = "dart run tool/build.dart --release"
 
+[tasks."atode:releases"]
+description = "Compare the Atode changelog entries with an Atode checkout: mise run atode:releases -- <folder>"
+run = "dart run tool/check_releases.dart"
+
 [tasks."site:serve"]
 description = "Serve build/site on http://127.0.0.1:8788/"
 run = "python -m http.server 8788 --bind 127.0.0.1 --directory build/site"

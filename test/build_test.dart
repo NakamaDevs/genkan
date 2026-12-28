@@ -45,6 +45,7 @@ void main() {
         'theme.js',
         'vision/index.html',
         'projects/atode/index.html',
+        'projects/index.html',
         'updates/index.html',
         'updates/a-new-front-door/index.html',
         'terms/index.html',
@@ -177,6 +178,56 @@ void main() {
       }
     }
     expect(checked, greaterThan(50));
+  });
+
+  test('SITE-AC40: each menu link goes to the same built page from every '
+      'page', () async {
+    await build(loadReal(), release: true);
+    final menus = <String, Set<String>>{};
+    final bars = <String, Set<String>>{};
+    var pages = 0;
+    for (final entity in out().listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.html')) continue;
+      final page = entity.readAsStringSync();
+      final lang = RegExp('<html lang="(..)"').firstMatch(page)![1]!;
+      List<String> links(String start, String end) {
+        final from = page.indexOf(start);
+        return [
+          if (from >= 0)
+            for (final tag in RegExp(
+              '<a [^>]*>',
+            ).allMatches(page.substring(from, page.indexOf(end, from))))
+              // The language link goes to the same page, by design.
+              if (!tag[0]!.contains('data-test="language"'))
+                RegExp('href="([^"]*)"').firstMatch(tag[0]!)![1]!,
+        ];
+      }
+
+      final menu = links('<header', '</header>');
+      final bar = links('data-test="product-menu"', '</nav>');
+      (menus[lang] ??= {}).add(menu.join(' '));
+      if (bar.isNotEmpty) (bars[lang] ??= {}).add(bar.join(' '));
+      for (final address in [...menu, ...bar]) {
+        if (address.startsWith('https://')) continue;
+        final uri = Uri.parse(address);
+        final target = File('${out().path}${uri.path}index.html');
+        expect(target.existsSync(), isTrue, reason: address);
+        if (uri.hasFragment) {
+          expect(
+            target.readAsStringSync(),
+            contains('id="${uri.fragment}"'),
+            reason: address,
+          );
+        }
+      }
+      pages++;
+    }
+    expect(pages, greaterThan(50));
+    for (final lang in ['en', 'es']) {
+      expect(menus[lang], hasLength(1));
+      expect(bars[lang], hasLength(1));
+    }
+    expect(menus['en']!.single, contains('/projects/ /vision/ /updates/'));
   });
 
   test('SITE-AC14: a missing Tailwind CLI gives a plain error', () async {

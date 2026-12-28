@@ -36,6 +36,22 @@ String _spanishDate(DateTime date) {
   return '${date.day} de ${months[date.month - 1]} de ${date.year}';
 }
 
+/// A date, as a reader of the language writes it.
+class _Day extends StatelessComponent {
+  const _Day(this.date, this.words);
+
+  final DateTime date;
+  final _Words words;
+
+  @override
+  Component build(BuildContext context) => Component.element(
+    tag: 'time',
+    classes: 'text-sm text-muted-foreground',
+    attributes: {'datetime': date.toIso8601String().substring(0, 10)},
+    children: [_t(words.date(date))],
+  );
+}
+
 /// The date and the author of an article.
 class _Byline extends StatelessComponent {
   const _Byline(this.update, this.words);
@@ -44,17 +60,10 @@ class _Byline extends StatelessComponent {
   final _Words words;
 
   @override
-  Component build(BuildContext context) =>
-      p(classes: 'text-sm text-muted-foreground', [
-        Component.element(
-          tag: 'time',
-          attributes: {
-            'datetime': update.date.toIso8601String().substring(0, 10),
-          },
-          children: [_t(words.date(update.date))],
-        ),
-        _t(' · ${update.author}'),
-      ]);
+  Component build(BuildContext context) => p(
+    classes: 'text-sm text-muted-foreground',
+    [_Day(update.date, words), _t(' · ${update.author}')],
+  );
 }
 
 /// The page at `/updates/`: each article, the newest first.
@@ -75,27 +84,44 @@ class UpdatesPage extends StatelessComponent {
       draft: draft,
       path: updates.page.path,
       children: [
-        _Article(
-          title: updates.page.title,
-          html: updates.page.html,
-          after: [
-            ul(classes: 'mt-12 divide-y border-y', [
-              for (final update in updates.items)
-                li(classes: 'relative py-8', [
-                  _Byline(update, _Words.of(content.locale)),
-                  h2(classes: 'mt-2 text-2xl font-bold tracking-tight', [
-                    a(
-                      href: '${content.base}/${update.path}/',
-                      classes: 'after:absolute after:inset-0 hover:underline',
-                      [_t(update.title)],
-                    ),
+        section(classes: '$_wrap py-20 sm:py-28', [
+          h1(classes: _pageTitle, [_t(updates.page.title)]),
+          if (updates.page.html.isNotEmpty)
+            div(classes: 'prose mt-6', [RawText(updates.page.html)]),
+          ul(classes: 'mt-16 grid gap-20', [
+            for (final update in updates.items)
+              li(
+                classes:
+                    'group relative grid items-center gap-8 '
+                    'lg:grid-cols-[3fr_2fr] lg:gap-14',
+                [
+                  div(classes: 'lift overflow-hidden rounded-2xl border', [
+                    _Screen(update.cover, ratio: 'aspect-video'),
                   ]),
-                  if (update.description case final text?)
-                    p(classes: 'mt-2 text-muted-foreground', [_t(text)]),
-                ]),
-            ]),
-          ],
-        ),
+                  div([
+                    _Byline(update, _Words.of(content.locale)),
+                    h2(
+                      classes:
+                          'mt-3 text-4xl leading-tight font-bold '
+                          'tracking-tight sm:text-5xl',
+                      [
+                        a(
+                          href: '${content.base}/${update.path}/',
+                          classes:
+                              'after:absolute after:inset-0 hover:underline',
+                          [_t(update.title)],
+                        ),
+                      ],
+                    ),
+                    if (update.description case final text?)
+                      p(classes: 'mt-4 text-lg text-muted-foreground', [
+                        _t(text),
+                      ]),
+                  ]),
+                ],
+              ),
+          ]),
+        ]),
       ],
     );
   }
@@ -127,7 +153,12 @@ class UpdatePage extends StatelessComponent {
         _Article(
           title: update.title,
           html: update.html,
-          before: [_Byline(update, words)],
+          before: [
+            div(classes: 'mb-10 overflow-hidden rounded-2xl border', [
+              _Screen(update.cover, ratio: 'aspect-video'),
+            ]),
+            _Byline(update, words),
+          ],
           after: [
             div(classes: 'mt-16 flex flex-wrap gap-6 border-t pt-8 text-sm', [
               if (previous != null)

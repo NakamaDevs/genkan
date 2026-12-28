@@ -36,7 +36,12 @@ validation and repair missing links without rewriting published history.
   repository. Cloudflare values are GitHub Actions secrets.
 - The pages load one script, `web/theme.js`, for the color switch. They load
   no other script, no font, and no file from another host. The tests
-  enforce this.
+  enforce this. The one exception is the pinned demo below
+  `/projects/atode/demo/app/`: it can load its own scripts, from the same
+  host only. `docs/specs/atode-site-v1.md` gives the rules.
+- The facts about Atode come from `NakamaDevs/atode`. Do not promise a
+  platform or a feature that has no release. Use only pictures of the
+  current UI.
 - A text for a visitor has two files: one in `content/` and one in
   `content/es/`. Change both. A word of the page itself is in `_Words` in
   `lib/src/site.dart`, for each language. Do not add analytics or a form without an owner

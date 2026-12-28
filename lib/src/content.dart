@@ -8,6 +8,7 @@ class Home {
     required this.title,
     required this.description,
     required this.headline,
+    required this.statement,
     required this.leadHtml,
     this.links = const {},
   });
@@ -18,6 +19,9 @@ class Home {
   /// The description for search engines and link previews.
   final String description;
   final String headline;
+
+  /// One sentence that has a part of the page for itself.
+  final String statement;
   final String leadHtml;
 
   /// The links of the footer, label to address, in the order of the file.
@@ -27,19 +31,12 @@ class Home {
 }
 
 /// A part of the home page, from a folder whose name starts with `_`. The
-/// `index.md` of the folder gives [title] and [nav]. Each other file is one
-/// of the [items].
+/// `index.md` of the folder gives the [title]. Each other file is one of the
+/// [items].
 class Section<T> {
-  const Section({
-    required this.title,
-    required this.nav,
-    this.items = const [],
-  });
+  const Section({required this.title, this.items = const []});
 
   final String title;
-
-  /// The label of the link in the menu.
-  final String nav;
   final List<T> items;
 }
 
@@ -51,13 +48,14 @@ class Service {
   final String html;
 }
 
-/// One product or open source project, from `content/_work/`.
+/// One product or open source project, from `content/_projects/`.
 class Product {
   const Product({
     required this.slug,
     required this.title,
     required this.kind,
     required this.url,
+    required this.icon,
     required this.html,
   });
 
@@ -71,6 +69,9 @@ class Product {
 
   /// The repository of the product.
   final String url;
+
+  /// A square picture, as a path below `web/`.
+  final String icon;
   final String html;
 }
 
@@ -208,6 +209,7 @@ class Update {
     required this.title,
     required this.author,
     required this.date,
+    required this.cover,
     required this.html,
     this.description,
   });
@@ -216,6 +218,7 @@ class Update {
   final String title;
   final String author;
   final DateTime date;
+  final Picture cover;
   final String? description;
   final String html;
 
@@ -235,6 +238,175 @@ class Updates {
   final List<Update> items;
 }
 
+/// A picture of the UI. [dark] shows with the dark colors.
+class Picture {
+  const Picture({required this.light, required this.alt, this.dark});
+
+  /// Paths below `web/`.
+  final String light;
+  final String? dark;
+  final String alt;
+}
+
+/// One feature on the home page of a product, from `_features/`.
+class Feature {
+  const Feature({
+    required this.title,
+    required this.html,
+    this.picture,
+    this.code,
+    this.wanted,
+  });
+
+  final String title;
+  final String html;
+  final Picture? picture;
+
+  /// Shows in place of a picture.
+  final String? code;
+
+  /// The picture that does not exist yet, in words.
+  final String? wanted;
+}
+
+/// How far a platform is, from the metadata `status`.
+enum PlatformStatus { available, beta, soon, planned }
+
+/// One platform on the download page of a product, from `_platforms/`.
+class ProductPlatform {
+  const ProductPlatform({
+    required this.slug,
+    required this.title,
+    required this.status,
+    required this.html,
+    this.requirement,
+    this.links = const {},
+  });
+
+  final String slug;
+  final String title;
+  final PlatformStatus status;
+
+  /// Null for a platform that has no version yet.
+  final String? requirement;
+  final String html;
+  final Map<String, String> links;
+}
+
+/// One page of the user guide of a product, from `docs/<slug>.md`.
+class Guide {
+  const Guide({
+    required this.slug,
+    required this.title,
+    required this.description,
+    required this.group,
+    required this.html,
+  });
+
+  final String slug;
+  final String title;
+  final String description;
+
+  /// The heading above the link to this page.
+  final String group;
+  final String html;
+}
+
+/// One release of a product, from
+/// `changelog/<date>-<platform>-<version>.md`.
+class Release {
+  const Release({
+    required this.platform,
+    required this.title,
+    required this.version,
+    required this.date,
+    required this.html,
+  });
+
+  /// The platform in the file name, such as `chrome-extension`.
+  final String platform;
+
+  /// The name of the platform for a reader.
+  final String title;
+  final String version;
+  final DateTime date;
+  final String html;
+}
+
+/// The site of one product, from the folder `content/projects/<slug>/`.
+class ProductSite {
+  const ProductSite({
+    required this.product,
+    required this.home,
+    required this.headline,
+    required this.closing,
+    required this.contributors,
+    required this.picture,
+    required this.phone,
+    required this.statement,
+    required this.caption,
+    required this.features,
+    required this.download,
+    required this.platforms,
+    required this.demo,
+    required this.docs,
+    required this.guides,
+    required this.changelog,
+    required this.releases,
+    required this.privacy,
+    required this.terms,
+  });
+
+  final Product product;
+  final ContentPage home;
+  final String headline;
+
+  /// The heading of the part at the end of each page.
+  final String closing;
+
+  /// The address of the site for contributors.
+  final String contributors;
+  final Picture picture;
+
+  /// The UI on a phone, next to [picture].
+  final Picture phone;
+
+  /// One text that has a part of the home page for itself.
+  final String statement;
+
+  /// The text below [picture] and [phone].
+  final String caption;
+  final List<Feature> features;
+  final ContentPage download;
+  final List<ProductPlatform> platforms;
+  final ContentPage demo;
+  final ContentPage docs;
+  final List<Guide> guides;
+  final ContentPage changelog;
+
+  /// The newest first.
+  final List<Release> releases;
+  final ContentPage privacy;
+  final ContentPage terms;
+
+  String get slug => product.slug;
+
+  /// The address of the home page below the start of the language.
+  String get path => 'projects/$slug';
+
+  /// Each platform that has a release, with its name for a reader.
+  Map<String, String> get releasePlatforms => {
+    for (final release in releases) release.platform: release.title,
+  };
+
+  Set<String> get paths => {
+    for (final page in [home, download, demo, docs, changelog, privacy, terms])
+      page.path,
+    for (final guide in guides) '${docs.path}/${guide.slug}',
+    for (final platform in releasePlatforms.keys) '${changelog.path}/$platform',
+  };
+}
+
 /// The language of the pages at the root of the site, from the files
 /// directly in `content/`.
 const defaultLocale = 'en';
@@ -248,7 +420,8 @@ class SiteContent {
   const SiteContent({
     required this.home,
     required this.services,
-    required this.work,
+    required this.projects,
+    required this.projectsPage,
     required this.team,
     required this.contact,
     required this.vision,
@@ -257,7 +430,9 @@ class SiteContent {
     this.community,
     this.updates,
     this.pages = const [],
+    this.sites = const [],
     this.drafts = const [],
+    this.wanted = const [],
     this.locale = defaultLocale,
     this.translations = const [],
     this.locales = const {},
@@ -265,13 +440,16 @@ class SiteContent {
 
   final Home home;
   final Section<Service> services;
-  final Section<Product> work;
+  final Section<Product> projects;
   final Section<Person> team;
   final Contact contact;
 
   /// The page with the plan, the team, and the community part, from
   /// `vision.md`.
   final ContentPage vision;
+
+  /// The list of the projects, from `projects/index.md`.
+  final ContentPage projectsPage;
 
   /// Null when the content has no `_announcement/index.md`.
   final Announcement? announcement;
@@ -285,6 +463,12 @@ class SiteContent {
   /// The page for an address that does not exist, from `404.md`.
   final ContentPage notFound;
   final List<ContentPage> pages;
+
+  /// The products that have a site of their own.
+  final List<ProductSite> sites;
+
+  /// One line for each picture that does not exist yet.
+  final List<String> wanted;
 
   /// The files with `draft: true`: texts that their writer marked as not
   /// final.
@@ -311,11 +495,13 @@ class SiteContent {
   /// The path of each page of this language, but the home page and the
   /// not-found page.
   Set<String> get paths => {
+    projectsPage.path,
     vision.path,
     if (updates case final updates?) ...{
       updates.page.path,
       for (final update in updates.items) update.path,
     },
+    for (final site in sites) ...site.paths,
     for (final page in pages) page.path,
   };
 
@@ -323,10 +509,20 @@ class SiteContent {
   /// it has no page.
   String addressOf(Product product) {
     final path = 'projects/${product.slug}';
-    return pages.any((page) => page.path == path)
-        ? '$base/$path/'
-        : product.url;
+    return paths.contains(path) ? '$base/$path/' : product.url;
   }
+
+  /// The site of [product], or null when it has none.
+  ProductSite? siteOf(Product product) =>
+      sites.where((site) => site.slug == product.slug).firstOrNull;
+
+  /// The pages in the menu, label to page, in the order of the menu.
+  List<(String, ContentPage)> get menu => [
+    for (final page in [projectsPage, vision, ?updates?.page])
+      (page.nav ?? page.title, page),
+    for (final page in pages)
+      if (page.nav case final label?) (label, page),
+  ];
 
   /// The content in each language, the [defaultLocale] first.
   List<SiteContent> get all => [this, ...translations];
@@ -336,6 +532,7 @@ class SiteContent {
   /// missing part out.
   List<String> get openItems => [
     for (final file in drafts) '$file has `draft: true`.',
+    ...wanted,
     if (contact.address == null) '$folder/_contact/index.md has no `address`.',
     if (community case Community(address: null))
       '$folder/_community/index.md has no `address`.',

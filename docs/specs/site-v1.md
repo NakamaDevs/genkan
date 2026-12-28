@@ -41,6 +41,7 @@ our own.
 | Address | Page | Source in `content/` |
 |---|---|---|
 | `/` | The home page: the statement, the product announcement, the beliefs, the projects, a link to the team, and the contact part | `index.md` and the `_` folders |
+| `/projects/` | Each product and open source project | `projects/index.md`, `_projects/` |
 | `/vision/` | The plan, the team at `#team`, and the community part | `vision.md`, `_team/`, `_community/` |
 | `/projects/<slug>/` | The page of a product | `projects/<slug>.md`, or the folder `projects/<slug>/` |
 | `/updates/` | The list of the articles, the newest first | `updates/index.md` |
@@ -50,11 +51,11 @@ our own.
 
 Each address has a Spanish page below `/es/`.
 
-- **Products.** The name of a file in `_work/` is the slug of the product.
+- **Products.** The name of a file in `_projects/` is the slug of the product.
   A card links to `/projects/<slug>/` when that page exists. If not, it
   links to the repository. The privacy page and the terms of a product go
-  below the path of the product. NAK-1479 replaces the short page of Atode
-  with a product site.
+  below the path of the product. Atode has a product site:
+  [atode-site-v1.md](atode-site-v1.md) (NAK-1479).
 - **Team.** The large tiles are on `/vision/#team`. The home page shows a
   small part with the names and a link. That part keeps the address
   `/#team`, so an old link still works.
@@ -65,6 +66,30 @@ Each address has a Spanish page below `/es/`.
   such as `/privacy/`. The build stops when the page does not exist.
 - **Updates.** The author of an article is a name that the file gives. The
   first article names the company, because no person wrote it.
+
+## Navigation and look (NAK-1479)
+
+The owner reviewed the preview on 2026-12-26 and asked for these changes.
+
+- **Menu.** Projects, Vision, and Updates, then the language, the color
+  switch, and Contact. Each item is a page, and goes to the same address
+  from every page. The beliefs stay a part of the home page and are not in
+  the menu. `aria-current` is `page` on the link of the current page, and
+  `true` on the link of a page above it.
+- **Phone.** Below 768 pixels a `<details>` element opens the same links.
+  It needs no script. Contact stays in the bar.
+- **Product menu.** Each product page has a second bar: the icon and the
+  name of the product, Download, Demo, Docs, Changelog, and GitHub.
+- **Look.** The parts use the full width, large type, and much space. The
+  announcement shows the UI of the product in a window and a phone, on the
+  hills of `web/art/`. A project card shows the UI or an icon. Each article
+  has a cover.
+- **Art.** The hills, the cover, and the icons of SDLC, Bunko, and Myaku are
+  drawings of the agent for this site. They are not official logos. The
+  Atode icon comes from the Atode repository.
+- **Movement.** CSS only: the first part of a page comes in, and a card
+  rises under the pointer. All of it is inside
+  `prefers-reduced-motion: no-preference`.
 
 ## Design
 
@@ -98,7 +123,7 @@ Each address has a Spanish page below `/es/`.
 - **Tailwind CSS 4.3.5, standalone CLI**, pinned in `mise.toml` with
   checksums in `mise.lock`. It needs no Node. The build names each source:
   `styles/site.tw.css`, `lib/`, and four files of shadcn_jaspr. So the
-  stylesheet holds only the classes that the site uses (32 KB).
+  stylesheet holds only the classes that the site uses (45 KB).
 - **Theme.** `styles/site.tw.css` is the shadcn_jaspr theme file with a
   brand palette, a system font stack, and dark colors that follow the system
   setting until the visitor selects one. The page loads no font and no file from another host.
@@ -144,7 +169,7 @@ Each criterion names its proof. The tests are in `test/`.
 | ID | Criterion | Proof |
 |---|---|---|
 | SITE-AC1 | The home page is one HTML document with one `h1`. The page at `/` is in English. | `render_test.dart` |
-| SITE-AC2 | The home page has the sections `top`, `announcement`, `services`, `work`, `team`, and `contact`, in this order. The menu links to `/#services`, `/#work`, `/vision/#team`, and `/#contact`. | `render_test.dart` |
+| SITE-AC2 | The home page has the sections `top`, `announcement`, `statement`, `services`, `projects`, `team`, and `contact`, in this order. | `render_test.dart` |
 | SITE-AC3 | Every service shows its title and text. | `render_test.dart` |
 | SITE-AC4 | Every product shows its name with a link to its own page, or to a public NakamaDevs repository when it has no page. | `content_test.dart`, `render_test.dart` |
 | SITE-AC5 | Kei and Hector each have a card on the vision page. A card shows the photo, or the initials while the photo is missing. | `content_test.dart`, `render_test.dart` |
@@ -152,7 +177,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC7 | A release build with open items builds. Its pages have no draft banner and no note for a missing part: no role, no bio, and no contact button. A file with `draft: true` is an open item. | `content_test.dart`, `build_test.dart`, `render_test.dart` |
 | SITE-AC8 | A draft page shows a draft banner and has `noindex, nofollow`. A release page has neither. | `render_test.dart` |
 | SITE-AC9 | The pages use the shadcn components: card, badge, avatar, and the button classes. | `render_test.dart` |
-| SITE-AC10 | The pages hold no iframe and no script text. They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. | `render_test.dart` |
+| SITE-AC10 | The pages hold no iframe and no script text. They load one script, `/theme.js`, and no script, stylesheet, icon, or image from another host. The files of a pinned demo, below `/projects/<slug>/demo/app/`, are the one exception: they can load other scripts, from the same host only. | `render_test.dart`, `product_test.dart`, `demo_test.dart` |
 | SITE-AC11 | The not-found page shows the text of `content/404.md`, works at any address, and has `noindex`. | `render_test.dart` |
 | SITE-AC12 | A build writes `index.html`, `404.html`, `styles.css`, and the files of `web/`: `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `og-image.png`, `community.jpg`, and `hero.svg`. | `build_test.dart` |
 | SITE-AC13 | The stylesheet holds the theme and the classes of the components, has no `@import` and no `url(`, and is smaller than 60 KB. | `build_test.dart` |
@@ -161,7 +186,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC16 | The loader reads the folder structure: `index.md` is the home page, each `_` folder is a part with its cards, and the text below the metadata is Markdown. | `content_test.dart` |
 | SITE-AC17 | A wrong file stops the build with an error that names the file: no metadata, bad YAML, an unknown key, a missing key, an address that is not `https://`, a photo that is not in `web/`, a missing file, two files for one page, an unknown `_` folder, and a bad page path. | `content_test.dart` |
 | SITE-AC18 | Each other Markdown file is a page at its path, with its title, description, and text. A file in `web/` with the same address stops the build. | `content_test.dart`, `render_test.dart`, `build_test.dart` |
-| SITE-AC19 | The menu comes from the metadata: the `nav` of each part, then the `nav` of the updates and of each page that has one, then the contact part. | `render_test.dart` |
+| SITE-AC19 | The menu has Projects, Vision, and Updates, then each other page with a `nav`, then the contact part. The same links are in a `<details>` element for a phone. | `render_test.dart` |
 | SITE-AC20 | The stylesheet and the icon have absolute addresses, so a page at any depth finds them. | `render_test.dart` |
 | SITE-AC21 | The footer of every page shows the `links` of `content/index.md`, in the order of the file. Each address starts with `https://`, or is the path of a page in the same language. A path without a page stops the build. | `content_test.dart`, `render_test.dart` |
 | SITE-AC22 | With `content/_community/index.md`, the vision page has a `community` part with the image, the title, and the text. The button shows only with an address. A missing address is an open item. Without the file, the page has no such part. | `content_test.dart`, `render_test.dart` |
@@ -169,22 +194,27 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC24 | The top bar shows the ND mark as a drawing in the page, in the color of the text. | `render_test.dart` |
 | SITE-AC25 | With `content/es/`, the build writes the same site in Spanish below `/es/`. The texts, the words of the page, and the links of a Spanish page are Spanish. Each page links to itself in the other language, or to the home page of that language. Content with no language folder has no language link. | `render_test.dart`, `build_test.dart` |
 | SITE-AC26 | Each page has one color switch: a shadcn ghost button in the top bar. | `render_test.dart` |
-| SITE-AC27 | A file in `_work/` with a page at `projects/<slug>` links to `/projects/<slug>/`, in the same language and the same tab. A page below `projects/` for an unknown product stops the build. | `content_test.dart`, `render_test.dart` |
-| SITE-AC28 | With `content/_announcement/index.md`, the home page announces one product, and the first button of the hero goes to that product. Without the file, that button goes to `/#work`. An unknown product stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC27 | A file in `_projects/` with a page at `projects/<slug>` links to `/projects/<slug>/`, in the same language and the same tab. A page below `projects/` for an unknown product stops the build. | `content_test.dart`, `render_test.dart` |
+| SITE-AC28 | With `content/_announcement/index.md`, the home page announces one product, and the first button of the hero goes to that product. Without the file, that button goes to `/projects/`. An unknown product stops the build. | `content_test.dart`, `render_test.dart` |
 | SITE-AC29 | `/vision/` shows the text of `vision.md` and the section `team`. The home page links to `/vision/` and to `/vision/#team`. | `render_test.dart`, `build_test.dart` |
 | SITE-AC30 | `/updates/` lists each article with its date, title, author, and description, the newest first. | `content_test.dart`, `render_test.dart` |
 | SITE-AC31 | An article shows its title, date, author, and text. It links to the previous article, when there is one, and to the list. The date is in the language of the page. | `render_test.dart` |
 | SITE-AC32 | A wrong article stops the build with an error that names the file: a bad file name, a date that does not exist, a `date` that differs from the file name, a missing `author`, and two articles with one slug. | `content_test.dart` |
 | SITE-AC33 | In the built site, each link to the site itself goes to a file, and each `#` part of such a link exists on that page. | `build_test.dart` |
 | SITE-AC34 | Each page of the real site exists in English and in Spanish. | `content_test.dart` |
+| SITE-AC35 | The menu marks the link of the current page with `aria-current="page"`, and the link of a page above it with `aria-current="true"`. | `render_test.dart` |
+| SITE-AC36 | `/projects/` and the home page show each project with its link, and with a picture of its UI or its icon. | `render_test.dart` |
+| SITE-AC37 | The announcement of a product with a site shows its UI on a computer and on a phone, in light and dark colors. | `render_test.dart` |
+| SITE-AC38 | The list of the articles and the article show the cover and its text. | `render_test.dart` |
+| SITE-AC39 | Each animation and transition of `styles/site.tw.css` is inside `prefers-reduced-motion: no-preference`. | `render_test.dart` |
+| SITE-AC40 | In the built site, each link of the menu and of the product menu goes to a built page, and a `#` part of it exists there. The addresses are the same on every page of a language. | `build_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. For NAK-1451 one person
 looked at the Spanish page at 812 pixels wide, in light and dark colors.
-For NAK-1478 an agent looked at screenshots at 500 to 1360 pixels wide.
-Nobody checked a smaller phone width, a screen reader, or the color contrast.
-Below 768 pixels the menu shows only the language, color, and contact
-buttons.
+For NAK-1479 an agent looked at screenshots at 390 and 1360 pixels wide, in
+light and dark colors. Nobody checked a screen reader, or measured the color
+contrast.
 
 ## Open items
 

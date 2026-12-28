@@ -2,6 +2,7 @@
 title: Nuestra visión
 description: Qué quiere hacer NakamaDevs, y las dos personas que lo hacen.
 draft: true
+nav: Visión
 ---
 Queremos software que dé gusto usar cada día y que deje tus datos en tus
 manos. Esta página es un borrador. Los dueños aprueban el texto final.

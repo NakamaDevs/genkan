@@ -1,0 +1,9 @@
+# The Atode demo that the site serves at /projects/atode/demo/app/.
+#
+# Three empty values mean that no demo exists yet (Atode #147). The page
+# then says that the demo comes soon. To add a demo, give the ZIP of an
+# Atode release and the SHA-256 of that ZIP. The build stops when the file
+# does not have this SHA-256. docs/specs/atode-site-v1.md gives the steps.
+version:
+url:
+sha256:

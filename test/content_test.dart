@@ -15,17 +15,23 @@ void main() {
         // The owners approve the privacy text (NAK-1456).
         'content/privacy.md has `draft: true`.',
         // The owners approve these texts (NAK-1478).
+        'content/projects/atode/privacy.md has `draft: true`.',
+        'content/projects/atode/terms.md has `draft: true`.',
         'content/terms.md has `draft: true`.',
         'content/updates/2026-12-26-a-new-front-door.md has `draft: true`.',
         'content/vision.md has `draft: true`.',
+        'content/projects/atode/_features/save.md needs a picture: the popup of the Chrome extension with the new UI',
         'content/_team/kei.md has no `role`.',
         'content/_team/kei.md has no bio text below the metadata.',
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
         'content/es/privacy.md has `draft: true`.',
+        'content/es/projects/atode/privacy.md has `draft: true`.',
+        'content/es/projects/atode/terms.md has `draft: true`.',
         'content/es/terms.md has `draft: true`.',
         'content/es/updates/2026-12-26-a-new-front-door.md has `draft: true`.',
         'content/es/vision.md has `draft: true`.',
+        'content/es/projects/atode/_features/save.md needs a picture: el menú de la extensión de Chrome con la nueva interfaz',
         'content/es/_team/kei.md has no `role`.',
         'content/es/_team/kei.md has no bio text below the metadata.',
         'content/es/_team/hector.md has no `role`.',
@@ -34,8 +40,8 @@ void main() {
     });
 
     test('SITE-AC4: every product links to a public NakamaDevs repository', () {
-      expect(content.work.items, hasLength(4));
-      for (final product in content.work.items) {
+      expect(content.projects.items, hasLength(4));
+      for (final product in content.projects.items) {
         expect(
           product.url,
           startsWith('https://github.com/NakamaDevs/'),
@@ -46,10 +52,13 @@ void main() {
     });
 
     test('SITE-AC27: Atode has its own page', () {
-      expect(content.addressOf(content.work.items.first), '/projects/atode/');
+      expect(
+        content.addressOf(content.projects.items.first),
+        '/projects/atode/',
+      );
       final spanish = content.translations.single;
       expect(
-        spanish.addressOf(spanish.work.items.first),
+        spanish.addressOf(spanish.projects.items.first),
         '/es/projects/atode/',
       );
     });
@@ -108,7 +117,6 @@ void main() {
 
     test('a `_` folder is a part: index.md is its title, each other file is a card', () {
       expect(content.services.title, 'Services title');
-      expect(content.services.nav, 'Services');
       expect(content.services.items.map((service) => service.title), [
         'First service',
         'Second service',
@@ -203,16 +211,21 @@ void main() {
     });
 
     test('a missing key', () {
-      write('_work/thing.md', '---\ntitle: Thing\nkind: App\n---\n');
-      expectError('content/_work/thing.md: the metadata `url` is missing.');
+      write(
+        '_projects/thing.md',
+        '---\ntitle: Thing\nkind: App\nicon: icon.svg\n---\n',
+      );
+      expectError('content/_projects/thing.md: the metadata `url` is missing.');
     });
 
     test('an address that is not https', () {
       write(
-        '_work/thing.md',
+        '_projects/thing.md',
         '---\ntitle: Thing\nkind: App\nurl: javascript:alert(1)\n---\n',
       );
-      expectError('content/_work/thing.md: `url` must start with https://.');
+      expectError(
+        'content/_projects/thing.md: `url` must start with https://.',
+      );
     });
 
     test('a photo that is not in web/', () {
@@ -228,7 +241,7 @@ void main() {
     test('a footer link that is not https', () {
       write(
         'index.md',
-        '---\ntitle: T\ndescription: D\nheadline: H\nlinks:\n  Chat: http://chat.site.example\n---\nLead.\n',
+        '---\ntitle: T\ndescription: D\nheadline: H\nstatement: S\nlinks:\n  Chat: http://chat.site.example\n---\nLead.\n',
       );
       expectError(
         'content/index.md: the link `Chat` must start with https://, or be the path of a page, such as /privacy/.',
@@ -238,7 +251,7 @@ void main() {
     test('SITE-AC21: a footer link to a page that does not exist', () {
       write(
         'index.md',
-        '---\ntitle: T\ndescription: D\nheadline: H\nlinks:\n  Rules: /rules/\n---\nLead.\n',
+        '---\ntitle: T\ndescription: D\nheadline: H\nstatement: S\nlinks:\n  Rules: /rules/\n---\nLead.\n',
       );
       expectError(
         'content/index.md: the link `Rules` goes to /rules/, which is not a page of this language.',
@@ -248,7 +261,7 @@ void main() {
     test('SITE-AC27: a page of a product that does not exist', () {
       write('projects/none/index.md', '---\ntitle: None\n---\n');
       expectError(
-        'content/projects/none/index.md: the product `none` has no file in _work/.',
+        'content/projects/none/index.md: the product `none` has no file in _projects/.',
       );
     });
 
@@ -258,7 +271,7 @@ void main() {
         '---\nlabel: L\ntitle: T\nproduct: none\nbutton: B\n---\n',
       );
       expectError(
-        'content/_announcement/index.md: the product `none` has no file in _work/.',
+        'content/_announcement/index.md: the product `none` has no file in _projects/.',
       );
     });
 
@@ -271,7 +284,8 @@ void main() {
       String text({
         String date = '2026-04-01',
         String author = 'author: A\n',
-      }) => '---\ntitle: T\n${author}date: $date\n---\nText.\n';
+      }) =>
+          '---\ntitle: T\n${author}date: $date\ncover: community.svg\ncover_alt: C\n---\nText.\n';
 
       test('a file name with no date', () {
         write('updates/news.md', text());
