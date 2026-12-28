@@ -26,13 +26,14 @@ void main() {
       );
     }
 
-    test('the pin of today is valid', () {
+    test('the pin of today is a release, and its address has its version', () {
+      final pin = DemoPin.read(
+        File('pins/atode-demo.yaml'),
+        repository: 'https://github.com/NakamaDevs/atode',
+      )!;
       expect(
-        () => DemoPin.read(
-          File('pins/atode-demo.yaml'),
-          repository: 'https://github.com/NakamaDevs/atode',
-        ),
-        returnsNormally,
+        pin.url,
+        endsWith('/web-v${pin.version}/atode-web-demo-${pin.version}.zip'),
       );
     });
 

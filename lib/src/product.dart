@@ -96,7 +96,9 @@ class _ProductWords {
 }
 
 /// Each page of the site of a product, by its path below the start of the
-/// language. [demo] is true when the build has a demo for the product.
+/// language. [demo] is true when the build has a demo for the product. The
+/// demo then has the address of the demo page of the first language, so that
+/// page is not in the result.
 Map<String, Component> productPages(
   SiteContent content,
   ProductSite site, {
@@ -148,24 +150,25 @@ Map<String, Component> productPages(
       site.download.description,
       [_Download(site, words)],
     ),
-    site.demo.path: text(site.demo, [
-      if (demo)
-        p(classes: 'mt-8', [
-          LinkButton(
-            words.openDemo,
-            href: '/${site.demo.path}/app/',
-            large: true,
+    if (!demo || content.base.isNotEmpty)
+      site.demo.path: text(site.demo, [
+        if (demo)
+          p(classes: 'mt-8', [
+            LinkButton(
+              words.openDemo,
+              href: '/${site.demo.path}/',
+              large: true,
+            ),
+          ])
+        else
+          p(
+            classes: 'mt-8 rounded-lg border bg-muted px-4 py-3 font-medium',
+            attributes: const {'data-test': 'demo-soon', 'role': 'note'},
+            [_t(words.demoSoon)],
           ),
-        ])
-      else
-        p(
-          classes: 'mt-8 rounded-lg border bg-muted px-4 py-3 font-medium',
-          attributes: const {'data-test': 'demo-soon', 'role': 'note'},
-          [_t(words.demoSoon)],
-        ),
-      div(classes: 'mt-14', [_Devices(site)]),
-      p(classes: 'mt-8 text-sm text-muted-foreground', [_t(site.caption)]),
-    ]),
+        div(classes: 'mt-14', [_Devices(site)]),
+        p(classes: 'mt-8 text-sm text-muted-foreground', [_t(site.caption)]),
+      ]),
     site.docs.path: shell(
       site.docs.path,
       site.docs.title,
