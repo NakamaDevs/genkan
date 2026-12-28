@@ -97,12 +97,23 @@ class _Devices extends StatelessComponent {
   @override
   Component build(BuildContext context) => div(classes: 'relative pr-[9%]', [
     _Window(_Screen(site.picture)),
-    div(
-      classes:
-          'absolute right-0 bottom-0 w-[27%] overflow-hidden rounded-2xl '
-          'border-4 border-ink bg-ink shadow-2xl ring-1 ring-white/25 '
-          'sm:w-[23%] sm:rounded-[2.25rem] sm:border-8',
-      [_Screen(site.phone, ratio: 'aspect-[390/800]')],
-    ),
+    div(classes: 'absolute right-0 bottom-0 w-[27%] sm:w-[23%]', [
+      _Phone(site.phone),
+    ]),
   ]);
+}
+
+/// A phone around [picture].
+class _Phone extends StatelessComponent {
+  const _Phone(this.picture);
+
+  final Picture picture;
+
+  @override
+  Component build(BuildContext context) => div(
+    classes:
+        'overflow-hidden rounded-2xl border-4 border-ink bg-ink shadow-2xl '
+        'ring-1 ring-white/25 sm:rounded-[2.25rem] sm:border-8',
+    [_Screen(picture, ratio: 'aspect-[390/800]')],
+  );
 }

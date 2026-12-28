@@ -180,10 +180,10 @@
     @apply mt-4;
   }
   .prose h2 {
-    @apply mt-10 text-2xl font-bold tracking-tight;
+    @apply mt-10 text-xl font-medium tracking-tight;
   }
   .prose h3 {
-    @apply mt-8 text-xl font-bold;
+    @apply mt-8 text-lg font-medium;
   }
   .prose a {
     @apply font-medium underline underline-offset-4;

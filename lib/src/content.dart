@@ -344,6 +344,7 @@ class ProductSite {
     required this.picture,
     required this.phone,
     required this.statement,
+    this.mark,
     required this.caption,
     required this.features,
     required this.download,
@@ -373,6 +374,9 @@ class ProductSite {
 
   /// One text that has a part of the home page for itself.
   final String statement;
+
+  /// A short sign that shows very large behind [statement], or null.
+  final String? mark;
 
   /// The text below [picture] and [phone].
   final String caption;

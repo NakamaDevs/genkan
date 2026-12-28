@@ -1,6 +1,6 @@
 ---
 title: Ten tu propio servidor
-order: 5
+order: 4
 code: |
   $ docker compose up --detach
   $ curl -fsS http://localhost:8080/livez

@@ -109,6 +109,7 @@ To add or change the demo: put the three values in the pin, run
 | ATODE-AC12 | A ZIP with a wrong SHA-256, an unsafe path, or no `index.html` is refused, and nothing is unpacked. | `demo_test.dart` |
 | ATODE-AC13 | A demo with an HTML or CSS file that names another host stops the build. | `demo_test.dart` |
 | ATODE-AC14 | The release check finds a wrong date, an unknown version, and a missing newer release. | `releases_test.dart` |
+| ATODE-AC15 | The features are panels of three different widths, and each row is full: the first feature has a full row, a feature with code has a third, and another feature with a picture has a half. | `product_test.dart` |
 
 SITE-AC10, SITE-AC33, and SITE-AC34 also cover these pages.
 

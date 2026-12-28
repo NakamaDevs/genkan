@@ -72,7 +72,7 @@ Every file can have `draft: true`. See [Drafts](#drafts-and-open-items).
 | `title` | Yes | The title of the browser tab |
 | `description` | Yes | The text for search engines and link previews |
 | `headline` | Yes | The large heading |
-| `statement` | Yes | One sentence in the largest type, in a part of its own |
+| `statement` | Yes | One sentence in a panel of its own |
 | `links` | No | The links of the footer: `Label: address` lines, shown in this order. An address starts with `https://`, or is the path of a page of the same language, such as `/privacy/` or `/es/privacy/`. |
 
 The text below the metadata is the lead under the heading.
@@ -125,10 +125,10 @@ bio, and a release needs it.
 | `label` | Yes | The short text above the title, such as `Our product` |
 | `title` | Yes | The heading of the part |
 | `product` | Yes | The name of a file in `_projects/`, without `.md` |
-| `button` | Yes | The label of the first button in the hero, which goes to the product |
+| `button` | Yes | The label of the button of the part, which goes to the product |
 
 The text below the metadata shows under the heading. Remove the file to
-remove the part. The first button of the hero then goes to the projects.
+remove the part. The hero then gets a button to the projects.
 
 ### An article in `updates/`
 
@@ -167,12 +167,16 @@ that it does not know.
 
 | File | Keys | Text |
 |---|---|---|
-| `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `statement` (a text in the largest type), `image`, `image_dark`, `alt`, `phone`, `phone_dark`, `phone_alt` (the same UI on a phone), `caption`, `wanted` | The lead |
+| `index.md` | `title`, `description`, `headline`, `closing` (the heading at the end of each page), `contributors` (an address), `statement` (a text in a panel of its own), `mark` (optional, a short sign that shows very large behind it), `image`, `image_dark`, `alt`, `phone`, `phone_dark`, `phone_alt` (the same UI on a phone), `caption`, `wanted` | The lead |
 | `_features/<name>.md` | `title`, `order`, `image` with `alt` and `image_dark`, or `code`, and `wanted` | The text of the feature |
 | `download.md`, `demo.md`, `privacy.md`, `terms.md`, `docs/index.md`, `changelog/index.md` | As [a page of its own](#a-page-of-its-own) | The text of the page |
 | `_platforms/<name>.md` | `title`, `order`, `status` (`available`, `beta`, `soon`, or `planned`), `requirement` (necessary for `available` and `beta`), `links` | What the reader must know |
 | `docs/<slug>.md` | `title`, `description`, `group`, `order` | One guide page |
 | `changelog/<date>-<platform>-<version>.md` | `title`, the name of the platform for a reader | The changes. Start a correction with `**Fix:**`, or `**Corrección:**` in Spanish. |
+
+The first feature gets a full row. A feature with `code` gets a third of a row,
+and another feature with a picture gets a half. Set `order` so that each row is
+full. A test checks this.
 
 `wanted` names a picture that does not exist yet. The build lists it as an
 open item. `image_dark` shows with the dark colors.

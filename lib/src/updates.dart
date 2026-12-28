@@ -101,9 +101,7 @@ class UpdatesPage extends StatelessComponent {
                   div([
                     _Byline(update, _Words.of(content.locale)),
                     h2(
-                      classes:
-                          'mt-3 text-4xl leading-tight font-bold '
-                          'tracking-tight sm:text-5xl',
+                      classes: 'mt-3 text-2xl leading-tight font-medium tracking-[-0.02em]',
                       [
                         a(
                           href: '${content.base}/${update.path}/',

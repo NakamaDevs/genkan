@@ -532,6 +532,7 @@ SiteContent _load(
         'phone_dark',
         'phone_alt',
         'statement',
+        'mark',
         'caption',
         'wanted',
       },
@@ -620,6 +621,7 @@ SiteContent _load(
           picture(index, 'phone') ??
           index.fail('the metadata `phone` is missing.'),
       statement: index.need('statement'),
+      mark: index.text('mark'),
       caption: index.need('caption'),
       features: features,
       download: download,

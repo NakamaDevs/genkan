@@ -11,6 +11,7 @@ phone_dark: projects/atode/phone-dark.webp
 phone_alt: The same Atode list on the screen of a phone
 alt: The Atode web app with a list of saved links, a search field, and filters
 caption: The next version of the web app, on a computer and on a phone, with sample links. It is not released yet.
+mark: 後で
 statement: Atode (後で) is Japanese for “later”. Save the page, close the tab, and read it when you have the time.
 ---
 Atode is a read-later app for your browser, your computer, and your phone.

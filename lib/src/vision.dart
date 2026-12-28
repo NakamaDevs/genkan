@@ -77,12 +77,9 @@ class _Team extends StatelessComponent {
                 ],
               ),
               ShadCardContent(className: 'p-6! sm:p-8!', [
-                h3(
-                  classes:
-                      'text-2xl leading-tight font-bold tracking-tight '
-                      'sm:text-3xl',
-                  [_t(person.name)],
-                ),
+                h3(classes: 'text-xl leading-tight font-medium', [
+                  _t(person.name),
+                ]),
                 if (person.role ?? (draft ? words.roleToCome : null)
                     case final role?)
                   p(

@@ -104,7 +104,7 @@ void main() {
   test('ATODE-AC2: the home page shows the headline and the new UI', () {
     final home = pages[root]!;
     expect(home, contains('<title>${atode.home.title} | NakamaDevs</title>'));
-    expect(home, contains(atode.headline));
+    expect(_text(home), contains(atode.headline));
     expect(home, contains('href="/$root/download/"'));
     expect(home, contains('src="/projects/atode/links-light.webp"'));
     expect(home, contains('src="/projects/atode/links-dark.webp"'));
@@ -116,7 +116,7 @@ void main() {
     expect(home, contains('src="/${atode.phone.light}"'));
     expect(home, contains('src="/${atode.phone.dark}"'));
     expect(home, contains('id="statement"'));
-    expect(home, contains(atode.statement));
+    expect(_text(home), contains(atode.statement));
   });
 
   test('ATODE-AC7: the product menu has its links in order, and marks the '
@@ -161,6 +161,38 @@ void main() {
     );
     expect(drafts[root], contains('data-test="picture-missing"'));
     expect(pages[root], isNot(contains('data-test="picture-missing"')));
+  });
+
+  test('ATODE-AC15: the features are panels of different widths, in full '
+      'rows', () {
+    final widths = [
+      for (final match in RegExp(
+        'data-columns="([236])"',
+      ).allMatches(pages[root]!))
+        int.parse(match[1]!),
+    ];
+    expect(widths, hasLength(atode.features.length));
+    expect(widths.toSet(), {2, 3, 6});
+    // No row has a hole.
+    var row = 0;
+    for (final width in widths) {
+      row += width;
+      expect(row, lessThanOrEqualTo(6));
+      if (row == 6) row = 0;
+    }
+    expect(row, 0);
+  });
+
+  test('SITE-AC41: the headings are quiet', () {
+    for (final MapEntry(key: path, value: page) in pages.entries) {
+      for (final match in RegExp('<h[1-3][^>]*>').allMatches(page)) {
+        expect(
+          match[0],
+          isNot(matches(RegExp('font-(bold|extrabold|black)|text-[789]xl'))),
+          reason: path,
+        );
+      }
+    }
   });
 
   test('ATODE-AC4: the download page shows each platform and its status', () {
@@ -414,3 +446,7 @@ void main() {
     });
   });
 }
+
+/// The words of [html] with no tags: a heading can have two tones.
+String _text(String html) =>
+    html.replaceAll(RegExp('<[^>]*>'), '').replaceAll(RegExp(r'\s+'), ' ');

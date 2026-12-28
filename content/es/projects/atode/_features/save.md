@@ -1,6 +1,6 @@
 ---
 title: Guarda una página sin salir de ella
-order: 1
+order: 2
 code: |
   Ctrl+Shift+P       guardar esta pestaña
   Command+Shift+P    guardarla en macOS

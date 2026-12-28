@@ -1,6 +1,6 @@
 ---
 title: Find the link that you half remember
-order: 3
+order: 1
 image: projects/atode/filters-light.webp
 image_dark: projects/atode/filters-dark.webp
 alt: "The Atode list with its filters open: reading state, tags, highlights, source, and dates"

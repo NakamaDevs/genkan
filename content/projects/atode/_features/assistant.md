@@ -1,6 +1,6 @@
 ---
 title: Let your assistant use your reading list
-order: 4
+order: 3
 code: |
   $ atode login --profile mcp
   $ claude mcp add atode -- atode mcp serve
