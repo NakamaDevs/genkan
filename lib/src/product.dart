@@ -9,6 +9,10 @@ class _ProductWords {
     required this.tryDemo,
     required this.openDemo,
     required this.demoSoon,
+    required this.live,
+    required this.onComputer,
+    required this.onPhone,
+    required this.skipDemo,
     required this.docs,
     required this.readDocs,
     required this.changelog,
@@ -29,6 +33,12 @@ class _ProductWords {
   final String tryDemo;
   final String openDemo;
   final String demoSoon;
+
+  /// The start of the title of each live frame.
+  final String live;
+  final String onComputer;
+  final String onPhone;
+  final String skipDemo;
   final String docs;
   final String readDocs;
   final String changelog;
@@ -49,6 +59,10 @@ class _ProductWords {
     tryDemo: 'Try the demo',
     openDemo: 'Open the demo',
     demoSoon: 'The demo comes soon.',
+    live: 'Live demo',
+    onComputer: 'on a computer',
+    onPhone: 'on a phone',
+    skipDemo: 'Skip this demo',
     docs: 'Docs',
     readDocs: 'Read the docs',
     changelog: 'Changelog',
@@ -75,6 +89,10 @@ class _ProductWords {
     tryDemo: 'Prueba la demo',
     openDemo: 'Abrir la demo',
     demoSoon: 'La demo llega pronto.',
+    live: 'Demo en vivo, en inglés',
+    onComputer: 'en un ordenador',
+    onPhone: 'en un teléfono',
+    skipDemo: 'Saltar esta demo',
     docs: 'Docs',
     readDocs: 'Lee los docs',
     changelog: 'Cambios',
@@ -142,7 +160,13 @@ Map<String, Component> productPages(
       div(classes: '$_mosaic mt-1.5', [
         _Statement(site.statement, mark: site.mark),
       ]),
-      _Features(site, words, draft: draft),
+      _Features(
+        site,
+        words,
+        page: '${content.base}/${site.path}/',
+        draft: draft,
+        demo: demo,
+      ),
     ]),
     site.download.path: shell(
       site.download.path,
@@ -334,7 +358,7 @@ class _ProductHero extends StatelessComponent {
     return div(
       classes:
           '$_mosaic lg:min-h-[min(calc(100svh-8rem),52rem)] '
-          'lg:grid-cols-[5fr_8fr_4fr]',
+          'lg:grid-cols-[5fr_7fr_5fr] xl:grid-cols-[5fr_8fr_4fr]',
       [
         div(classes: 'rise flex flex-col justify-end p-6 sm:p-8', [
           img(src: '/${site.product.icon}', alt: '', classes: 'size-16'),
@@ -361,22 +385,48 @@ class _ProductHero extends StatelessComponent {
           ]),
           p(classes: 'mt-6 text-sm text-muted-foreground', [_t(site.caption)]),
         ]),
-        // The window is wider than its panel, so its text is large enough
-        // to read.
+        // The window fits its panel, so each part of the demo is in reach.
         _Stage(
-          classes: 'rise rise-late flex items-center rounded-xl py-12 pl-8',
+          classes:
+              'rise rise-late flex items-center rounded-xl px-4 py-12 sm:px-8 '
+              'lg:px-4 xl:px-6',
           [
-            div(classes: 'w-[56rem] shrink-0', [
-              _Window(_Screen(site.picture)),
-            ]),
+            _Window(
+              _Live(
+                _Screen(
+                  site.picture,
+                  ratio: _tall,
+                  position: 'object-left-top',
+                ),
+                address: demo ? '/${site.demo.path}/' : null,
+                title:
+                    '${words.live}: ${site.product.title} ${words.onComputer}',
+                page: '${content.base}/${site.path}/',
+                skip: words.skipDemo,
+                width: _desktop,
+              ),
+            ),
           ],
         ),
         _Stage(
           classes:
               'rise rise-late flex items-center justify-center rounded-xl '
-              'px-8 py-12',
+              'px-4 py-12',
           [
-            div(classes: 'w-full max-w-64', [_Phone(site.phone)]),
+            div(classes: 'w-full max-w-80', [
+              _Phone(
+                site.phone,
+                live: (still) => _Live(
+                  still,
+                  address: demo ? '/${site.demo.path}/' : null,
+                  title:
+                      '${words.live}: ${site.product.title} ${words.onPhone}',
+                  page: '${content.base}/${site.path}/',
+                  skip: words.skipDemo,
+                  width: 390,
+                ),
+              ),
+            ]),
           ],
         ),
       ],
@@ -384,16 +434,34 @@ class _ProductHero extends StatelessComponent {
   }
 }
 
+/// The smallest width with the tabs of the Atode web app.
+const _desktop = 800;
+
+/// A window that is tall enough to use the app in it.
+const _tall = 'aspect-[4/5] sm:aspect-square';
+
 /// The features, as panels in rows of six columns. The first one has a full
 /// row, a feature with code has two columns, and another picture has three.
 class _Features extends StatelessComponent {
-  const _Features(this.site, this.words, {required this.draft});
+  const _Features(
+    this.site,
+    this.words, {
+    required this.page,
+    required this.draft,
+    required this.demo,
+  });
 
   final ProductSite site;
   final _ProductWords words;
 
+  /// The address of this page.
+  final String page;
+
   /// True to show a note where a picture is missing.
   final bool draft;
+
+  /// True when the build has a demo for the product.
+  final bool demo;
 
   @override
   Component build(BuildContext context) =>
@@ -405,10 +473,8 @@ class _Features extends StatelessComponent {
             _panelOf(
               feature,
               columns: 3,
-              media: div(classes: 'pt-10 pl-6 sm:pt-14 sm:pl-10', [
-                div(classes: 'w-[44rem]', [
-                  _Window(_Screen(picture, ratio: 'aspect-[1200/580]')),
-                ]),
+              media: div(classes: 'px-4 pt-10 sm:px-10 sm:pt-14', [
+                _windowOf(feature, picture, _wideWindow),
               ]),
             )
           else
@@ -426,17 +492,34 @@ class _Features extends StatelessComponent {
     classes: 'grid gap-1.5 lg:col-span-6 lg:min-h-[44rem] lg:grid-cols-2',
     attributes: const {'data-columns': '6'},
     [
-      _Stage(classes: 'flex items-center rounded-xl py-12 pl-6 sm:pl-10', [
+      _Stage(classes: 'flex items-center rounded-xl px-4 py-12 sm:px-10', [
         if (feature.picture case final picture?)
-          div(classes: 'w-[56rem] shrink-0', [_Window(_Screen(picture))])
+          _windowOf(feature, picture, _tall)
         else
-          div(classes: 'w-full pr-6 sm:pr-10', [_codeOf(feature)]),
+          _codeOf(feature),
       ]),
       div(classes: '$_panel flex items-center bg-muted p-6 py-16 sm:p-10', [
         div(classes: 'max-w-lg', _words(feature)),
       ]),
     ],
   );
+
+  static const _wideWindow = 'aspect-[4/5] sm:aspect-[6/5]';
+
+  Component _windowOf(Feature feature, Picture picture, String ratio) =>
+      _Window(
+        _Live(
+          _Screen(picture, ratio: ratio, position: 'object-left-top'),
+          address: switch (feature.demo) {
+            final view? when demo => '/${site.demo.path}/$view',
+            _ => null,
+          },
+          title: '${words.live}: ${feature.title}',
+          page: page,
+          skip: words.skipDemo,
+          width: _desktop,
+        ),
+      );
 
   Component _panelOf(
     Feature feature, {

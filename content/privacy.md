@@ -18,6 +18,9 @@ When you use the light and dark switch, your browser keeps your choice
 under the name `theme` in its local storage. The site never sends it to
 us. Clear the data of the site in your browser to remove it.
 
+The Atode page shows a demo of the app. Your browser keeps your changes in
+that demo, and your place in it. The demo never sends them to us.
+
 ## Who hosts the site
 
 Cloudflare serves the pages. To do this, Cloudflare gets your IP address

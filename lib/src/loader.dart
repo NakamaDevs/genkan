@@ -555,13 +555,29 @@ SiteContent _load(
         ),
     ];
 
+    /// The metadata `demo`: a view of the demo.
+    String? view(_Doc doc) {
+      final text = doc.text('demo');
+      if (text == null) return null;
+      if (!text.startsWith(RegExp('[?#]'))) {
+        doc.fail('`demo` must start with ? or #, such as "#sessions".');
+      }
+      if (doc.text('image') == null) {
+        doc.fail(
+          '`demo` needs an `image`, for a reader who cannot see the demo.',
+        );
+      }
+      return text;
+    }
+
     final features = items(
       '_features',
-      {'title', 'image', 'image_dark', 'alt', 'code', 'wanted'},
+      {'title', 'image', 'image_dark', 'alt', 'demo', 'code', 'wanted'},
       (doc) => Feature(
         title: doc.need('title'),
         html: doc.html,
         picture: picture(doc),
+        demo: view(doc),
         code: doc.text('code'),
         wanted: want(doc),
       ),

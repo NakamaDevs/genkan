@@ -147,6 +147,37 @@
       radial-gradient(50rem 30rem at 95% -10%, oklch(0.6 0.17 330 / 50%), transparent),
       oklch(0.3 0.09 278);
   }
+  /* A live frame above its picture. theme.js sets `data-on` when the app in
+     the frame is ready. Print always has the picture. */
+  .live {
+    @apply relative overflow-clip;
+  }
+  .live-skip {
+    @apply absolute top-2 left-2 z-10 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground;
+  }
+  .live-skip:not(:focus) {
+    @apply sr-only;
+  }
+  .live > span {
+    @apply absolute bottom-0;
+  }
+  .live > iframe {
+    @apply absolute top-0 left-0 max-w-none origin-top-left opacity-0;
+  }
+  .live[data-on] > iframe {
+    @apply opacity-100;
+  }
+  .live[data-on] > .live-still {
+    @apply invisible;
+  }
+  @media print {
+    .live > :is(iframe, a) {
+      display: none;
+    }
+    .live[data-on] > .live-still {
+      @apply visible;
+    }
+  }
   /* Only for a reader who did not ask for less motion. */
   @media (prefers-reduced-motion: no-preference) {
     .rise {

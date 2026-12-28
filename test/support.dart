@@ -38,11 +38,18 @@ Directory _copy(Map<String, Directory> folders) {
 }
 
 /// What is wrong with the files that a page loads by itself. Empty when the
-/// page keeps SITE-AC10: one script, `/theme.js`, and no other host.
+/// page keeps SITE-AC10: one script, `/theme.js`, no other host, and no
+/// iframe but a demo of this site in a `<template>`.
 List<String> loadProblems(String page) => [
   for (final match in RegExp('<script[^>]*>[^<]*').allMatches(page))
     if (match[0] != '<script src="/theme.js">') match[0]!,
-  if (page.contains('<iframe')) '<iframe',
+  if (page
+      .replaceAll(RegExp('<template>.*?</template>', dotAll: true), '')
+      .contains('<iframe'))
+    'an iframe outside a template',
+  for (final match in RegExp('<iframe[^>]*>').allMatches(page))
+    if (!RegExp(r' src="/projects/[a-z0-9-]+/demo/["?#]').hasMatch(match[0]!))
+      match[0]!,
   for (final match in RegExp(
     r'<(?:link|img|script)\b[^>]*?(?:href|src)="([^"]*)"[^>]*>',
   ).allMatches(page))
