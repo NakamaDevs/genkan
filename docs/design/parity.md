@@ -122,3 +122,51 @@ the team, and the contact part on the home page. The owner asked for them.
 
 Next, the largest first: the download page as a grid of panels, the docs page,
 and the vision page. The vision page needs the final text of the owners.
+
+## Iteration 2 (2026-12-26): download, docs, and vision
+
+The three pairs with the lowest scores. The other pairs have new captures and
+no change in their score.
+
+| Pair | Layout | Type | Space | Imagery | Motion | Navigation | Footer | Mean | Before |
+|---|---|---|---|---|---|---|---|---|---|
+| home | 3 | 4 | 4 | 4 | 2 | 3 | 3 | 3.3 | 3.3 |
+| vision | 4 | 4 | 4 | 4 | 2 | 3 | 3 | 3.4 | 2.6 |
+| updates | 2 | 4 | 3 | 3 | - | 3 | 3 | 3.0 | 3.0 |
+| article | 3 | 4 | 3 | 2 | - | 3 | 3 | 3.0 | 3.0 |
+| product | 4 | 4 | 4 | 3 | 1 | 3 | 3 | 3.1 | 3.1 |
+| download | 5 | 4 | 4 | 3 | - | 3 | 3 | 3.7 | 2.3 |
+| docs | 4 | 4 | 4 | - | - | 3 | 3 | 3.6 | 2.4 |
+| doc | 4 | 4 | 4 | - | - | 4 | 3 | 3.8 | 3.0 |
+| changelog | 3 | 4 | 3 | - | - | 4 | 3 | 3.4 | 3.4 |
+| legal | 4 | 3 | 3 | - | - | 3 | 3 | 3.2 | 3.2 |
+
+What changed:
+
+1. **Download page.** One panel with the title, then a row for each group:
+   a label, and two or three panels. Each panel has our own drawing, the
+   status, the requirement, and the links. Windows and iPhone say that no
+   version exists. Rules: ATODE-AC16 and ATODE-AC17.
+2. **Docs.** The first page and each guide have the groups at the side. The
+   first page is a list of links with one line for each. A guide shows its
+   own headings below its link. The text is gray and a title has 28 pixels.
+   Rule: ATODE-AC5.
+3. **Vision page.** The text and the team are in one column, next to one tall
+   drawing that stays on the screen. The first paragraph is the statement,
+   and the headings are quiet labels. The text did not change and is a draft.
+   Rule: SITE-AC43.
+
+What stays different on purpose:
+
+- The platforms have a drawing of a device, not the logo of another company.
+- Our panels have one more text, for example that macOS blocks the app. The
+  page is taller because of it.
+- The docs open a list, not the first guide. They have no search, because a
+  search needs a script.
+- The portraits are larger than in the reference, because the two people have
+  no role and no bio yet.
+- The vision page has no moving words. That is the idea of the reference.
+
+Next, the largest first: the list of the updates and the article (pictures
+between the paragraphs), the motion of the product page, and the footer. The
+vision page needs the final text of the owners.

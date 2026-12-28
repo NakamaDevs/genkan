@@ -237,7 +237,7 @@ class _Shell extends StatelessComponent {
       _TopBar(content, path),
       if (product case final site?) _ProductBar(content, site, path),
       main_(classes: 'flex-1', children),
-      if (product case final site?) _ProductClosing(content, site),
+      if (product case final site?) _ProductClosing(content, site, path),
       _Foot(content.home.links),
     ]),
   );

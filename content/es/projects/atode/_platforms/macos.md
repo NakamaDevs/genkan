@@ -1,6 +1,8 @@
 ---
 title: macOS
 order: 3
+group: Computadora
+icon: laptop
 status: beta
 requirement: una Mac con Apple Silicon
 links:

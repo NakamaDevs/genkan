@@ -1,6 +1,8 @@
 ---
 title: Web app
 order: 2
+group: Browser
+icon: browser
 status: available
 requirement: a browser and an account
 links:

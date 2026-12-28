@@ -1,6 +1,8 @@
 ---
 title: Your own server
 order: 10
+group: Terminal and server
+icon: server
 status: beta
 requirement: Docker with Compose 2.23.1 or later, on an amd64 host
 links:

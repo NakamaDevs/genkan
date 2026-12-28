@@ -56,7 +56,7 @@ Each address has a Spanish page below `/es/`.
   links to the repository. The privacy page and the terms of a product go
   below the path of the product. Atode has a product site:
   [atode-site-v1.md](atode-site-v1.md) (NAK-1479).
-- **Team.** The large tiles are on `/vision/#team`. The home page shows a
+- **Team.** The portraits are on `/vision/#team`. The home page shows a
   small part with the names and a link. That part keeps the address
   `/#team`, so an old link still works.
 - **Contact.** The home page keeps the contact part, because the owner
@@ -211,6 +211,7 @@ Each criterion names its proof. The tests are in `test/`.
 | SITE-AC40 | In the built site, each link of the menu and of the product menu goes to a built page, and a `#` part of it exists there. The addresses are the same on every page of a language. | `build_test.dart` |
 | SITE-AC41 | The headings are quiet: no bold weight, and no size above `text-6xl`. | `render_test.dart`, `product_test.dart` |
 | SITE-AC42 | The first screen of the home page has two panels: the company, and the announced product with its UI. | `render_test.dart` |
+| SITE-AC43 | The vision page has the text and the team in one column, next to one tall picture of our own. The text of `vision.md` shows complete and in its order. | `render_test.dart` |
 
 Not covered by a test: how the page looks. One person looked at the draft in
 Chrome at 1360 by 900 pixels, with dark colors only. For NAK-1451 one person

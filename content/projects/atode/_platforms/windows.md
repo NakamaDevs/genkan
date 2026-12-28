@@ -1,6 +1,8 @@
 ---
 title: Windows
-order: 7
+order: 5
+group: Computer
+icon: desktop
 status: planned
 ---
-No version exists yet. Use the web app or the Chrome extension on Windows.
+Use the web app or the Chrome extension on Windows.

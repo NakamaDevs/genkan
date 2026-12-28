@@ -1,6 +1,8 @@
 ---
 title: Command line and MCP
 order: 8
+group: Terminal and server
+icon: terminal
 status: beta
 requirement: Linux x64 or arm64, or a Mac with Apple Silicon
 links:

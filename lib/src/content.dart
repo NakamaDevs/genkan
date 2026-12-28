@@ -272,11 +272,25 @@ class Feature {
 /// How far a platform is, from the metadata `status`.
 enum PlatformStatus { available, beta, soon, planned }
 
+/// The drawing of a platform, from the metadata `icon`.
+enum PlatformIcon {
+  puzzle,
+  browser,
+  laptop,
+  desktop,
+  phone,
+  terminal,
+  keyboard,
+  server,
+}
+
 /// One platform on the download page of a product, from `_platforms/`.
 class ProductPlatform {
   const ProductPlatform({
     required this.slug,
     required this.title,
+    required this.group,
+    required this.icon,
     required this.status,
     required this.html,
     this.requirement,
@@ -285,6 +299,10 @@ class ProductPlatform {
 
   final String slug;
   final String title;
+
+  /// The label of the row that this platform is in.
+  final String group;
+  final PlatformIcon icon;
   final PlatformStatus status;
 
   /// Null for a platform that has no version yet.

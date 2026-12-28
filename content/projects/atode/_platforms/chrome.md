@@ -1,6 +1,8 @@
 ---
 title: Chrome extension
 order: 1
+group: Browser
+icon: puzzle
 status: available
 requirement: Google Chrome
 links:

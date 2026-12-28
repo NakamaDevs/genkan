@@ -16,6 +16,7 @@ class _ProductWords {
     required this.privacy,
     required this.terms,
     required this.requires,
+    required this.noVersion,
     required this.all,
     required this.platforms,
     required this.pictureToCome,
@@ -35,6 +36,7 @@ class _ProductWords {
   final String privacy;
   final String terms;
   final String requires;
+  final String noVersion;
   final String all;
   final String platforms;
   final String pictureToCome;
@@ -54,6 +56,7 @@ class _ProductWords {
     privacy: 'Privacy',
     terms: 'Terms',
     requires: 'Needs:',
+    noVersion: 'No version yet',
     all: 'All',
     platforms: 'Platforms',
     pictureToCome: 'Picture to come:',
@@ -79,6 +82,7 @@ class _ProductWords {
     privacy: 'Privacidad',
     terms: 'Términos',
     requires: 'Necesita:',
+    noVersion: 'Todavía sin versión',
     all: 'Todo',
     platforms: 'Plataformas',
     pictureToCome: 'Imagen pendiente:',
@@ -138,7 +142,12 @@ Map<String, Component> productPages(
       ]),
       _Features(site, words, draft: draft),
     ]),
-    site.download.path: text(site.download, [_Platforms(site, words)]),
+    site.download.path: shell(
+      site.download.path,
+      site.download.title,
+      site.download.description,
+      [_Download(site, words)],
+    ),
     site.demo.path: text(site.demo, [
       if (demo)
         p(classes: 'mt-8', [
@@ -157,13 +166,18 @@ Map<String, Component> productPages(
       div(classes: 'mt-14', [_Devices(site)]),
       p(classes: 'mt-8 text-sm text-muted-foreground', [_t(site.caption)]),
     ]),
-    site.docs.path: text(site.docs, [_GuideIndex(content, site)]),
+    site.docs.path: shell(
+      site.docs.path,
+      site.docs.title,
+      site.docs.description,
+      [_GuidePage(content, site)],
+    ),
     for (final guide in site.guides)
       '${site.docs.path}/${guide.slug}': shell(
         '${site.docs.path}/${guide.slug}',
         guide.title,
         guide.description,
-        [_GuideText(content, site, guide)],
+        [_GuidePage(content, site, guide)],
       ),
     site.changelog.path: changelog(null),
     for (final platform in site.releasePlatforms.keys)
@@ -234,18 +248,47 @@ class _ProductBar extends StatelessComponent {
   }
 }
 
-/// The end of each product page: a last call to action, and the links that
-/// each page must have.
+/// The end of each product page: the links that each page must have, and a
+/// last call to action. The download page and the guide have the links only,
+/// because their reader is already there.
 class _ProductClosing extends StatelessComponent {
-  const _ProductClosing(this.content, this.site);
+  const _ProductClosing(this.content, this.site, this.path);
 
   final SiteContent content;
   final ProductSite site;
+  final String? path;
 
   @override
   Component build(BuildContext context) {
     final words = _Words.of(content.locale).product;
     final base = content.base;
+    final links = [
+      for (final (label, address) in [
+        ('GitHub', site.product.url),
+        (words.contributors, site.contributors),
+        (
+          '${site.product.title}: ${words.privacy}',
+          '$base/${site.privacy.path}/',
+        ),
+        ('${site.product.title}: ${words.terms}', '$base/${site.terms.path}/'),
+      ])
+        a(
+          href: address,
+          classes: 'hover:text-foreground',
+          attributes: {if (address.startsWith('https://')) 'rel': 'noopener'},
+          [_t(label)],
+        ),
+    ];
+    if (path == site.download.path ||
+        path == site.docs.path ||
+        (path?.startsWith('${site.docs.path}/') ?? false)) {
+      return p(
+        classes:
+            'flex flex-wrap gap-x-6 gap-y-2 px-6 pt-10 text-sm font-medium '
+            'text-muted-foreground sm:justify-end sm:px-10',
+        links,
+      );
+    }
     return section(classes: _mosaic, [
       div(classes: '$_panel bg-muted px-6 py-20 text-center sm:py-28', [
         h2(classes: _sectionTitle, [_t(site.closing)]),
@@ -266,28 +309,7 @@ class _ProductClosing extends StatelessComponent {
           classes:
               'mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm '
               'font-medium text-muted-foreground',
-          [
-            for (final (label, address) in [
-              ('GitHub', site.product.url),
-              (words.contributors, site.contributors),
-              (
-                '${site.product.title}: ${words.privacy}',
-                '$base/${site.privacy.path}/',
-              ),
-              (
-                '${site.product.title}: ${words.terms}',
-                '$base/${site.terms.path}/',
-              ),
-            ])
-              a(
-                href: address,
-                classes: 'hover:text-foreground',
-                attributes: {
-                  if (address.startsWith('https://')) 'rel': 'noopener',
-                },
-                [_t(label)],
-              ),
-          ],
+          links,
         ),
       ]),
     ]);
@@ -450,131 +472,262 @@ class _Features extends StatelessComponent {
   ];
 }
 
-class _Platforms extends StatelessComponent {
-  const _Platforms(this.site, this.words);
-
-  final ProductSite site;
-  final _ProductWords words;
-
-  @override
-  Component build(BuildContext context) =>
-      ul(classes: 'mt-12 divide-y border-y', [
-        for (final platform in site.platforms)
-          li(id: platform.slug, classes: 'scroll-mt-20 py-8', [
-            div(classes: 'flex flex-wrap items-center gap-3', [
-              h2(classes: 'text-xl font-medium tracking-[-0.01em]', [
-                _t(platform.title),
-              ]),
-              ShadBadge(
-                variant: platform.status == PlatformStatus.available
-                    ? BadgeVariant.defaultVariant
-                    : BadgeVariant.secondary,
-                [_t(words.status[platform.status]!)],
-              ),
-            ]),
-            if (platform.requirement case final requirement?)
-              p(classes: 'mt-2 text-sm text-muted-foreground', [
-                _t('${words.requires} $requirement'),
-              ]),
-            if (platform.html.isNotEmpty)
-              div(classes: 'prose mt-4', [RawText(platform.html)]),
-            if (platform.links.isNotEmpty)
-              p(classes: 'mt-4 flex flex-wrap gap-6 text-sm font-medium', [
-                for (final MapEntry(key: label, value: address)
-                    in platform.links.entries)
-                  a(
-                    href: address,
-                    classes: 'underline underline-offset-4',
-                    attributes: const {'rel': 'noopener'},
-                    [_t(label)],
-                  ),
-              ]),
-          ]),
-      ]);
-}
-
-/// The guide pages by group, in the order of the files.
-Map<String, List<Guide>> _groups(ProductSite site) {
-  final groups = <String, List<Guide>>{};
-  for (final guide in site.guides) {
-    (groups[guide.group] ??= []).add(guide);
+/// The items by [group], in the order of the list.
+Map<String, List<T>> _byGroup<T>(List<T> items, String Function(T) group) {
+  final groups = <String, List<T>>{};
+  for (final item in items) {
+    (groups[group(item)] ??= []).add(item);
   }
   return groups;
 }
 
-class _GuideIndex extends StatelessComponent {
-  const _GuideIndex(this.content, this.site);
+/// Our own drawing for each kind of platform, in the color of the text.
+const _drawings = {
+  PlatformIcon.puzzle:
+      '<path d="M5 10h7a4 4 0 1 1 8 0h7v7a4 4 0 1 0 0 8v3H5z"/>',
+  PlatformIcon.browser: '<rect x="3" y="6" width="26" height="20" rx="3"/><path d="M3 12h26M7 9h.01M10 9h.01"/>',
+  PlatformIcon.laptop:
+      '<rect x="6" y="7" width="20" height="14" rx="2"/><path d="M2 25h28"/>',
+  PlatformIcon.desktop: '<rect x="3" y="5" width="26" height="17" rx="2"/><path d="M16 22v5M10 27h12"/>',
+  PlatformIcon.phone:
+      '<rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/>',
+  PlatformIcon.terminal: '<rect x="3" y="5" width="26" height="22" rx="3"/><path d="m9 12 4 4-4 4M16 20h6"/>',
+  PlatformIcon.keyboard: '<rect x="2" y="8" width="28" height="16" rx="3"/><path d="M7 13h.01M12 13h.01M17 13h.01M22 13h.01M10 19h12"/>',
+  PlatformIcon.server: '<rect x="4" y="5" width="24" height="9" rx="2"/><rect x="4" y="18" width="24" height="9" rx="2"/><path d="M9 9.5h.01M9 22.5h.01M15 9.5h8M15 22.5h8"/>',
+};
 
-  final SiteContent content;
+/// The download page: one wide panel with the title, then a row for each
+/// group of platforms. The columns of all the parts are the same.
+class _Download extends StatelessComponent {
+  const _Download(this.site, this.words);
+
   final ProductSite site;
+  final _ProductWords words;
+
+  static const _row = 'grid gap-1.5 lg:grid-cols-4';
 
   @override
-  Component build(BuildContext context) =>
-      div(classes: 'mt-12 grid gap-10 sm:grid-cols-2', [
-        for (final MapEntry(key: group, value: guides) in _groups(site).entries)
-          section([
-            h2(classes: 'text-lg font-medium', [_t(group)]),
-            ul(classes: 'mt-4 grid gap-4', [
-              for (final guide in guides)
-                li([
-                  a(
-                    href: '${content.base}/${site.docs.path}/${guide.slug}/',
-                    classes: 'font-medium underline underline-offset-4',
-                    [_t(guide.title)],
-                  ),
-                  p(classes: 'mt-1 text-sm text-muted-foreground', [
-                    _t(guide.description),
-                  ]),
-                ]),
-            ]),
+  Component build(BuildContext context) => div(classes: _mosaic, [
+    div(classes: '$_panel grid bg-muted lg:grid-cols-4', [
+      div(
+        classes:
+            'px-6 py-14 sm:px-10 lg:col-span-3 lg:col-start-2 lg:pt-32 '
+            'lg:pb-16',
+        [
+          h1(classes: _pageTitle, [_t(site.download.title)]),
+          div(classes: 'prose mt-5 max-w-2xl $_sideText', [
+            RawText(site.download.html),
           ]),
-      ]);
+        ],
+      ),
+    ]),
+    for (final MapEntry(key: group, value: platforms) in _byGroup(
+      site.platforms,
+      (platform) => platform.group,
+    ).entries)
+      section(
+        classes: _row,
+        attributes: const {'data-test': 'platforms'},
+        [
+          h2(
+            classes:
+                'px-4 pt-6 pb-1 text-lg text-muted-foreground lg:rounded-xl '
+                'lg:bg-muted lg:p-10 lg:text-[1.3rem]',
+            [_t(group)],
+          ),
+          ul(
+            classes:
+                'grid gap-1.5 lg:col-span-3 '
+                '${platforms.length == 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2'}',
+            attributes: {'data-columns': '${platforms.length}'},
+            [for (final platform in platforms) _panelOf(platform)],
+          ),
+        ],
+      ),
+  ]);
+
+  Component _panelOf(ProductPlatform platform) {
+    final exists = switch (platform.status) {
+      PlatformStatus.available || PlatformStatus.beta => true,
+      PlatformStatus.soon || PlatformStatus.planned => false,
+    };
+    return li(
+      id: platform.slug,
+      classes: '$_panel flex scroll-mt-20 flex-col bg-muted p-6 lg:p-8 xl:p-10',
+      [
+        RawText(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-9${exists ? '' : ' opacity-40'}" aria-hidden="true">${_drawings[platform.icon]}</svg>',
+        ),
+        div(classes: 'mt-6 flex flex-wrap items-center gap-x-3 gap-y-1.5', [
+          h3(classes: 'text-lg leading-snug font-medium sm:text-[1.3rem]', [
+            _t(platform.title),
+          ]),
+          ShadBadge(
+            variant: switch (platform.status) {
+              PlatformStatus.available => BadgeVariant.defaultVariant,
+              PlatformStatus.beta => BadgeVariant.secondary,
+              _ => BadgeVariant.outline,
+            },
+            // The panel is gray, so the quiet badges need a stronger edge.
+            className: switch (platform.status) {
+              PlatformStatus.available => '',
+              PlatformStatus.beta => 'bg-foreground/12!',
+              _ => 'border-foreground/35!',
+            },
+            [_t(words.status[platform.status]!)],
+          ),
+        ]),
+        p(classes: 'mt-1.5 text-lg leading-snug text-muted-foreground', [
+          _t(switch (platform.requirement) {
+            final requirement? => '${words.requires} $requirement',
+            null => words.noVersion,
+          }),
+        ]),
+        if (platform.html.isNotEmpty)
+          div(
+            classes: 'prose mt-4 text-sm text-muted-foreground [&_code]:bg-background',
+            [RawText(platform.html)],
+          ),
+        if (platform.links.isNotEmpty)
+          p(classes: 'mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-8', [
+            for (final MapEntry(key: label, value: address)
+                in platform.links.entries)
+              a(
+                href: address,
+                classes: 'font-medium hover:underline underline-offset-4',
+                attributes: const {'rel': 'noopener'},
+                [_t(label), RawText(_out)],
+              ),
+          ]),
+      ],
+    );
+  }
+
+  /// An arrow after a link to another site.
+  static const _out =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" class="ml-1.5 inline size-3" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6"/></svg>';
 }
 
-/// One guide page, with the groups at the side. On a phone the groups are
-/// below the text.
-class _GuideText extends StatelessComponent {
-  const _GuideText(this.content, this.site, this.guide);
+/// A page of the guide, or its first page when [guide] is null. The groups
+/// are at the side. On a phone they are below the text, and the first page
+/// has them only one time.
+class _GuidePage extends StatelessComponent {
+  const _GuidePage(this.content, this.site, [this.guide]);
 
   final SiteContent content;
   final ProductSite site;
-  final Guide guide;
+  final Guide? guide;
+
+  static final _heading = RegExp('<h2 id="([^"]+)">(.*?)</h2>', dotAll: true);
+
+  Map<String, List<Guide>> get _groups =>
+      _byGroup(site.guides, (guide) => guide.group);
+
+  String _address(Guide guide) =>
+      '${content.base}/${site.docs.path}/${guide.slug}/';
 
   @override
-  Component build(
-    BuildContext context,
-  ) => div(classes: '$_wrap grid lg:grid-cols-[14rem_1fr]', [
-    nav(
-      classes: 'order-last pb-20 text-sm lg:order-first lg:py-20',
-      attributes: {'aria-label': _Words.of(content.locale).product.docs},
-      [
-        for (final MapEntry(key: group, value: guides) in _groups(site).entries)
-          div(classes: 'mb-6', [
-            p(classes: 'font-medium', [_t(group)]),
-            ul(classes: 'mt-2 grid gap-2', [
-              for (final other in guides)
-                li([
-                  a(
-                    href: '${content.base}/${site.docs.path}/${other.slug}/',
-                    classes: other.slug == guide.slug
-                        ? 'font-medium'
-                        : 'text-muted-foreground hover:text-foreground',
-                    attributes: {
-                      if (other.slug == guide.slug) 'aria-current': 'page',
-                    },
-                    [_t(other.title)],
-                  ),
-                ]),
+  Component build(BuildContext context) => div(
+    classes:
+        'grid gap-x-12 px-6 pt-8 pb-16 sm:px-10 sm:pt-12 '
+        'lg:grid-cols-[16rem_minmax(0,1fr)] xl:gap-x-24',
+    [
+      _side(_Words.of(content.locale).product.docs),
+      // A long line of code must scroll, not make the column wider.
+      article(classes: 'max-w-2xl min-w-0', [
+        if (guide case final guide?)
+          p(classes: 'mb-1 text-muted-foreground', [_t(guide.group)]),
+        h1(classes: _sectionTitle, [_t(guide?.title ?? site.docs.title)]),
+        div(classes: 'prose quiet mt-6', [
+          RawText(guide?.html ?? site.docs.html),
+        ]),
+        if (guide == null)
+          for (final MapEntry(key: group, value: guides) in _groups.entries)
+            section(classes: 'mt-12', [
+              h2(classes: 'text-lg font-medium', [_t(group)]),
+              ul(classes: 'mt-3 divide-y border-y', [
+                for (final other in guides)
+                  li([
+                    a(
+                      href: _address(other),
+                      classes:
+                          'group grid gap-x-6 gap-y-0.5 py-3 '
+                          'sm:grid-cols-[15rem_1fr]',
+                      [
+                        span(
+                          classes:
+                              'font-medium underline-offset-4 '
+                              'group-hover:underline',
+                          [_t(other.title)],
+                        ),
+                        span(classes: 'text-muted-foreground', [
+                          _t(other.description),
+                        ]),
+                      ],
+                    ),
+                  ]),
+              ]),
             ]),
+      ]),
+    ],
+  );
+
+  Component _side(String label) => nav(
+    classes: guide == null
+        ? 'hidden self-start text-sm lg:sticky lg:top-24 lg:block lg:max-h-[calc(100svh-7rem)] lg:overflow-y-auto'
+        : 'order-last mt-16 self-start border-t pt-8 text-sm lg:sticky '
+              'lg:top-24 lg:order-none lg:mt-0 lg:max-h-[calc(100svh-7rem)] '
+              'lg:overflow-y-auto lg:border-0 lg:pt-1',
+    attributes: {'aria-label': label, 'data-test': 'guide-menu'},
+    [
+      _link(
+        site.docs.title,
+        '${content.base}/${site.docs.path}/',
+        current: guide == null,
+      ),
+      for (final MapEntry(key: group, value: guides) in _groups.entries)
+        div(classes: 'mt-7', [
+          p(classes: 'text-xs text-muted-foreground', [_t(group)]),
+          ul(classes: 'mt-2.5 grid gap-2', [
+            for (final other in guides)
+              li([
+                _link(
+                  other.title,
+                  _address(other),
+                  current: other.slug == guide?.slug,
+                ),
+                if (other.slug == guide?.slug) _headings(other),
+              ]),
+          ]),
+        ]),
+    ],
+  );
+
+  Component _link(String label, String address, {required bool current}) => a(
+    href: address,
+    classes: current
+        ? 'font-medium'
+        : 'text-muted-foreground transition-colors hover:text-foreground',
+    attributes: {if (current) 'aria-current': 'page'},
+    [_t(label)],
+  );
+
+  Component _headings(Guide guide) => switch (_heading.allMatches(guide.html)) {
+    final headings when headings.isNotEmpty => ul(
+      classes: 'mt-2 ml-1 grid gap-1.5 border-l pl-4 text-[.8125rem]',
+      [
+        for (final heading in headings)
+          li([
+            a(
+              href: '${_address(guide)}#${heading[1]}',
+              classes: 'text-muted-foreground hover:text-foreground',
+              [RawText(heading[2]!)],
+            ),
           ]),
       ],
     ),
-    // A long line of code must scroll, not make the column wider.
-    // The article has its own space at the sides, so take that of the column.
-    div(classes: '-mx-6 min-w-0', [
-      _Article(title: guide.title, html: guide.html),
-    ]),
-  ]);
+    _ => Component.fragment([]),
+  };
 }
 
 /// The releases, all of them or those of one [platform]. The filter is a
