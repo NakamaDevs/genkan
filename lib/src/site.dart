@@ -204,6 +204,8 @@ class _Shell extends StatelessComponent {
       // before the first paint.
       script(src: '/theme.js'),
       link(rel: 'stylesheet', href: '/styles.css'),
+      if (path == 'projects/amanuensis')
+        link(rel: 'stylesheet', href: '/projects/amanuensis/amanu.css'),
       // The same page in each language, when more than one has it.
       if (_alternates(content, path) case final pages when pages.length > 1)
         for (final MapEntry(key: locale, value: address) in pages.entries)
@@ -310,7 +312,12 @@ class TextPage extends StatelessComponent {
     description: page.description,
     draft: draft,
     path: page.path,
-    children: [_Article(title: page.title, html: page.html)],
+    children: [
+      if (page.path == 'projects/amanuensis')
+        RawText(page.html)
+      else
+        _Article(title: page.title, html: page.html),
+    ],
   );
 }
 
