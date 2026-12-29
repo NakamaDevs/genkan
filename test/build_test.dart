@@ -45,6 +45,9 @@ void main() {
         'theme.js',
         'vision/index.html',
         'projects/atode/index.html',
+        'projects/amanuensis/index.html',
+        'projects/amanuensis/en.wav',
+        'projects/amanuensis/es.wav',
         'projects/index.html',
         'updates/index.html',
         'updates/a-new-front-door/index.html',
@@ -52,6 +55,7 @@ void main() {
         'es/index.html',
         'es/vision/index.html',
         'es/projects/atode/index.html',
+        'es/projects/amanuensis/index.html',
         'es/updates/index.html',
         'es/updates/a-new-front-door/index.html',
         'es/terms/index.html',
@@ -66,6 +70,8 @@ void main() {
       }
       expect(read('index.html'), contains('data-test="draft"'));
       expect(read('404.html'), contains('data-test="draft"'));
+      expect(read('theme.js'), contains('function makeTimeline('));
+      expect(read('theme.js'), contains('function startDemo('));
     },
   );
 

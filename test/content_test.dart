@@ -14,6 +14,7 @@ void main() {
       expect(content.openItems, [
         // The owners approve the privacy text (NAK-1456).
         'content/privacy.md has `draft: true`.',
+        'content/projects/amanuensis.md has `draft: true`.',
         // The owners approve these texts (NAK-1478).
         'content/projects/atode/privacy.md has `draft: true`.',
         'content/projects/atode/terms.md has `draft: true`.',
@@ -26,6 +27,7 @@ void main() {
         'content/_team/hector.md has no `role`.',
         'content/_team/hector.md has no bio text below the metadata.',
         'content/es/privacy.md has `draft: true`.',
+        'content/es/projects/amanuensis.md has `draft: true`.',
         'content/es/projects/atode/privacy.md has `draft: true`.',
         'content/es/projects/atode/terms.md has `draft: true`.',
         'content/es/terms.md has `draft: true`.',
@@ -39,12 +41,14 @@ void main() {
       ]);
     });
 
-    test('SITE-AC4: every product links to a public NakamaDevs repository', () {
-      expect(content.projects.items, hasLength(4));
+    test('SITE-AC4: project links point to public NakamaDevs pages', () {
+      expect(content.projects.items, hasLength(5));
       for (final product in content.projects.items) {
         expect(
           product.url,
-          startsWith('https://github.com/NakamaDevs/'),
+          product.slug == 'amanuensis'
+              ? equals('https://nakamadevs.com/projects/amanuensis/')
+              : startsWith('https://github.com/NakamaDevs/'),
           reason: product.title,
         );
         expect(product.html, isNotEmpty, reason: product.title);

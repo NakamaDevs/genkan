@@ -125,6 +125,22 @@ Future<void> buildSite({
   }
 
   copy(assets, '');
+  // Keep the site's single first-party script. Only the Amanuensis page
+  // starts its player, and only when the sample approaches the viewport.
+  if (files.containsKey('projects/amanuensis/index.html')) {
+    final source = Directory('${root.path}/scripts/amanuensis');
+    final script = File('${out.path}/theme.js');
+    script.writeAsStringSync(
+      [
+        '\n(function () {',
+        r'if (!/^\/(es\/)?projects\/amanuensis\/?$/.test(location.pathname)) return;',
+        for (final name in ['timeline', 'demo'])
+          File('${source.path}/$name.js').readAsStringSync(),
+        '})();\n',
+      ].join('\n'),
+      mode: FileMode.append,
+    );
+  }
   for (final MapEntry(key: slug, value: demo) in demos.entries) {
     copy(demo, 'projects/$slug/demo/');
   }
